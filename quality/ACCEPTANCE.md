@@ -77,3 +77,17 @@
 | Steam 2.1.5 + UE4SS | BLOCKED | hidden-desktop попытка не дошла до загрузки Lua-модов (ранняя инициализация UE4SS/Steam, аналог ESR-072); сигнатуры 2.1.5 проверены офлайн; нужен видимый Steam-прогон/решение владельца |
 | Независимая security-ревизия | SKIPPED до новых распоряжений владельца | владелец не назначил ревизора |
 | Стабильный релиз / Nexus | NOT APPROVED | одобрение владельца не запрашивалось/не получено |
+
+## Текущий статус ворот (2026-12-23, итерация 4)
+
+| Ворота | Статус | Основание |
+|---|---|---|
+| Baseline 1.1 зафиксирован (архив, хэши, runtime) | HOST-PASS | `quality/results/2026-12-22-baseline-1.1-audit.md`; SHA256 архива `ab5956d8…` |
+| Офлайн-проверки baseline/package/Lua mocks/CI | HOST-PASS | Локально 73 host; CI 51172263600 (de3b6ba): 73 host, 56 Lua, `verify_native_build.py` PASS; CI 51172492123 dispatch — артефакты ASI/UE4SS (32 625 / 30 921 байт, SHA256 `8bf2227b…`/`f5ba6bb0…`, корень `Stalker2/`) |
+| Исходники/ядро `PDANativeCore.dll` | PARTIAL | Clean-room единое ядро, динамическое discovery, reflection-prewarm, теневой цикл, команды через тонкий мост, `Diagnostics=1`, устойчивость планировщика (`de3b6ba`); GOG hidden-desktop G-104d/e PASS; Steam/полная матрица/2ч soak — NOT RUN/BLOCKED |
+| PDAR-002 (транзиентный `PDA_TICK_SLOT_REJECT`, dev) | CLOSED (FIXED-SOURCE + HOST-PASS + GAME-PASS сценария; остаточное ограничение — первопричина транзиентного сбоя не доказана, в G-105b сбой пережит повтором) | `de3b6ba`, CI 51172263600/51172492123, G-104d/e и G-105b (540 с) на `de3b6ba`; Issue #2 закрыт |
+| PDAR-001 исправлен и проверен | REPORT/REPRO (OPEN, P1) | `quality/DEFECT_REGISTER.md`; G-105a (1.1, 540 с, 13-модовый локальный профиль) survived без ошибок и не воспроизвёл внешний REPRO ESR-076; G-105b `de3b6ba` 540 с — **PASS (короткий soak 540 с)**; PDAR-001 остаётся OPEN/P1; 2ч+ soak/Steam/исходный профиль не выполнены |
+| Реальная игровая матрица | PARTIAL | GOG hidden: `e650438` (ASI/UE4SS 3 с, UE4SS 5 с), `17a37bf`/`de3b6ba` команды+Diagnostics (G-104a–e), G-105a/b 540 с full-profile; DeskDive видимый запуск остановлен `physical_takeover` (не PASS); Steam 2.1.5, 2ч+ soak, полная матрица, производительность — NOT RUN/BLOCKED |
+| Steam 2.1.5 + UE4SS | BLOCKED | hidden-desktop/UE4SS не доходит до Lua-модов; нужен видимый Steam-прогон/решение владельца; после `physical_takeover` DeskDive-сеанс требует участия владельца |
+| Независимая security-ревизия | SKIPPED до новых распоряжений владельца | владелец не назначил ревизора |
+| Стабильный релиз / Nexus / prerelease | NOT APPROVED / NOT PUBLISHED | одобрение владельца не запрашивалось/не получено; только внутренние CI-артефакты и локальные проверенные копии |

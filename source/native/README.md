@@ -28,12 +28,16 @@
   теневого окна (`OpenViews`).
 - `pda_asi_loader.c` — тонкий ASI-загрузчик.
 - `pda_ue4ss_loader.c` — Lua C-модуль `PDABootstrap` (`luaopen_PDABootstrap`).
-- `ue4ss_main.lua` — тонкий Lua-файл для UE4SS.
+- `ue4ss_main.lua` — тонкий Lua-мост: загружает `PDABootstrap` и регистрирует
+  консольные команды `PDAShadowTest`, `PDAShadowTest5`, `PDAShadowAbort`,
+  вызывая экспорты ядра `PDA_LuaShadowTest3/5`/`PDA_LuaShadowAbort` через
+  `package.loadlib`; логики автомата/UI/конфига в Lua нет.
 - `PDAShadowConfig.txt` — конфиг по умолчанию (`AutoShadow=1`,
   `ShadowSeconds=3`, `Diagnostics=0`).
 - `*.def`, `win_support.s`, `build.sh` — кросс-сборка Clang/LLD под Windows x64
   (Ubuntu CI); допускается сборка MSVC вручную.
-- `tests/test_policy.c`, `tests/run_host_tests.sh` — 47 host-проверок.
+- `tests/test_policy.c`, `tests/run_host_tests.sh` — 73 host-проверки
+  (включая политику ручных команд).
 
 ## Динамическое разрешение (без привязки к версии игры)
 
@@ -115,32 +119,95 @@ target. После разрешения ядро проверяет layout GUObj
    контексте/вводе/завершении — восстановление: CAS count (`2 -> 1`), затем
    CAS слота 1 (`target -> old spare`), проверка структуры; любое расхождение —
    конфликт/отказ.
-6. `AutoShadow=0` — ядро только выполняет discovery/layout/конфиг и пишет лог,
-   не вызывая игровые функции и не изменяя память игры.
+6. `AutoShadow=0` — автоматическое окно не запускается, `fn(manager,10)` не
+   вызывается и `OpenViews` не изменяется; ядро продолжает только чтение
+   реестра для готовности контекста/reflection и ручных команд.
+
+## Команды консоли, AutoShadow=0, Diagnostics
+
+- Экспорты ядра `PDA_LuaShadowTest3`, `PDA_LuaShadowTest5`,
+  `PDA_LuaShadowAbort` имеют сигнатуру Lua C-функции, но не вызывают Lua API и
+  возвращают 0 значений; они только атомарно передают код команды
+  (`cmd_slot`) рабочему потоку. Тонкий `main.lua` (UE4SS-редакция) загружает их
+  через `package.loadlib("...\\PDANativeCore.dll", symbol)` и регистрирует
+  имена `PDAShadowTest`, `PDAShadowTest5`, `PDAShadowAbort`. В ASI-редакции
+  API консольных команд UE4SS отсутствует (паритет с 1.1, где команды были
+  только в Lua-модуле UE4SS).
+- `PDAShadowTest`/`PDAShadowTest5`: команда принимается только при
+  `PDA_SH_IDLE`, валидном конфиге, стабильном контексте, готовом reflection и
+  неиспользованной попытке контроллера; в лог пишется
+  `SHADOW_QUEUED seconds=3|5; close console and DO NOT open any UI until test ends`.
+  Попытка контроллера считается использованной в момент постановки в очередь
+  (одна попытка на контроллер, как и для `AutoShadow=1`). Команда работает и
+  при `AutoShadow=0`: ядро по явному запросу выполняет prewarm и показывает
+  окно 3/5 с; автоматическое окно без команды не запускается. Отказы:
+  `SHADOW_REFUSE busy|conflict_disabled|config_invalid|not_ready|reflection_unavailable|controller_used|bad_seconds`.
+- `PDAShadowAbort`: в `SH_IDLE` — `SHADOW_ABORT_IDLE`; в `SH_PREWARM`/
+  `SH_WAIT_START` — `SHADOW_ABORTED stage=prewindow reason=manual_abort` без
+  записи в `OpenViews`; в `SH_ACTIVE` — `SHADOW_ABORT_REQUESTED`, затем
+  восстановление на game-thread (`SHADOW_RESTORED reason=manual_abort`,
+  `PDA_SHADOW_ABORTED`); в `SH_CONFLICT` — `SHADOW_REFUSE conflict_disabled`.
+  После отмены попытка контроллера остаётся израсходованной до нового
+  контроллера/перезагрузки.
+- `Diagnostics=1`: рабочий поток раз в 5 с пишет
+  `PDA_DIAG state=... scan=... live=... stable=... consumed=... refl=... auto=... seconds=... diagnostics=1`
+  (без адресов памяти); при `Diagnostics=0` строк `PDA_DIAG` нет.
+- Все ответы команд и диагностика пишутся в `PDAReady.log` (не в игровую
+  консоль); факт регистрации/ошибки моста видны в `UE4SS.log` как
+  `[PDA] Native console command bridged: ...`.
+- `SHADOW_REFUSE not_ready`/`reflection_unavailable` означают, что контекст или
+  reflection ещё не стабилизированы (например, сразу после загрузки карты или в
+  скрытом рабочем столе); команду можно повторить, пока попытка контроллера не
+  израсходована. После принятой команды повторный запуск на том же контроллере
+  отклоняется с `controller_used`.
+- Планировщик game-thread при поиске слота `GameEngine::Tick` в vtable не
+  прерывает скан на слотах с временно неисполняемыми указателями, делает до 5
+  попыток поиска и до 30 с повторяет `PREWARM` при `PDA_TICK_SLOT_REJECT`
+  (`PDA_PREWARM_DEFER schedule_reject`), не переходя к ложному отказу; при
+  фактическом отказе вызова `fn(manager,10)` — `PDA_PREWARM_REJECT`.
 
 ## Сборка и проверки
 
 ```bash
-bash source/native/tests/run_host_tests.sh
+bash source/native/tests/run_host_tests.sh   # 73 host-проверки
 bash source/native/build.sh            # выход: dist/native/{win64,stage-asi,stage-ue4ss}
 python3 tools/verify_native_build.py dist/native
 ```
 
 `build.sh` требует `clang`, `lld-link` (LLVM) и собирает PE32+ x64 без CRT
-(`/nodefaultlib`). `verify_native_build.py` проверяет PE, экспорт
-`PDA_StartWithEdition`/`PDA_Status`/`PDA_Start`, импорт `PDANativeCore.dll` в
+(`/nodefaultlib`). `verify_native_build.py` проверяет PE, экспорты
+`PDA_StartWithEdition`/`PDA_Status`/`PDA_Start` и Lua-мост
+`PDA_LuaShadowTest3/5`/`PDA_LuaShadowAbort`, импорт `PDANativeCore.dll` в
 ASI, `luaopen_PDABootstrap` в bootstrap, отсутствие хеш-гейта/BCrypt,
-версионный маркер, совпадение ядра в двух редакциях и точные layout стадий с
-корнем `Stalker2/`.
+версионный маркер, маркеры команд/диагностики, совпадение ядра в двух
+редакциях и точные layout стадий с корнем `Stalker2/`.
 
 ## Статус
 
-- **Сделано:** исходники, сборка в CI (clang/lld), 47 host-проверок,
+- **Сделано:** исходники, сборка в CI (clang/lld), 73 host-проверки,
   верификация артефактов, обе редакции (ASI/UE4SS) с общим ядром; нативная
   предзагрузка `W_PDABookView_C` и полный теневой цикл `AutoShadow=1` на
   GOG 2.1.0 hidden-desktop (CI-артефакт `e650438`): UE4SS 3 с и 5 с, ASI 3 с —
   `PDA_PREWARM_OK`, `SHADOW_BEGIN_3000MS/5000MS`, `PDA_SHADOW_ACTIVE`,
   `SHADOW_RESTORED reason=closed`, `PDA_SHADOW_DONE`, окружение восстановлено.
+- **Проверено в CI (`17a37bf`/`de3b6ba`):** 73 host-проверки, 56 Lua-проверок,
+  `verify_native_build.py` PASS (6 экспортов ядра, маркеры команд/диагностики/
+  планировщика), CI 51166987695/51167222477 и 51172263600/51172492123 success.
+- **Проверено в игре (GOG 2.1.0 hidden-desktop, UE4SS 3.0.1 Beta #0):**
+  `17a37bf` (G-104a–c) — `PDAShadowTest` 3 с при `AutoShadow=0`, `PDAShadowTest5`
+  + `PDAShadowAbort` (восстановление `manual_abort`), `AutoShadow=1` +
+  `Diagnostics=1`; `de3b6ba` (G-104d/e) — `AutoShadow=1` 3 с + `Diagnostics=1`
+  + повторные команды `controller_used`/`SHADOW_ABORT_IDLE`, ручной 5 с + abort;
+  `PDA_DIAG` 21–35 строк, 0 ошибок Lua/AOB, окружение восстановлено. Ошибка
+  `PDA_TICK_SLOT_REJECT` на `17a37bf` (PDAR-002) исправлена `de3b6ba` и
+  проверена G-104d/e; Issue #2 закрыт.
+- **Ещё не подтверждено:** Steam 2.1.5 (hidden-desktop/UE4SS заблокирован на
+  ранней инициализации; нужен видимый прогон/решение владельца),
+  завершённая PDAR-001-регрессия (собственный негативный контроль 540 с
+  внешний REPRO не воспроизвёл; позитивный 540 с прошёл без ошибок, но это не
+  2ч+ soak), 2ч+ soak и метрики производительности, полная матрица конфигов
+  (ASI/UE4SS, 3/5 с, Diagnostics=0/1). Видимый DeskDive-прогон был остановлен
+  `physical_takeover` (не PASS).
 - **Наблюдения hidden-desktop:** без пользовательского ввода HUD/OpenViews в
   скрытом рабочем столе не регистрируется; ядро fail-closed ждёт готовности HUD
   (120 с) и завершает попытку по таймауту без записи в память. В игровом
@@ -148,11 +215,9 @@ ASI, `luaopen_PDABootstrap` в bootstrap, отсутствие хеш-гейта
   прежних soak-прогонах. При внешнем изменении `OpenViews` во время окна
   (открытие реального КПК) ядро фиксирует `SHADOW_CONFLICT_*` и отключает
   дальнейшие записи.
-- **Ещё не подтверждено:** Steam 2.1.5 (hidden-desktop/UE4SS заблокирован на
-  ранней инициализации; нужен видимый прогон/решение владельца), PDAR-001
-  negative/positive regression, soak 2ч+ и метрики, `Diagnostics=1`/полная
-  матрица конфигов, команды консоли `PDAShadowTest*`/`PDAShadowAbort`.
-- **Ограничения Alpha 1:** команды консоли пока не перенесены в тонкую оболочку;
-  ручной ASI-запуск требует установленного Ultimate ASI Loader x64.
-  До завершения проверок артефакты 1.2 Alpha 1 — внутренние dev-артефакты CI,
-  не публичный релиз.
+- **Ещё не подтверждено (сводно):** Steam 2.1.5; 2ч+ soak/полная матрица
+  конфигов и производительность; завершение PDAR-001 (OPEN/P1).
+- **Ограничения Alpha 1:** ручной ASI-запуск требует установленного Ultimate
+  ASI Loader x64; консольные команды доступны только в UE4SS-редакции через
+  тонкий Lua-мост. До завершения проверок артефакты 1.2 Alpha 1 — внутренние
+  dev-артефакты CI, не публичный релиз.

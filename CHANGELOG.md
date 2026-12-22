@@ -11,12 +11,37 @@
 - **Безопасность:** fail-closed проверки layout/ownership, CAS-вставка в
   `OpenViews` (слот 1, count 1→2→1), временная подмена слота vtable Tick с
   восстановлением, только строковые/связываемые идентичности.
-- **Проверено:** CI-сборка ASI/UE4SS, 46 host-тестов, 45 Lua-тестов, hidden-desktop
-  GOG 2.1.0 smoke discovery/layout/config/loader для обеих редакций на
-  CI-артефакте `b569d62` с восстановлением окружения.
-- **Не проверено/не входит:** полный теневой сценарий `AutoShadow=1`, PDAR-001
-  регрессия, команды `PDAShadowTest*`/`PDAShadowAbort`, Steam 2.1.5 (hidden-desktop
-  ограничение UE4SS); публичный релиз не выпускался.
+- **Надёжность планировщика:** поиск слота `GameEngine::Tick` в vtable не
+  прерывается на временно неисполняемых слотах, до 5 попыток поиска и повтор
+  `PREWARM` до 30 с при `PDA_TICK_SLOT_REJECT` (`PDA_PREWARM_DEFER`).
+- **Команды консоли и диагностика:** `PDAShadowTest` (3 с), `PDAShadowTest5`
+  (5 с), `PDAShadowAbort` в UE4SS-редакции через тонкий мост `main.lua` к
+  нативным экспортам ядра (`PDA_LuaShadowTest3/5`, `PDA_LuaShadowAbort`);
+  ручной запуск работает и при `AutoShadow=0`; одна попытка на контроллер;
+  `Diagnostics=1` добавляет периодические строки `PDA_DIAG` (5 с, без адресов).
+- **Проверено в CI:** 73 host-проверки, 56 Lua-проверок, сборка ASI/UE4SS
+  clang/lld и `verify_native_build.py` (6 экспортов ядра, маркеры команд/
+  диагностики); CI run 51172263600 и dispatch 51172492123 — success.
+- **Проверено в игре (GOG 2.1.0, UE4SS 3.0.1 Beta #0):** hidden-desktop
+  CI-артефакты `e650438` (полный теневой цикл 3/5 с, ASI+UE4SS) и `17a37bf`
+  (`PDAShadowTest` 3 с при `AutoShadow=0`, `PDAShadowTest5`+`PDAShadowAbort` с
+  `SHADOW_RESTORED reason=manual_abort`, повторный запуск `controller_used`,
+  `SHADOW_ABORT_IDLE`; `AutoShadow=1` + `Diagnostics=1`; восстановление
+  окружения). Видимый DeskDive-прогон был остановлен паузой
+  `physical_takeover` без обхода (не PASS).
+- **Короткий full-profile контроль PDAR-001 (GOG 2.1.0 hidden-desktop, 540 с):**
+  baseline 1.1 на локальном 13-модовом профиле (включая `NoTutorialTab`)
+  survived без ошибок UE4SS/Lua/CrashContext (внешний REPRO ESR-076 не
+  воспроизведён); 1.2 `de3b6ba` — `PDA_READY`/`PDA_PREWARM_OK`/
+  `SHADOW_BEGIN_3000MS`/`SHADOW_RESTORED reason=closed`/`PDA_SHADOW_DONE`,
+  0 ошибок, `PDA_DIAG` 102, два транзиентных `PDA_TICK_SLOT_REJECT count=0
+  last=255` пережиты повтором; окружение восстановлено. PDAR-001 остаётся
+  OPEN/P1 до 2ч+ soak и Steam-проверки.
+- **Не проверено/не входит:** 2-часовой soak и полные метрики/производительность,
+  завершённая PDAR-001-регрессия (2ч+ soak, Steam, исходный 101-модовый
+  профиль), полная матрица `AutoShadow=0/1` × `ShadowSeconds=3/5` ×
+  `Diagnostics=0/1` на ASI/UE4SS, Steam 2.1.5 (hidden-desktop ограничение
+  UE4SS); публичный релиз не выпускался.
 - Требование: актуальный UE4SS (UE4SS-редакция) или Ultimate ASI Loader x64
   (ASI-редакция); версия игры — поддерживаемая динамическим discovery.
 

@@ -123,7 +123,8 @@ def main() -> int:
                   b"PDA_READY; unified native core", b"PDA_REFLECTION_NAMES_OK",
                   b"PDA_REFLECT_FUNCTION", b"PDA_ASSET_REGISTRY_OK", b"PDA_ASSET_LOADED",
                   b"SHADOW_QUEUED seconds=", b"SHADOW_REFUSE ", b"PDA_SHADOW_ABORTED",
-                  b"PDA_DIAG state="]:
+                  b"PDA_DIAG state=", b"PDA_PREWARM_DEFER schedule_reject",
+                  b"PDA_TICK_SLOT_REJECT count="]:
         need(token in blob, f"core marker: {token.decode()}")
     for forbidden in [b"PROFILE_SELECTED_GOG", b"PROFILE_SELECTED_STEAM", b"PROFILE_OK_SHA256",
                       b"BCryptOpenAlgorithmProvider"]:

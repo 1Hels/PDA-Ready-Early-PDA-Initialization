@@ -5,11 +5,12 @@
 `BLOCKED`/`NOT RUN`/`SKIPPED` не засчитываются как `PASS`. Зелёный повтор без
 нового результата не повышает процент.
 
-**Дата:** 2026-12-22 (итерация 3)
+**Дата:** 2026-12-23 (итерация 4)
 **Репозиторий:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization
 **Ветки:** `main` — базовая фиксация/отчётность (`b12c729`); `dev/1.2` — рабочая
-ветка, проверенный код **`e650438866dc0ca29ed5326e907aafdf578df67a`**, затем
-отчётный docs-коммит.
+ветка, проверенный код **`de3b6bac83959f87c6193813a20e1402746cd76c`**
+(включает `17a37bff4d65f9a222513cc0b89f2d5a742f2a29`),
+затем отчётный docs-коммит.
 **Проверенные SHA и CI:**
 - `ef1072aea8b98d5cf3db976357a9e03ab60e5d64` — baseline 1.1, CI run 51112413207 success.
 - `7648ddbe76c3a8d25db1ed022128326f631c3f78` — отчётные поля, CI run 51113050399 success.
@@ -25,11 +26,32 @@
   success; workflow_dispatch
   [run 51158223745](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51158223745)
   success (артефакты ASI/UE4SS 1.2 Alpha 1 проверены).
-**Текущий взвешенный прогресс:** **55% (55/100 баллов)**
+- **`05e7f44a825e64973f77127a440ec3ef7570cc85`** — правило DeskDive MCP в
+  `AGENTS.md`; CI push
+  [51165029590](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51165029590)
+  success.
+- **`17a37bff4d65f9a222513cc0b89f2d5a742f2a29`** — команды
+  `PDAShadowTest*`/`PDAShadowAbort` через тонкий UE4SS-мост и экспорты ядра,
+  `Diagnostics=1`, политика команд (73 host, 56 Lua); CI push
+  [51166987695](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51166987695)
+  success; dispatch
+  [51167222477](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51167222477)
+  success (UE4SS ZIP 32 429 байт `d6500d9f…`, ASI ZIP 30 725 байт `f9171902…`).
+- **`de3b6bac83959f87c6193813a20e1402746cd76c`** — устойчивость планировщика
+  Tick (PDAR-002); CI push
+  [51172263600](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51172263600)
+  success; dispatch
+  [51172492123](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51172492123)
+  success (UE4SS ZIP 32 625 байт `8bf2227b…` artifact 17593929503, ASI ZIP
+  30 921 байт `f5ba6bb0…` artifact 17595628066; `PDANativeCore.dll` 59 904
+  байт `74940dc6…`).
+**Текущий взвешенный прогресс:** **67% (67/100 баллов)**
 **Стадия:** 2/7 завершены полностью; этап 3/7 «единое нативное ядро + ASI/UE4SS»
-выполнен частично: исходники, сборка, discovery/layout/loader smoke и полный
-теневой цикл `AutoShadow=1` (3/5 с) в GOG на обеих редакциях (CI-артефакт
-`e650438`) подтверждены; Steam, PDAR-001 regression, soak и команды впереди.
+выполнен частично: исходники, сборка, discovery/layout/loader и полный теневой
+цикл `AutoShadow=1` (3/5 с) в GOG на ASI+UE4SS (`e650438`), команды 1.2 и
+`Diagnostics=1` в GOG hidden-desktop (`17a37bf`, `de3b6ba`) подтверждены;
+Steam, завершённая PDAR-001-регрессия (2ч+ soak, полный профиль), полная
+матрица и метрики — впереди.
 **Рекомендуемый уровень размышлений:** high
 
 ## Фиксированные блоки и веса (цель — допуск кандидата 1.2 к боевому тесту и релизу)
@@ -51,12 +73,12 @@
 |---|---:|---:|---|
 | B1 | 10 | 10 | Репозиторий/структура/документы/quality-каркас (5) + CI-каркас (5), CI green на всех этапах |
 | B2 | 10 | 10 | Аудит baseline 1.1, инвентаризация, поиск исходников на диске и GitHub, PDAR-001 + Issue #1, отчёт и план |
-| B3 | 20 | 14 | Clean-room `PDANativeCore.dll` + тонкие ASI/UE4SS загрузчики + динамическое discovery без hash-гейта + CI-сборка/verify (PDA-WI-004a, 8); нативная предзагрузка класса и полный теневой цикл GOG 3 с на ASI+UE4SS и 5 с на UE4SS на CI-артефакте `e650438`, negative conflict guard и восстановление окружения (PDA-WI-004b, 6/12); Steam/остальные negative/полная доводка (6) — NOT DONE |
-| B4 | 20 | 2 | Тонкий `main.lua` без Lua-логики + перенос конфига/планировщика в ядро (PDA-WI-005a, 2); PDAR-001 root cause/fix, команды, полная валидация (PDA-WI-005b, 18) — NOT DONE |
-| B5 | 15 | 10 | Baseline verifier/package/Lua mocks (5, WI-006) + 47 host policy/pattern tests, native CI build, `verify_native_build.py`, 45 Lua tests (5, WI-007a); расширенные negative/state-machine/game-regression тесты (5, WI-007b) — NOT DONE |
-| B6 | 20 | 9 | GOG 2.1.0 hidden-desktop smoke discovery/layout/config/loader для UE4SS и ASI на CI-артефакте `b569d62` с восстановлением (4, WI-008a); GOG `AutoShadow=1` на CI-артефакте `e650438`: 3 с ASI+UE4SS, 5 с UE4SS, `PDA_PREWARM_OK`/`PDA_SHADOW_ACTIVE`/`SHADOW_RESTORED reason=closed`/`PDA_SHADOW_DONE`, negative conflict и восстановление окружения (5/16, WI-008b); PDAR-001 negative/positive, soak 2ч+, Steam, полная матрица/метрики (11) — NOT DONE |
+| B3 | 20 | 15 | Clean-room `PDANativeCore.dll` + тонкие ASI/UE4SS загрузчики + динамическое discovery без hash-гейта + CI-сборка/verify (PDA-WI-004a, 8); нативная предзагрузка класса и полный теневой цикл GOG 3 с на ASI+UE4SS и 5 с на UE4SS на CI-артефакте `e650438`, negative conflict guard и восстановление окружения (PDA-WI-004b, 6/12); +1: устойчивость планировщика Tick (`de3b6ba`, PDAR-002, CI+game G-104d/e); Steam/ASI-полный/остальные negative (5) — NOT DONE |
+| B4 | 20 | 7 | Тонкий `main.lua` без Lua-логики + перенос конфига/планировщика в ядро (PDA-WI-005a, 2); +5 (PDA-WI-005b, 5/18): команды `PDAShadowTest*`/`PDAShadowAbort` через нативные экспорты и тонкий UE4SS-мост, `Diagnostics=1`, отказы/abort/one-attempt, game PASS G-104a–e; PDAR-001 root cause/2ч soak/полная валидация (13) — NOT DONE |
+| B5 | 15 | 13 | Baseline verifier/package/Lua mocks (5, WI-006) + 47 host/45 Lua/native CI verify (5, WI-007a); +3 (WI-007b, 3/5): 73 host-проверки (политика команд/abort/отказов), 56 Lua-проверок (мост/API/символы), маркеры verifier, игровой regression/soak harness создан и применён; финализация harness в репо/полная матрица (2) — NOT DONE |
+| B6 | 20 | 12 | GOG 2.1.0 hidden-desktop smoke discovery/layout/config/loader ASI+UE4SS (`b569d62`, 4, WI-008a); `AutoShadow=1` `e650438` (3 с ASI+UE4SS, 5 с UE4SS, negative conflict, 5/16, WI-008b); +3: GOG hidden `17a37bf`/`de3b6ba` команды+Diagnostics (G-104a–e), `AutoShadow=1`+Diag на `de3b6ba`, полный локальный профиль 540 с negative 1.1 / positive 1.2 (G-105a/b, PDAR-001 OPEN) и короткие метрики CSV; 2ч+ soak, Steam, полная матрица/производительность (8) — NOT DONE |
 | B7 | 5 | 0 | NOT STARTED: prerelease/независимая ревизия/одобрение владельца |
-| **Итого** | **100** | **55** | **55%** |
+| **Итого** | **100** | **67** | **67%** (инженерная оценка; было 55) |
 
 ## Журнал (append-only)
 
@@ -220,14 +242,76 @@
   обновлённым `verify_native_build.py`; затем PDAR-001 regression, возврат
   команд 1.2, soak/метрики, Steam-прогон по согласованию.
 
+### 2026-12-23 — Итерация 4: DeskDive, команды, Diagnostics=1, устойчивость планировщика, PDAR-001
+
+- **ID задач:** `PDA-WI-004b` (+1), `PDA-WI-005b` (+5), `PDA-WI-007b` (+3),
+  `PDA-WI-008b` (+3); подтверждение/учёт — `quality/WORK_ITEMS.md`, отчёт
+  `quality/results/2026-12-23-iteration-4-deskdive-commands-diagnostics.md`.
+- **Ожидаемое поведение:** видимые игровые проверки — через DeskDive MCP
+  (правило в `AGENTS.md`); команды 1.2 `PDAShadowTest`/`PDAShadowTest5`/
+  `PDAShadowAbort` возвращены без Lua-логики автомата; `Diagnostics=1` даёт
+  периодические `PDA_DIAG`; транзиентный отказ планировщика не приводит к
+  ложному отказу prewarm; окружение после каждого теста восстанавливается.
+- **Реализовано:**
+  - `05e7f44` — раздел DeskDive MCP в `AGENTS.md` (CI 51165029590 success).
+  - `17a37bf` — экспорты `PDA_LuaShadowTest3/5`/`PDA_LuaShadowAbort` без Lua
+    API, тонкий мост `ue4ss_main.lua` через `package.loadlib` +
+    `RegisterConsoleCommandHandler`; политика команд в `pda_policy.*`; ручной
+    запуск 3/5 с при `AutoShadow=0`, abort `prewindow`/`active`
+    (`SHADOW_RESTORED reason=manual_abort`), `controller_used`, `SHADOW_ABORT_IDLE`;
+    `PDA_DIAG` раз в 5 с; 73 host / 56 Lua; маркеры verifier.
+  - `de3b6ba` — PDAR-002: `find_tick_slot` без `code_page` break, 5 попыток
+    поиска, `schedule_job=-1` для отказа планировщика, `PDA_PREWARM_DEFER
+    schedule_reject`/повтор до 30 с; диагностика `PDA_TICK_SLOT_REJECT count/last`.
+- **DeskDive:** видимый прогон GOG 2.1.0/UE4SS на `e650438` стартовал и дошёл до
+  `PDA_READY`/`PDA_REFLECTION_NAMES_OK`, но DeskDive ушёл в `paused`
+  (`physical_takeover`); пауза не обходилась, игра остановлена, окружение
+  восстановлено. Это ограничение видимого теста, не PASS.
+- **Проверки (GOG 2.1.0, UE4SS 3.0.1 Beta #0, hidden-desktop):**
+  - `17a37bf` (UE4SS ZIP 32 429 байт `d6500d9f…`): G-104a `AutoShadow=0,
+    Diagnostics=1`, `PDAShadowTest` 3 с — PASS (`SHADOW_QUEUED seconds=3` →
+    `PDA_PREWARM_OK` → `SHADOW_BEGIN_3000MS` → `SHADOW_RESTORED reason=closed` →
+    `PDA_SHADOW_DONE`, `PDA_DIAG` 21); G-104b `PDAShadowTest5`+`PDAShadowAbort`
+    — PASS (`SHADOW_BEGIN_5000MS`, `SHADOW_ABORT_REQUESTED`,
+    `SHADOW_RESTORED reason=manual_abort`, `PDA_SHADOW_ABORTED`,
+    `controller_used`, `SHADOW_ABORT_IDLE`, `PDA_DIAG` 32); G-104c
+    `AutoShadow=1, Diagnostics=1` — PASS (`PDA_DIAG` 26).
+  - `17a37bf` G-104c2 — FAIL/REPRO PDAR-002 (`PDA_TICK_SLOT_REJECT` →
+    `PDA_PREWARM_REJECT`, цикл не запущен); Issue #2 создан/закрыт после
+    проверки фикса.
+  - `de3b6ba` (UE4SS ZIP 32 625 байт `8bf2227b…`): G-104d `AutoShadow=1,
+    ShadowSeconds=3, Diagnostics=1` + `PDAShadowTest`/`PDAShadowAbort` после
+    цикла — PASS (`PDA_PREWARM_OK`, `SHADOW_BEGIN_3000MS`, `SHADOW_RESTORED
+    reason=closed`, `PDA_SHADOW_DONE`, `controller_used`, `SHADOW_ABORT_IDLE`,
+    `PDA_DIAG` 29); G-104e `AutoShadow=0`, `PDAShadowTest5`+`PDAShadowAbort` —
+    PASS (`PDA_PREWARM_OK`, `SHADOW_BEGIN_5000MS`, `SHADOW_ABORT_REQUESTED`,
+    `SHADOW_RESTORED reason=manual_abort`, `PDA_SHADOW_ABORTED`,
+    `controller_used`, `SHADOW_ABORT_IDLE`, `PDA_DIAG` 35); 0 ошибок Lua/AOB,
+    во всех прогонах окружение восстановлено (`Leftovers=[]`, `GameAlive=false`).
+  - **PDAR-001:** G-105a baseline 1.1 (полный локальный 13-модовый профиль с
+    `NoTutorialTab`, 540 с) — survived без ошибок Lua/UE4SS/CrashContext, 1 цикл
+    `SHADOW_CLOSED_RESTORED`; внешний REPRO ESR-076 на этом профиле не
+    воспроизведён. G-105b `de3b6ba` (тот же профиль, `Diagnostics=1`, 540 с) —
+    PASS: 540,1 с, процесс жив; `PDA_READY`→`PDA_PREWARM_OK`→`SHADOW_BEGIN_3000MS`→`PDA_SHADOW_ACTIVE`→`SHADOW_RESTORED reason=closed`→`PDA_SHADOW_DONE`; `PDA_DIAG` 102; 0 `Ref was not function`/`SNAPSHOT_ERROR`/ошибок `main.lua`/`lua_pcall`/AOB/`ACCESS_VIOLATION`; 0 новых CrashContext; два транзиентных `PDA_TICK_SLOT_REJECT count=0 last=255` в `SHADOW_WAIT_START` пережиты повтором (следующий повтор через 250 мс нашёл слот); окружение восстановлено. Это короткий 540-секундный позитивный контроль, не 2ч+ soak. PDAR-001 остаётся OPEN/P1; 2ч+ soak, Steam и исходный
+    101-модовый профиль не выполнены.
+- **Баллы:** было 55/100 → стало **67/100 (+12)**: B3 +1, B4 +5, B5 +3, B6 +3;
+  веса не менялись.
+- **Блокеры/не засчитано:** 2ч+ soak/полные метрики/производительность,
+  Steam 2.1.5 (hidden-desktop/UE4SS + нужен видимый прогон), полная матрица
+  `AutoShadow=0/1 × ShadowSeconds=3/5 × Diagnostics=0/1` (ASI/UE4SS),
+  независимая security-ревизия — `SKIPPED до новых распоряжений владельца`,
+  релиз/Nexus/prerelease не публиковались. DeskDive видимые проверки требуют
+  сеанса без `physical_takeover`.
+
 ## Что не засчитано
 
-- PDAR-001 regression (1.1 negative / 1.2 positive) — NOT RUN (0 баллов
-  B3b/B6b); дефект OPEN/P1.
+- PDAR-001: собственный 2ч+ soak, Steam и исходный 101-модовый профиль ESR-076
+  — NOT RUN; собственный негативный контроль 540 с внешний REPRO не
+  воспроизвёл; дефект OPEN/P1 (2 балла B4 и 3 балла B6 не начислены).
 - Steam 2.1.5 реальный прогон — BLOCKED hidden-desktop/UE4SS (0 баллов).
-- Команды консоли 1.2 `PDAShadowTest*`/`PDAShadowAbort` — NOT RESTORED (0 баллов).
-- Soak 2ч+, метрики памяти/производительности, `Diagnostics=1`, полная матрица
-  `AutoShadow=0/1` на новом SHA — NOT RUN (0 баллов).
+- Полная матрица конфигов/ASI на финальном SHA, 2ч+ soak, метрики
+  производительности без параллельного рендера — NOT RUN (2 балла B5, 5
+  баллов B6 не начислены).
 - Независимая security-ревизия — SKIPPED (входит в B7, не засчитана).
 - Стабильный релиз/Nexus/prerelease — NOT PUBLISHED (только внутренние CI
   artifacts; публичный релиз 1.2 не выпускался).
