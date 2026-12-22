@@ -1077,6 +1077,7 @@ typedef struct {
     u64 ov_cls;
     int prewarm_asset_attempted;
     int prewarm_attempts;
+    int sched_defer_logged;
     int abort_requested;
     char reason[64];
     int conflict_logged;
@@ -1134,18 +1135,20 @@ static void pda_tick_wrapper(u64 engine, float dt, unsigned char idle) {
     atom_store_long(&job_state, 3);
 }
 
-static int find_tick_slot(u64 engine_obj, u64* slot_out) {
+static int find_tick_slot(u64 engine_obj, u64* slot_out, int* count_out, int* last_out) {
     u64 vt = qv(engine_obj);
     u64 entry = image_base + eng.tick_rva;
     u64 found = 0;
-    int count = 0, i;
-    if (!vt) return 0;
+    int count = 0, last = -1, i;
+    if (!vt) { if (count_out) *count_out = 0; if (last_out) *last_out = -1; return 0; }
     for (i = 0; i < 256; i++) {
         u64 v = 0;
         if (!rd(vt + 8ULL * (u64)i, &v, 8)) break;
-        if (!code_page(v)) break;
+        last = i;
         if (v == entry) { found = vt + 8ULL * (u64)i; count++; }
     }
+    if (count_out) *count_out = count;
+    if (last_out) *last_out = last;
     if (count != 1) return 0;
     *slot_out = found;
     return 1;
@@ -1157,19 +1160,29 @@ static TickFn u64_to_tick_fn(u64 v) { TickFn f = 0; mem_copy_p(&f, &v, sizeof(f)
 static int schedule_job(void (*fn)(void), const Binding* engine_b, int timeout_ms) {
     u64 slot = 0, now = 0, deadline, wrapper = 0;
     D prot = 0;
-    int i, waited_run = 0;
-    if (atom_load_long(&hook_quarantined)) return 0;
-    if (!engine_b || !valid_binding(engine_b)) return 0;
-    if (!find_tick_slot(engine_b->obj, &slot)) { str("PDA_TICK_SLOT_REJECT\r\n"); return 0; }
+    int i, waited_run = 0, attempt, count = 0, last = -1;
+    if (atom_load_long(&hook_quarantined)) return -1;
+    if (!engine_b || !valid_binding(engine_b)) return -1;
+    for (attempt = 0; attempt < 5; attempt++) {
+        count = 0; last = -1;
+        if (find_tick_slot(engine_b->obj, &slot, &count, &last)) break;
+        Sleep(1);
+    }
+    if (attempt == 5) {
+        str("PDA_TICK_SLOT_REJECT count="); dec_u((u64)(unsigned)count);
+        str(" last="); dec_u(last >= 0 ? (u64)(unsigned)last : 0xFFFFFFFFu);
+        str("\r\n");
+        return -1;
+    }
     tick_slot_addr = slot; tick_original = image_base + eng.tick_rva; tick_engine_obj = engine_b->obj;
     tick_original_fn = u64_to_tick_fn(tick_original);
     wrapper = tick_fn_to_u64(pda_tick_wrapper);
     job_fn = fn; job_result = -1;
     atom_store_long(&job_state, 1);
-    if (!VirtualProtect((void*)slot, 8, 4, &prot)) { str("PDA_TICK_PROTECT_FAIL\r\n"); atom_store_long(&job_state, 0); return 0; }
+    if (!VirtualProtect((void*)slot, 8, 4, &prot)) { str("PDA_TICK_PROTECT_FAIL\r\n"); atom_store_long(&job_state, 0); return -1; }
     if (qv(slot) != tick_original) {
         D tmp = 0; (void)VirtualProtect((void*)slot, 8, prot, &tmp);
-        str("PDA_TICK_SLOT_CHANGED\r\n"); atom_store_long(&job_state, 0); return 0;
+        str("PDA_TICK_SLOT_CHANGED\r\n"); atom_store_long(&job_state, 0); return -1;
     }
     *(volatile u64*)slot = wrapper;
     { D tmp = 0; (void)VirtualProtect((void*)slot, 8, prot, &tmp); }
@@ -1589,6 +1602,7 @@ static void shadow_worker_step(u64 now) {
             sh.state = SH_PREWARM; sh.conflict_logged = 0;
             sh.target.obj = 0; sh.target_obj = 0;
             sh.prewarm_asset_attempted = 0; sh.prewarm_attempts = 0;
+            sh.sched_defer_logged = 0;
             sh.delay_until = 0; sh.retry_deadline = now + 30000ULL; sh.next_tick_at = 0;
             str("AUTO_QUEUED controller="); hex_u(sh.ctx.controller.obj);
             str(" stable="); dec_u(stable_passes);
@@ -1613,6 +1627,12 @@ static void shadow_worker_step(u64 now) {
             sh.delay_until = now + 250ULL;
             sh.next_tick_at = now + 100ULL;
         } else if (r == 2) {
+            sh.delay_until = now + 100ULL;
+        } else if (r < 0) {
+            if (!sh.sched_defer_logged) {
+                sh.sched_defer_logged = 1;
+                str("PDA_PREWARM_DEFER schedule_reject\r\n");
+            }
             sh.delay_until = now + 100ULL;
         } else {
             str("PDA_PREWARM_REJECT schedule_or_call_failed\r\n");
