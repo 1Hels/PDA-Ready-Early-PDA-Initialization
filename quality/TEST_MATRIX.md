@@ -15,7 +15,9 @@
 | OFF-004 | Lua-тесты на моках UE4SS (конфиг/старт/хуки/команды/снимок) | `lua5.4 tests/lua/run_tests.lua` (локально Lua 5.4.8 + CI `lua5.4`) | HOST-PASS | 38 passed / 0 failed (локально 2026-12-22 и CI run 51112413207) |
 | OFF-005 | Инвентаризация архивов 0.1–1.1 и SHA256 | 2026-12-22, локально | HOST-PASS | `quality/results/2026-12-22-baseline-1.1-audit.md` |
 | OFF-006 | Поиск исходников `PDAWarm.dll` на диске | 2026-12-22, локально | FAIL/BLOCKED (исходники не найдены) | `source/README.md` |
-| OFF-007 | GitHub Actions CI `offline-verify` на точном SHA | push/PR | HOST-PASS | [run 51112413207](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51112413207) — success, `ef1072aea8b98d5cf3db976357a9e03ab60e5d64` (2026-12-22) |
+| OFF-007 | GitHub Actions CI `offline-verify` на точном SHA | push/PR | HOST-PASS | [run 51112413207](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51112413207) — success, `ef1072a` (2026-12-22) |
+| OFF-007b | CI на отчётном SHA `dev/1.2` | push/PR | HOST-PASS | [run 51113050399](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51113050399) — success, `7648ddbe76c3a8d25db1ed022128326f631c3f78` (docs-only изменения) |
+| OFF-009 | workflow_dispatch `package`: artifact = содержимое стадии (Vortex-ZIP) | `workflow_dispatch` run 51113074901, скачивание через API | HOST-PASS | artifact id 17569843991 `PDA-Ready-Early-PDA-Initialization-1.1-stage`, 22 657 байт, SHA256 `790ba64b84936e00a90ec3c2937140b5299c94dd3fd8fdf33d45fad156e2778f`; корень `Stalker2/`, 4 файла; job success |
 | OFF-008 | Расширенные Lua-тесты 1.2 / unit-тесты нативного автомата / сборка DLL | CI после восстановления исходников | NOT RUN | план P0-1/P1-2 |
 
 ## 2. Снимок окружения (2026-12-22, read-only)
@@ -68,6 +70,9 @@
 
 ## 4. Журнал обновлений матрицы
 
+- 2026-12-22: добавлены OFF-007b (CI на `7648ddb`, run 51113050399) и OFF-009
+  (workflow_dispatch run 51113074901, artifact id 17569843991 проверен —
+  корень `Stalker2/`, 4 файла).
 - 2026-12-22: создана матрица; OFF-001…OFF-007 зафиксированы (OFF-001/005 —
   аудит; OFF-002/003/004/007 — HOST-PASS локально и в CI run 51112413207 на
   `ef1072a`; OFF-006 — BLOCKED: исходники не найдены; OFF-008 — NOT RUN);

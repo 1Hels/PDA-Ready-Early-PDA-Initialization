@@ -9,12 +9,18 @@
 **Репозиторий:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization
 **Ветки:** `main` — базовая фиксация (`ef1072aea8b98d5cf3db976357a9e03ab60e5d64`,
 тег `baseline-1.1`); `dev/1.2` — рабочая ветка (от `main`).
-**Проверенный SHA (код, baseline, тесты, CI):**
-`ef1072aea8b98d5cf3db976357a9e03ab60e5d64` — GitHub Actions CI
-[run 51112413207](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51112413207)
-(`offline-verify`: success, 2026-12-22). Последующие коммиты в `dev/1.2` на
-этой итерации — только заполнение отчётных полей (документация), без изменения
-runtime/тестов/CI-скриптов.
+**Проверенные SHA:**
+- `ef1072aea8b98d5cf3db976357a9e03ab60e5d64` — baseline/документы/CI-каркас;
+  CI [run 51112413207](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51112413207) — success.
+- `7648ddbe76c3a8d25db1ed022128326f631c3f78` — заполненные отчётные поля
+  (docs-only, код/baseline/тесты без изменений); CI push
+  [run 51113050399](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51113050399) — success;
+  workflow_dispatch
+  [run 51113074901](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51113074901) — success,
+  artifact `PDA-Ready-Early-PDA-Initialization-1.1-stage` (id 17569843991,
+  22 657 байт, SHA256 `790ba64b84936e00a90ec3c2937140b5299c94dd3fd8fdf33d45fad156e2778f`)
+  скачан и проверен: в корне ZIP `Stalker2/...` (4 файла), готов к Vortex.
+Последующие коммиты в `dev/1.2` на этой итерации — только документация.
 **Текущий взвешенный прогресс:** **25% (25/100 баллов)**
 **Стадия:** 1–2 из 7 (базовая фиксация/аудит завершены, этап 3 «восстановление
 исходников `PDAWarm.dll`» — BLOCKED до решения владельца)
@@ -87,6 +93,17 @@ runtime/тестов/CI-скриптов.
     [run 51112413207](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51112413207)
     — успех (baseline verify, package/stage validation, `lua5.4` тесты, hygiene);
     ветка `dev/1.2` создана и запушена.
+  - Отчётные поля зафиксированы коммитом
+    `7648ddbe76c3a8d25db1ed022128326f631c3f78` в `dev/1.2`: CI push
+    [run 51113050399](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51113050399)
+    — success; workflow_dispatch
+    [run 51113074901](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51113074901)
+    — success (job `Package staged Vortex contents (manual)` + `offline-verify`);
+    artifact `PDA-Ready-Early-PDA-Initialization-1.1-stage` (id 17569843991)
+    скачан и проверен: 22 657 байт, SHA256
+    `790ba64b84936e00a90ec3c2937140b5299c94dd3fd8fdf33d45fad156e2778f`,
+    внутри только `Stalker2/...` (4 файла мода), т.е. artifact сам является
+    устанавливаемым Vortex-ZIP.
   - Снимок окружения: GOG 2.1.0 (exe 174 852 656 байт, buildId 60150937492953411),
     Steam 2.1.5 (exe 174 631 888 байт, buildid 27465765); в обеих установках
     `UE4SS.dll` SHA256 `c253d52b…bf65c124c72` (3.0.1 Beta #0); в Steam `UE4SS.log`
