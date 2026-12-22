@@ -263,7 +263,7 @@ static int scan_pattern(const PdaPattern* p, int multi_target, u32* hits_total, 
 static int discover_engine(void) {
     PdaPattern ptick, pfname, pprocess, pgmalloc, pfn;
     u8 hdr[264], peh[24], code[96];
-    u32 pe, nsec, opt_size, ts;
+    u32 pe, nsec, ts;
     u32 h, t;
     int amb;
     if (!rd(image_base, hdr, sizeof(hdr))) return 0;
@@ -272,7 +272,7 @@ static int discover_engine(void) {
     if (pe < 0x40 || pe > 0x400 || !rd(image_base + pe, peh, sizeof(peh))) return 0;
     if (peh[0] != 'P' || peh[1] != 'E' || peh[2] || peh[3]) return 0;
     if (u16le(peh + 4) != 0x8664 || u16le(peh + 16) != 0xF0) return 0;
-    nsec = u16le(peh + 2); opt_size = u16le(peh + 16); ts = u32le(peh + 8);
+    nsec = u16le(peh + 2); ts = u32le(peh + 8);
     if (!nsec || nsec > 96) return 0;
     if (!rd(image_base + pe + 24, hdr, 64)) return 0;
     if (u16le(hdr) != 0x20B) return 0;
