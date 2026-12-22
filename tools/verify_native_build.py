@@ -117,7 +117,8 @@ def main() -> int:
     need("PDANativeCore.dll" in asi["imports"], "PDAReadyASI imports PDANativeCore.dll")
     blob = core["data"]
     for token in [b"PDA Native Core 1.2 Alpha 1", b"PDA_DISCOVERY_OK", b"PDA_ADAPTER=",
-                  b"PDA_READY; unified native core"]:
+                  b"PDA_READY; unified native core", b"PDA_REFLECTION_NAMES_OK",
+                  b"PDA_REFLECT_FUNCTION", b"PDA_ASSET_REGISTRY_OK", b"PDA_ASSET_LOADED"]:
         need(token in blob, f"core marker: {token.decode()}")
     for forbidden in [b"PROFILE_SELECTED_GOG", b"PROFILE_SELECTED_STEAM", b"PROFILE_OK_SHA256",
                       b"BCryptOpenAlgorithmProvider"]:

@@ -70,10 +70,10 @@
 | Ворота | Статус | Основание |
 |---|---|---|
 | Baseline 1.1 зафиксирован (архив, хэши, runtime) | HOST-PASS | `quality/results/2026-12-22-baseline-1.1-audit.md` |
-| Офлайн-проверки baseline/package/Lua mocks/CI | HOST-PASS | Локально PASS (2026-12-22, Lua 5.4.8 38/38, затем 45/45) + CI run 51112413207, 51113050399, 51113349728/51113356302; CI run 51127721023/51127876356 (native build/host tests 46/46/verify_native_build PASS) на `b569d62`; artifact workflow_dispatch 51127876356 проверен |
-| Исходники `PDAWarm.dll` восстановлены | PARTIAL (clean-room) | Оригинал отсутствует на диске и GitHub; создано единое нативное ядро `source/native/` (B3a), полный shadow-сценарий в игре не проверен (B3b) |
-| PDAR-001 исправлен и проверен | REPORT/REPRO (OPEN, P1) | `quality/DEFECT_REGISTER.md`; 1.2 Alpha 1 только discovery/layout smoke GOG |
-| Реальная игровая матрица | PARTIAL | GOG 2.1.0 hidden-desktop discovery/layout/config/loader smoke PASS для UE4SS и ASI (CI artifact `b569d62`, окружение восстановлено); полный shadow/prewarm/soak/PDAR-001 regression — NOT RUN |
+| Офлайн-проверки baseline/package/Lua mocks/CI | HOST-PASS | Локально PASS (2026-12-22, Lua 45/45, host 47/47) + CI run 51112413207, 51113050399, 51113349728/51113356302; CI run 51158200283/51158223745 (native build, host 47/47, verify_native_build PASS на `e650438`); artifact workflow_dispatch 51158223745 проверен (ASI/UE4SS ZIP, корень `Stalker2/`, SHA256) |
+| Исходники `PDAWarm.dll` восстановлены | PARTIAL (clean-room) | Оригинал отсутствует на диске и GitHub; создано единое нативное ядро `source/native/` (B3a); GOG 2.1.0 hidden-desktop `AutoShadow=1`: 3 с ASI+UE4SS, 5 с UE4SS на CI-артефакте `e650438` PASS с восстановлением окружения (B3b частично); Steam/остальные negative — NOT RUN/BLOCKED |
+| PDAR-001 исправлен и проверен | REPORT/REPRO (OPEN, P1) | `quality/DEFECT_REGISTER.md`; 1.2 Alpha 1 GOG shadow cycle PASS (G-103a/b/c) не закрывает PDAR-001: negative 1.1 / positive 1.2 сценарий с `NoTutorialTab` — NOT RUN |
+| Реальная игровая матрица | PARTIAL | GOG 2.1.0 hidden-desktop discovery/layout/loader smoke PASS на `b569d62`; AutoShadow=1: 3 с ASI+UE4SS, 5 с UE4SS PASS на `e650438` (G-103a/b/c), negative conflict G-103d PASS, no-input hidden desktop — fail-closed timeout (G-103e); PDAR-001 regression, soak 2ч+, метрики, команды, Steam — NOT RUN/BLOCKED |
 | Steam 2.1.5 + UE4SS | BLOCKED | hidden-desktop попытка не дошла до загрузки Lua-модов (ранняя инициализация UE4SS/Steam, аналог ESR-072); сигнатуры 2.1.5 проверены офлайн; нужен видимый Steam-прогон/решение владельца |
 | Независимая security-ревизия | SKIPPED до новых распоряжений владельца | владелец не назначил ревизора |
 | Стабильный релиз / Nexus | NOT APPROVED | одобрение владельца не запрашивалось/не получено |

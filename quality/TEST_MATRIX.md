@@ -18,11 +18,12 @@
 | OFF-007 | GitHub Actions CI `offline-verify` на точном SHA | push/PR | HOST-PASS | [run 51112413207](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51112413207) — success, `ef1072a` (2026-12-22) |
 | OFF-007b | CI на отчётном SHA `dev/1.2` | push/PR | HOST-PASS | [run 51113050399](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51113050399) — success, `7648ddbe76c3a8d25db1ed022128326f631c3f78` (docs-only изменения) |
 | OFF-009 | workflow_dispatch `package`: artifact = содержимое стадии (Vortex-ZIP) | `workflow_dispatch` run 51113074901, скачивание через API | HOST-PASS | artifact id 17569843991 `PDA-Ready-Early-PDA-Initialization-1.1-stage`, 22 657 байт, SHA256 `790ba64b84936e00a90ec3c2937140b5299c94dd3fd8fdf33d45fad156e2778f`; корень `Stalker2/`, 4 файла; job success |
-| OFF-008 | Расширенные Lua-тесты 1.2 / unit-тесты нативного автомата / сборка DLL | CI после восстановления исходников | PARTIAL: native CI build + 46 host tests + 45 Lua tests PASS; расширенные negative/state-machine тесты NOT DONE | CI 51127721023; `source/native/tests` |
-| OFF-010 | Native host policy/pattern tests (46 проверок) | `bash source/native/tests/run_host_tests.sh` (локально MSVC + CI) | HOST-PASS | 46 checks, 0 failures (локально 2026-12-22 и CI 51127721023) |
-| OFF-011 | Native PE build clang/lld + `verify_native_build.py` (ASI/UE4SS, общий core) | CI job `native-build`, run 51127721023 / dispatch 51127876356 | HOST-PASS | PE32+ x64, exports `PDA_StartWithEdition/PDA_Status/PDA_Start`, `luaopen_PDABootstrap`, импорт `PDANativeCore.dll` в ASI, маркер `PDA Native Core 1.2 Alpha 1`, нет BCrypt/hash-гейта, layout стадий с корнем `Stalker2/` |
-| OFF-012 | Статическая проверка PE-паттернов на реальных EXE (read-only) | Python-скан GOG 2.1.0 и Steam 2.1.5 EXE | HOST-PASS | GOG: TICK `0x68FEEE`, FNAME `0x1FDCD42`, PROCESS `0x207F260`, GMALLOC `0x9FEB640`, VIEWFN `0x316BB80`, GUOBJECTARRAY `0xA0EE900`; Steam 2.1.5: `0x6A7BCA`, `0x204D520`, `0x212C7B8`, `0x9FBE700`, `0x2FC619A`; уникальные совпадения |
-| OFF-013 | Lua-тесты, включая тонкий `main.lua` 1.2 (Test 6) | `lua5.4 tests/lua/run_tests.lua` | HOST-PASS | 45 passed / 0 failed (локально Lua 5.4.8 и CI 51127721023) |
+| OFF-008 | Расширенные Lua-тесты 1.2 / unit-тесты нативного автомата / сборка DLL | CI после восстановления исходников | PARTIAL: native CI build + 47 host tests + 45 Lua tests PASS; расширенные negative/state-machine тесты NOT DONE | CI 51127721023, 51158200283/51158223745; `source/native/tests` |
+| OFF-010 | Native host policy/pattern tests (47 проверок) | `bash source/native/tests/run_host_tests.sh` (локально + CI) | HOST-PASS | 47 checks, 0 failures (локально clang и CI 51158200283/51158223745 на `e650438`; ранее 46 на `b569d62`) |
+| OFF-011 | Native PE build clang/lld + `verify_native_build.py` (ASI/UE4SS, общий core) | CI job `native-build`, runs 51158200283 / dispatch 51158223745 (`e650438`); ранее 51127721023/51127876356 | HOST-PASS | PE32+ x64, exports `PDA_StartWithEdition/PDA_Status/PDA_Start`, `luaopen_PDABootstrap`, импорт `PDANativeCore.dll` в ASI, маркер `PDA Native Core 1.2 Alpha 1`, нет BCrypt/hash-гейта, layout стадий с корнем `Stalker2/`; `PDANativeCore.dll` 54 272 байт `8ba895fa…`, ASI ZIP 28 663 байт `7de42988…`, UE4SS ZIP 29 745 байт `e02e7233…` |
+| OFF-012 | Статическая проверка PE-паттернов на реальных EXE (read-only) | Python-скан GOG 2.1.0 и Steam 2.1.5 EXE | HOST-PASS | GOG: TICK `0x68FEEE`, FNAME `0x1FDCD42`, FNAME_CTOR `0x1FDBD2E`, PROCESS `0x207F260`, GMALLOC `0x9FEB640`, VIEWFN `0x316BB80`, GUOBJECTARRAY `0xA0EE900`; Steam 2.1.5: `0x6A7BCA`, `0x204D520`, `0x204C670`, `0x212C7B8`, `0x9FBE700`, `0x2FC619A`; уникальные совпадения (FNAME_CTOR — фиксированный хвост после 16 маскированных байт пролога) |
+| OFF-013 | Lua-тесты, включая тонкий `main.lua` 1.2 (Test 6) | `lua5.4 tests/lua/run_tests.lua` | HOST-PASS | 45 passed / 0 failed (локально и CI 51127721023, 51158200283/51158223745) |
+| OFF-014 | Reflection/asset preload invariants: FName ctor round-trip, FName ids, CDO identity, UFUNCTION metadata validation, ProcessEvent preload, `OpenViews` empty-TArray policy | CI native-build + GOG runtime (CI-артефакт `e650438`) | HOST-PASS (native build/verify + 47 host checks) + GAME-passthrough в GOG (G-103a/b/c) | `PDA_REFLECTION_NAMES_OK`, 3 `PDA_REFLECT_FUNCTION`, `PDA_ASSET_REGISTRY_OK/PATH_OK/LOADED`, `PDA_PREWARM_OK`; empty `OpenViews` → `hud_not_ready`; `quality/results/2026-12-22-iteration-3-shadow-prewarm.md` |
 
 ## 2. Снимок окружения (2026-12-22, read-only)
 
@@ -61,15 +62,19 @@
 | G-202 | Steam 2.1.5 (build 27465765) | требуется актуальный/исправленный UE4SS | любой Lua-мод | загрузка | BLOCKED | текущий `UE4SS.log`: AOB `ProcessLocalScriptFunction` не найден |
 | G-301 | GOG 2.1.5 (если выйдет) | актуальный | — | — | BLOCKED | GOG-установка пока 2.1.0 |
 | G-401 | GOG/Steam | актуальный | Vortex install/deploy, `enabled.txt` | установка | NOT RUN | — |
-| G-402 | GOG/Steam | актуальный | `AutoShadow=0/1`, `ShadowSeconds=3/5`, `Diagnostics=0/1` | матрица конфигов | NOT RUN | — |
-| G-403 | GOG/Steam | актуальный | `PDAShadowTest`, `PDAShadowTest5`, `PDAShadowAbort` | команды | NOT RUN | — |
+| G-402 | GOG/Steam | актуальный | `AutoShadow=0/1`, `ShadowSeconds=3/5`, `Diagnostics=0/1` | матрица конфигов | PARTIAL | GOG 2.1.0 hidden-desktop `AutoShadow=1`: 3 с (ASI+UE4SS), 5 с (UE4SS) на CI-артефакте `e650438` PASS; `AutoShadow=0` проверен ранее на `b569d62`; `Diagnostics=1` и Steam — NOT RUN |
+| G-403 | GOG/Steam | актуальный | `PDAShadowTest`, `PDAShadowTest5`, `PDAShadowAbort` | команды | NOT RUN (команды ещё не перенесены в 1.2) | — |
 | G-404 | GOG и Steam | актуальный | полный профиль с `NoTutorialTab` и др. | 2ч+ soak | NOT RUN | — |
-| G-405 | GOG и Steam | актуальный | backup/restore сохранений/конфигов/`mods.txt`/runtime; сбой/восстановление | чек-лист | NOT RUN | — |
+| G-405 | GOG и Steam | актуальный | backup/restore сохранений/конфигов/`mods.txt`/runtime; сбой/восстановление | чек-лист | PARTIAL | В G-103a/b/c и G-103d подтверждено восстановление GOG saves/`S2AE.cfg`/`mods.txt`/`UE4SS.log`, отсутствие leftovers и живых процессов; полный чек-лист на всех платформах и сбойные сценарии — NOT RUN |
 | G-406 | GOG/Steam | актуальный | память/производительность без параллельного рендера | замеры | NOT RUN | — |
 
 | G-101 | GOG 2.1.0 | UE4SS 3.0.1 Beta #0 (c253d5…), hidden desktop | 1.2 Alpha 1 UE4SS (`PDABootstrap.dll`+тонкий Lua), config AutoShadow=0, CI artifact `b569d62` | main menu smoke (discovery/layout/config) | **PASS (GAME smoke)** | `PDA_ADAPTER=UE4SS`, RVA разрешены, `PDA_DISCOVERY_OK`, `LAYOUT_OBJECT_ARRAY_OK`, `SHADOW_CONFIG auto=false`, `PDA_READY`; окружение восстановлено; отчёт 2026-12-22 iteration 2 |
 | G-102 | GOG 2.1.0 | Ultimate ASI Loader 10.1.0 (`dsound.dll`), hidden desktop | 1.2 Alpha 1 ASI (`PDAReadyASI.asi`+`PDANativeCore.dll`), `PDAShadowConfig.txt` AutoShadow=0, CI artifact `b569d62` | main menu smoke (discovery/layout/config) | **PASS (GAME smoke)** | `PDA_ADAPTER=ASI`, те же RVA, `LAYOUT_OBJECT_ARRAY_OK`, `PDA_CONFIG_FILE=PDAShadowConfig.txt`, `PDA_READY`; окружение восстановлено |
-| G-103 | GOG 2.1.0 | актуальный/3.0.1 | 1.2 Alpha 1 AutoShadow=1: prewarm `fn(manager,10)`, вставка/восстановление OpenViews, 3/5с | загрузка сохранения/геймплей | NOT RUN | требуется следующий контролируемый прогон |
+| G-103a | GOG 2.1.0 | UE4SS 3.0.1 Beta #0 (c253d5…), hidden desktop + имитация ввода `P,P,Esc,Esc` до окна | 1.2 Alpha 1 UE4SS (`PDABootstrap.dll`+тонкий Lua), `AutoShadow=1`, `ShadowSeconds=3`, CI-артефакт `e650438` | загрузка сохранения/геймплей, теневой цикл 3 с | **PASS (GAME-PASS для сценария)** | `PDA_ADAPTER=UE4SS`, `PDA_REFLECTION_NAMES_OK`, 3 `PDA_REFLECT_FUNCTION`, `PDA_ASSET_REGISTRY_OK/PATH_OK/LOADED`, `PDA_PREWARM_OK`, `SHADOW_BEGIN_3000MS`, `SHADOW_MODE_BACKGROUND`, `SHADOW_OPEN_MEMBER`, `PDA_SHADOW_ACTIVE`, `SHADOW_RESTORED reason=closed`, `PDA_SHADOW_DONE`; окружение восстановлено (`GOGSavesRestored/S2AeRestored/ModsTxtRestored/UeLogRestored=true`, `Leftovers=[]`, `GameAlive=false`) |
+| G-103b | GOG 2.1.0 | Ultimate ASI Loader 10.1.0 (`dsound.dll`), hidden desktop + имитация ввода до окна | 1.2 Alpha 1 ASI (`PDAReadyASI.asi`+`PDANativeCore.dll`), `AutoShadow=1`, `ShadowSeconds=3`, CI-артефакт `e650438` | загрузка сохранения/геймплей, теневой цикл 3 с | **PASS (GAME-PASS для сценария)** | `PDA_ADAPTER=ASI`, `PDA_CONFIG_FILE=PDAShadowConfig.txt`, та же цепочка `PDA_ASSET_*`/`PDA_PREWARM_OK`/`SHADOW_BEGIN_3000MS`/`PDA_SHADOW_ACTIVE`/`SHADOW_RESTORED reason=closed`/`PDA_SHADOW_DONE`; окружение восстановлено |
+| G-103c | GOG 2.1.0 | UE4SS 3.0.1 Beta #0, hidden desktop + имитация ввода до окна | 1.2 Alpha 1 UE4SS, `AutoShadow=1`, `ShadowSeconds=5`, CI-артефакт `e650438` | загрузка сохранения/геймплей, теневой цикл 5 с | **PASS (GAME-PASS для сценария)** | `PDA_SHADOW_DEFER hud_not_ready` → `SHADOW_BEGIN_5000MS` → `SHADOW_OPEN_MEMBER` → `PDA_SHADOW_ACTIVE` → `SHADOW_RESTORED reason=closed` → `PDA_SHADOW_DONE`; окружение восстановлено |
+| G-103d | GOG 2.1.0 | UE4SS 3.0.1 Beta #0, hidden desktop | 1.2 Alpha 1 UE4SS, `AutoShadow=1`, `ShadowSeconds=5`; синтетический ввод продолжается во время окна | негативный контроль внешнего открытия реального КПК в окне | **PASS (fail-closed negative)** | `SHADOW_CONFLICT_DURING_WINDOW_EXIT_GAME`, `PDA_CONFLICT_DISABLED`; дальнейших записей нет, процесс жив, окружение восстановлено |
+| G-103e | GOG 2.1.0 | UE4SS 3.0.1 Beta #0, hidden desktop без ввода | 1.2 Alpha 1, `AutoShadow=1`, `ShadowSeconds=3` | наблюдение готовности HUD в скрытом desktop | **наблюдение (не GAME-FAIL)** | `OpenViews` пуст >120 с; `PDA_SHADOW_DEFER hud_not_ready` → `PDA_SHADOW_TIMEOUT`, запись в память не выполнялась; ядро fail-closed ждёт HUD; для скрытого harness требуется имитация ввода (видимый пользовательский ввод даёт HUD) |
 | G-104 | GOG 2.1.0 | актуальный/3.0.1 | 1.2 Alpha 1: команды `PDAShadowTest*`/`PDAShadowAbort` | smoke команд | NOT RUN (команды ещё не перенесены в 1.2) | — |
 | G-105 | GOG/Steam | актуальный | PDAR-001 negative (1.1) / positive (1.2), многочасовой soak, метрики | — | NOT RUN | следующий этап после G-103 |
 | G-202b | Steam 2.1.5 | c253d5… + временный фикс сигнатур 2.1.5 (Nexus 3405) | 1.2 Alpha 1 UE4SS, AutoShadow=0 | hidden desktop smoke | **BLOCKED/NOT RUN** | попытка: UE4SS не дошёл до загрузки Lua-модов в hidden desktop (ранняя инициализация; аналог ESR-072); `PDAReady.log` не создан; окружение восстановлено. Нужен видимый Steam-прогон по согласованию |
@@ -82,6 +87,15 @@
 
 ## 4. Журнал обновлений матрицы
 
+- 2026-12-22 (итерация 3): OFF-010→47 host-проверок; OFF-011/013 обновлены на
+  CI 51158200283/51158223745 (`e650438`); OFF-012 дополнен FName ctor
+  (`0x1FDBD2E` GOG / `0x204C670` Steam); добавлен OFF-014; G-103 заменён на
+  G-103a (UE4SS 3 с), G-103b (ASI 3 с), G-103c (UE4SS 5 с) — PASS на
+  GOG hidden-desktop с имитацией ввода и CI-артефактом `e650438`; G-103d —
+  fail-closed negative при внешнем открытии КПК в окне; G-103e — наблюдение
+  пустого `OpenViews`/`hud_not_ready` без ввода; G-402/G-405 — PARTIAL.
+  PDAR-001 (G-105), команды (G-104/G-403), Steam (G-202b/G-203) и soak
+  (G-404) остаются NOT RUN/BLOCKED.
 - 2026-12-22: добавлены OFF-007b (CI на `7648ddb`, run 51113050399) и OFF-009
   (workflow_dispatch run 51113074901, artifact id 17569843991 проверен —
   корень `Stalker2/`, 4 файла).
