@@ -159,3 +159,31 @@
   багов UE4SS/других модов.
 - Проверка гипотез — в `docs/NEXT_VERSION_PLAN.md` (изолированные прогоны с
   негативным контролем 1.1 и без мода).
+
+## Версия 1.2 Alpha 1 (2026-12-22): единое нативное ядро и две редакции
+
+По решению владельца архитектура изменена по образцу `ExpSystemRanks`:
+
+- **Один общий core:** `PDANativeCore.dll` (исходники — `source/native/`).
+  Логика жизненного цикла, discovery, конфиг, планировщик и теневой автомат
+  находятся в ядре; Lua-логики и Lua-циклов нет.
+- **Два тонких загрузчика:** `PDAReadyASI.asi` (Ultimate ASI Loader x64, вызов
+  `PDA_StartWithEdition(1)`) и `PDABootstrap.dll` (`luaopen_PDABootstrap`,
+  вызов `PDA_StartWithEdition(2)`) + `main.lua` только с
+  `require("PDABootstrap")`. Смешанный/повторный адаптер отклоняется; ядро
+  пиннится в памяти процесса.
+- **Динамическое discovery без hash-гейта:** PE-паттерны разрешают
+  `GameEngine::Tick`, `FName::ToString`, `ProcessEvent` (из проверенного хвоста
+  вычисляется `GUObjectArray`), `GMalloc` и функцию PDA-вида; проверяются
+  PE32+ x64, кодовые страницы, layout GUObjectArray, владение GMalloc.
+  Runtime-проверки объектов/свойств (`OpenViews`, `Pawn`) идут через
+  `GUObjectArray` + reflection, при несоответствии — fail-closed.
+- **Game-thread задачи:** временная подмена слота vtable `Tick` на обёртку с
+  вызовом оригинала и восстановлением; при ошибке восстановления — quarantine.
+  Предусмотрены идентичности-binding (объект/класс/индекс/серия), одна попытка на
+  контроллер, CAS-вставка в `OpenViews` (слот 1, count 1→2) и обратное
+  восстановление (count 2→1, слот 1), сверка всех чтений.
+- **Границы проверенного:** discovery/layout/конфиг/загрузчики проверены
+  hidden-desktop smoke в GOG 2.1.0 (обе редакции, `AutoShadow=0`) и статически на
+  Steam 2.1.5; полный теневой сценарий `AutoShadow=1` в игре ещё не проверен,
+  поэтому 1.2 Alpha 1 — внутренняя dev-стадия, не релиз.

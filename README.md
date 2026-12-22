@@ -36,6 +36,23 @@
   `quality/TEST_MATRIX.md`, `quality/WORK_PROGRESS.md`, `quality/WORK_ITEMS.md`,
   `quality/results/`.
 
+### Стадия 1.2 Alpha 1 (dev, НЕ публичный релиз)
+
+- Архитектура расширена по решению владельца: **единое нативное ядро
+  `PDANativeCore.dll`** + два тонких загрузчика: **ASI** (`PDAReadyASI.asi`,
+  требуется Ultimate ASI Loader x64) и **UE4SS** (`PDABootstrap.dll` +
+  `main.lua` только с `require("PDABootstrap")`; логики в Lua нет). Требуется
+  актуальный UE4SS (для UE4SS-редакции) либо Ultimate ASI Loader x64 (для
+  ASI-редакции).
+- Динамическое разрешение символов игры PE-паттернами без привязки к SHA256/RVA
+  конкретной сборки (как в `ExpSystemRanks`): проверено статически на GOG 2.1.0 и
+  Steam 2.1.5, а также GOG-smoke в hidden-desktop для discovery/layout/config/
+  loader обеих редакций (CI-артефакт `b569d62`).
+- Полный теневой сценарий (`AutoShadow=1`), PDAR-001-регрессия, команды консоли
+  и Steam-матрица ещё **не проверены**; 1.2 Alpha 1 не публиковался как релиз —
+  только внутренние CI-артефакты. Исходники и описание —
+  `source/native/README.md`, `docs/NEXT_VERSION_PLAN.md`.
+
 ### Что делает мод
 
 - Lua-мод UE4SS `PDALifecycleProbe` с нативной библиотекой `PDAWarm.dll`
@@ -133,6 +150,22 @@ initialization to reduce first-open PDA lag.
   not found on disk; see `source/README.md` and `docs/NEXT_VERSION_PLAN.md`.
 - Next version work is planned on branch `dev/1.2`; priorities require owner
   approval before runtime changes.
+
+### Stage 1.2 Alpha 1 (dev, NOT a public release)
+
+- Owner-approved architecture: one shared native core `PDANativeCore.dll` with two
+  thin loaders: **ASI** (`PDAReadyASI.asi`, requires Ultimate ASI Loader x64) and
+  **UE4SS** (`PDABootstrap.dll` + thin `main.lua` that only calls
+  `require("PDABootstrap")`; no Lua logic). UE4SS edition still requires a current
+  UE4SS build compatible with your game version.
+- Dynamic pattern-based engine resolution (no EXE SHA256/RVA profile gate, like
+  `ExpSystemRanks`): verified statically on GOG 2.1.0 and Steam 2.1.5 and by a
+  hidden-desktop GOG smoke test of discovery/layout/config/loader for both
+  editions (CI artifact `b569d62`).
+- Full shadow window (`AutoShadow=1`), PDAR-001 regression, console commands and
+  Steam matrix are **not yet validated**; 1.2 Alpha 1 is not published as a
+  release (internal CI artifacts only). See `source/native/README.md` and
+  `docs/NEXT_VERSION_PLAN.md`.
 
 ### Installation (Vortex)
 

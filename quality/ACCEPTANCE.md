@@ -70,10 +70,10 @@
 | Ворота | Статус | Основание |
 |---|---|---|
 | Baseline 1.1 зафиксирован (архив, хэши, runtime) | HOST-PASS | `quality/results/2026-12-22-baseline-1.1-audit.md` |
-| Офлайн-проверки baseline/package/Lua mocks/CI | HOST-PASS | Локально PASS (2026-12-22, Lua 5.4.8 38/38) + CI [run 51112413207](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51112413207) success на `ef1072a`; CI [run 51113050399](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51113050399) success на `7648ddb`; artifact workflow_dispatch [run 51113074901](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51113074901) проверен (корень `Stalker2/`, 4 файла) |
-| Исходники `PDAWarm.dll` восстановлены | BLOCKED | исходники не найдены на диске (`source/README.md`) |
-| PDAR-001 исправлен и проверен | REPORT/REPRO (OPEN, P1) | `quality/DEFECT_REGISTER.md` |
-| Реальная игровая матрица | NOT RUN | требуется решение владельца по плану/доступу к игре |
-| Steam 2.1.5 + UE4SS | BLOCKED | в текущем `UE4SS.log` ошибки AOB; нужен актуальный/исправленный UE4SS |
+| Офлайн-проверки baseline/package/Lua mocks/CI | HOST-PASS | Локально PASS (2026-12-22, Lua 5.4.8 38/38, затем 45/45) + CI run 51112413207, 51113050399, 51113349728/51113356302; CI run 51127721023/51127876356 (native build/host tests 46/46/verify_native_build PASS) на `b569d62`; artifact workflow_dispatch 51127876356 проверен |
+| Исходники `PDAWarm.dll` восстановлены | PARTIAL (clean-room) | Оригинал отсутствует на диске и GitHub; создано единое нативное ядро `source/native/` (B3a), полный shadow-сценарий в игре не проверен (B3b) |
+| PDAR-001 исправлен и проверен | REPORT/REPRO (OPEN, P1) | `quality/DEFECT_REGISTER.md`; 1.2 Alpha 1 только discovery/layout smoke GOG |
+| Реальная игровая матрица | PARTIAL | GOG 2.1.0 hidden-desktop discovery/layout/config/loader smoke PASS для UE4SS и ASI (CI artifact `b569d62`, окружение восстановлено); полный shadow/prewarm/soak/PDAR-001 regression — NOT RUN |
+| Steam 2.1.5 + UE4SS | BLOCKED | hidden-desktop попытка не дошла до загрузки Lua-модов (ранняя инициализация UE4SS/Steam, аналог ESR-072); сигнатуры 2.1.5 проверены офлайн; нужен видимый Steam-прогон/решение владельца |
 | Независимая security-ревизия | SKIPPED до новых распоряжений владельца | владелец не назначил ревизора |
 | Стабильный релиз / Nexus | NOT APPROVED | одобрение владельца не запрашивалось/не получено |

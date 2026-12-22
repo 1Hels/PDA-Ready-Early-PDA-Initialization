@@ -5,25 +5,24 @@
 `BLOCKED`/`NOT RUN`/`SKIPPED` не засчитываются как `PASS`. Зелёный повтор без
 нового результата не повышает процент.
 
-**Дата:** 2026-12-22
+**Дата:** 2026-12-22 (итерация 2)
 **Репозиторий:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization
-**Ветки:** `main` — базовая фиксация (`ef1072aea8b98d5cf3db976357a9e03ab60e5d64`,
-тег `baseline-1.1`); `dev/1.2` — рабочая ветка (от `main`).
-**Проверенные SHA:**
-- `ef1072aea8b98d5cf3db976357a9e03ab60e5d64` — baseline/документы/CI-каркас;
-  CI [run 51112413207](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51112413207) — success.
-- `7648ddbe76c3a8d25db1ed022128326f631c3f78` — заполненные отчётные поля
-  (docs-only, код/baseline/тесты без изменений); CI push
-  [run 51113050399](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51113050399) — success;
-  workflow_dispatch
-  [run 51113074901](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51113074901) — success,
-  artifact `PDA-Ready-Early-PDA-Initialization-1.1-stage` (id 17569843991,
-  22 657 байт, SHA256 `790ba64b84936e00a90ec3c2937140b5299c94dd3fd8fdf33d45fad156e2778f`)
-  скачан и проверен: в корне ZIP `Stalker2/...` (4 файла), готов к Vortex.
-Последующие коммиты в `dev/1.2` на этой итерации — только документация.
-**Текущий взвешенный прогресс:** **25% (25/100 баллов)**
-**Стадия:** 1–2 из 7 (базовая фиксация/аудит завершены, этап 3 «восстановление
-исходников `PDAWarm.dll`» — BLOCKED до решения владельца)
+**Ветки:** `main` — базовая фиксация/отчётность (`4dfb1aa`); `dev/1.2` — рабочая
+ветка, текущий **HEAD `b569d62019facf2b2f5768d27a3ecd9c280c4633`**.
+**Проверенные SHA и CI:**
+- `ef1072aea8b98d5cf3db976357a9e03ab60e5d64` — baseline 1.1, CI run 51112413207 success.
+- `7648ddbe76c3a8d25db1ed022128326f631c3f78` — отчётные поля, CI run 51113050399 success.
+- `4dfb1aa2b1f3683127f70a227bb7a61fce82cebb` — CI run 51113349728 / 51113356302 success.
+- `f726c3c73f396ebbc9e0f83d87770d92e2a4b905` — первая сборка native core, CI run 51121445633 success.
+- **`b569d62019facf2b2f5768d27a3ecd9c280c4633`** — исправлены PE-заголовки/чтение
+  chunk0; CI push [run 51127721023](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51127721023)
+  success (`offline-verify` + `native-build`); workflow_dispatch
+  [run 51127876356](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51127876356)
+  success (artifacts ASI/UE4SS 1.2 Alpha 1 собраны и проверены).
+**Текущий взвешенный прогресс:** **44% (44/100 баллов)**
+**Стадия:** 2/7 завершены полностью; этап 3/7 «единое нативное ядро + ASI/UE4SS»
+выполнен частично (исходники, сборка, discovery/layout/loader smoke в GOG;
+полный теневой сценарий в игре ещё не проверен).
 **Рекомендуемый уровень размышлений:** high
 
 ## Фиксированные блоки и веса (цель — допуск кандидата 1.2 к боевому тесту и релизу)
@@ -32,8 +31,8 @@
 |---|---:|---|
 | B1. Управление проектом, репозиторий, нормативная база, CI-каркас | 10 | Новый репозиторий, правила, структура, README/лицензии, quality-документы, CI |
 | B2. Аудит baseline 1.1, воспроизведение PDAR-001, инвентаризация исходников/окружения | 10 | Проверка архива/хэшей/PE/Lua, инвентаризация 0.1–1.1, поиск исходников, регистрация дефекта и Issue, план |
-| B3. Восстановление/чистовая реализация `PDAWarm.dll`, сборка, профили EXE | 20 | Ключевой нативный компонент; без него нельзя исправить профиль и причину падений |
-| B4. Доработка Lua/контракта 1.2 (PDAR-001, устойчивость, команды, конфиг) | 20 | Исправления main.lua и взаимодействия с нативным модулем |
+| B3. Восстановление/чистовая реализация `PDAWarm.dll`/единого ядра, сборка, профили EXE | 20 | Ключевой нативный компонент; без него нельзя исправить профиль и причину падений |
+| B4. Доработка Lua/контракта 1.2 (PDAR-001, устойчивость, команды, конфиг) | 20 | Исправления Lua/контракта и взаимодействия с нативным модулем |
 | B5. Офлайн-тесты и CI-верификация (моки UE4SS, native unit-тесты, verifier, package/audit) | 15 | Регрессия без игры; текущий baseline-каркас — часть блока |
 | B6. Реальная игровая матрица GOG/Steam + актуальный UE4SS (backup/restore, soak, метрики) | 20 | GAME-PASS и проверка PDAR-001 на реальной игре |
 | B7. Релизная упаковка, документация RU/EN, независимая ревизия, prerelease/проверка ассетов | 5 | Финальная поставка и проверка публичных ссылок |
@@ -43,85 +42,107 @@
 
 | Блок | Вес | Заработано | Основание |
 |---|---:|---:|---|
-| B1 | 10 | 10 | Репозиторий/структура/документы/quality-каркас (5, PDA-WI-001) + CI-каркас (5, PDA-WI-002, зелёный CI run 51112413207 на `ef1072a`) |
-| B2 | 10 | 10 | Аудит baseline 1.1, инвентаризация архивов 0.1–1.1, поиск исходников, PDAR-001 + Issue #1, отчёт и план (PDA-WI-003) |
-| B3 | 20 | 0 | BLOCKED: исходники `PDAWarm.dll` отсутствуют на диске; нужно решение владельца |
-| B4 | 20 | 0 | NOT STARTED: ожидает согласования приоритетов/плана |
-| B5 | 15 | 5 | Baseline verifier + package tool + Lua mock suite (38 проверок, Lua 5.4.8/CI `lua5.4`) + CI (PDA-WI-006); расширенные тесты 1.2 и native tests (10) — NOT STARTED |
-| B6 | 20 | 0 | BLOCKED/NOT RUN: реальная игра не запускалась; Steam 2.1.5 требует актуального UE4SS |
-| B7 | 5 | 0 | NOT STARTED: prerelease/ревизия/одобрение владельца |
-| **Итого** | **100** | **25** | **25%** |
+| B1 | 10 | 10 | Репозиторий/структура/документы/quality-каркас (5) + CI-каркас (5), CI green на всех этапах |
+| B2 | 10 | 10 | Аудит baseline 1.1, инвентаризация, поиск исходников на диске и GitHub, PDAR-001 + Issue #1, отчёт и план |
+| B3 | 20 | 8 | Clean-room `PDANativeCore.dll` + тонкие ASI/UE4SS загрузчики + динамическое discovery без hash-гейта + CI-сборка/verify (PDA-WI-004a, 8); полный теневой сценарий в игре и доводка (PDA-WI-004b, 12) — NOT DONE |
+| B4 | 20 | 2 | Тонкий `main.lua` без Lua-логики + перенос конфига/планировщика в ядро (PDA-WI-005a, 2); PDAR-001 root cause/fix, команды, полная валидация (PDA-WI-005b, 18) — NOT DONE |
+| B5 | 15 | 10 | Baseline verifier/package/Lua mocks (5, WI-006) + 46 host policy/pattern tests, native CI build, `verify_native_build.py`, 45 Lua tests (5, WI-007a); расширенные negative/state-machine/game-regression тесты (5, WI-007b) — NOT DONE |
+| B6 | 20 | 4 | GOG 2.1.0 hidden-desktop smoke **discovery/layout/config/loader** для UE4SS и ASI на CI-артефакте `b569d62` с проверенным восстановлением (4, WI-008a); полный shadow/prewarm, PDAR-001 regression, soak, Steam (16, WI-008b) — NOT DONE |
+| B7 | 5 | 0 | NOT STARTED: prerelease/независимая ревизия/одобрение владельца |
+| **Итого** | **100** | **44** | **44%** |
 
 ## Журнал (append-only)
 
 ### 2026-12-22 — Итерация 1: базовая фиксация, аудит, план
 
-- **ID задач:** PDA-WI-001 (5), PDA-WI-002 (5), PDA-WI-003 (10), PDA-WI-006 (5)
-  — см. `quality/WORK_ITEMS.md`.
-- **Ожидаемое поведение:** сохранённый baseline 1.1 воспроизводим по SHA;
-  репозиторий и quality-журнал созданы; известный дефект зарегистрирован в
-  реестре и Issue; исходники проверены на наличие; план 1.2 предложен
-  владельцу; runtime-код не изменяется.
-- **Разрешённые изменения:** документация, структура репозитория, read-only
-  проверки, CI/утилиты проверки и Lua-тесты на моках; `runtime/1.1` и
-  `baseline/1.1` — только фиксация исходных байтов.
-- **Критерий проверки:** `verify_baseline.py`, `package_runtime.py`, Lua-тесты
-  и GitHub Actions CI зелёные на точном SHA; PDAR-001 в реестре и Issue;
-  отчёт `quality/results/2026-12-22-baseline-1.1-audit.md`.
-- **Результаты:**
-  - Архив 1.1 проверен: 22 334 байта, SHA256
-    `ab5956d8de8d9540579300a12ad2d3f05539c838c255ed1a34c612be4db6e0c7`, 4 записи
-    с корнем `Stalker2/`, хэши файлов совпали (`main.lua` 12c8c2e3…, `PDAWarm.dll`
-    2fee4e84…, `ShadowConfig.txt` 59ccda8a…, `enabled.txt` e3b0c442…);
-    `PDAWarm.dll` — PE32+ x64, 29 экспортов, 3 импорта DLL, маркеры
-    `PDA_SHADOW 1.1RC1 ` / `PROFILE_SELECTED_GOG` / `PROFILE_SELECTED_STEAM`.
-  - Инвентаризированы архивы 0.1–1.1 (22 шт.); 1.0↔1.1 `main.lua` отличается
-    только 3 версионными строками; `PDAWarm.dll` изменён (26 624→27 648 байт).
-  - Исходники `PDAWarm.dll` на диске не найдены (подробный перечень областей
-    поиска — в отчёте и `source/README.md`); зафиксировано как BLOCKED.
-  - Изучен read-only отчёт ESR-076 (ExpSystemRanks, не изменялся); зарегистрирован
-    **PDAR-001** (P1, REPRO, OPEN) и создан GitHub Issue
-    [#1](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/issues/1).
-  - Локально: `verify_baseline.py` — PASS; `package_runtime.py` — PASS
-    (Vortex-ZIP 22 295 байт, SHA256 `3814e2043e342d89217e08272fff0c87042aaaee6a1af8f1a90c00157a595f5d`,
-    stage 4 файла, корень `Stalker2/`); Lua 5.4.8 (собран локально из
-    официального исходника lua.org) `tests/lua/run_tests.lua` — **38 passed,
-    0 failed**.
-  - GitHub: создан публичный репозиторий `1Hels/PDA-Ready-Early-PDA-Initialization`;
-    коммит `ef1072aea8b98d5cf3db976357a9e03ab60e5d64` на `main`, тег
-    `baseline-1.1`; CI
-    [run 51112413207](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51112413207)
-    — успех (baseline verify, package/stage validation, `lua5.4` тесты, hygiene);
-    ветка `dev/1.2` создана и запушена.
-  - Отчётные поля зафиксированы коммитом
-    `7648ddbe76c3a8d25db1ed022128326f631c3f78` в `dev/1.2`: CI push
-    [run 51113050399](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51113050399)
-    — success; workflow_dispatch
-    [run 51113074901](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51113074901)
-    — success (job `Package staged Vortex contents (manual)` + `offline-verify`);
-    artifact `PDA-Ready-Early-PDA-Initialization-1.1-stage` (id 17569843991)
-    скачан и проверен: 22 657 байт, SHA256
-    `790ba64b84936e00a90ec3c2937140b5299c94dd3fd8fdf33d45fad156e2778f`,
-    внутри только `Stalker2/...` (4 файла мода), т.е. artifact сам является
-    устанавливаемым Vortex-ZIP.
-  - Снимок окружения: GOG 2.1.0 (exe 174 852 656 байт, buildId 60150937492953411),
-    Steam 2.1.5 (exe 174 631 888 байт, buildid 27465765); в обеих установках
-    `UE4SS.dll` SHA256 `c253d52b…bf65c124c72` (3.0.1 Beta #0); в Steam `UE4SS.log`
-    ошибки AOB `ProcessLocalScriptFunction`. Сторонний фикс 2.1.5 в `Downloads`
-    (SHA256 `f788816b…60e2`) не применялся.
-  - Баллы: было 0/100 → стало **25/100 (25%)**: B1 10/10, B2 10/10, B5 5/15.
-- **Блокеры:** исходники `PDAWarm.dll` отсутствуют; реальные игровые прогоны не
-  выполнялись (нужно решение владельца по плану/доступу); Steam 2.1.5 — ошибки
-  AOB в текущем UE4SS (нужен актуальный/исправленный UE4SS); независимая
+- **ID задач:** PDA-WI-001 (5), PDA-WI-002 (5), PDA-WI-003 (10), PDA-WI-006 (5).
+- **Результаты:** baseline 1.1 проверен (SHA256 `ab5956d8…`), исходники на диске
+  не найдены, PDAR-001 зарегистрирован (+Issue #1), PDAR-минимальный CI и 38
+  Lua-тестов зелёные; создан репозиторий и quality-журнал. Баллы: 0 → **25/100**.
+  Подробности — `quality/results/2026-12-22-baseline-1.1-audit.md`.
+
+### 2026-12-22 — Итерация 2: решения владельца, единое нативное ядро, CI и GOG smoke
+
+- **ID задач:** PDA-WI-004a (8), PDA-WI-005a (2), PDA-WI-007a (5), PDA-WI-008a (4)
+  — см. `quality/WORK_ITEMS.md`. Ожидаемое поведение: единое нативное ядро для
+  ASI и UE4SS, динамическое разрешение без привязки к SHA256 EXE, сборка в CI,
+  безопасный game-smoke discovery/layout с восстановлением окружения; runtime
+  1.1 не изменяется.
+- **Поиск исходников на GitHub владельца:** проверены все доступные репозитории
+  (включая private), все ветки/теги, рекурсивные деревья, code/commit search,
+  gists — исходников `PDAWarm.dll` нет; зафиксировано в `source/README.md`.
+  По согласованному P0-1 начат вариант B (clean-room).
+- **Реализовано (коммиты `870a01a`, `f726c3c`, `b569d62`):**
+  - `source/native/pda_core.c` — `PDANativeCore.dll` 1.2 Alpha 1: динамическое
+    разрешение `GameEngine::Tick`, `FName::ToString`, `ProcessEvent` (→
+    `GUObjectArray`), `GMalloc`, функции PDA-вида по PE-паттернам; проверка
+    layout/кода/владения; сканирование объектов и reflection-поиск свойств
+    (`Pawn`, `OpenViews`); планировщик game-thread через временную подмену слота
+    vtable Tick с восстановлением; автомат вставки в OpenViews (слот 1,
+    count 1→2→1, CAS + verify, fail-closed конфликты); конфиг 3/5/0-1/0-1.
+  - Тонкие загрузчики: `PDAReadyASI.asi` (импорт `PDA_StartWithEdition(1)`) и
+    `PDABootstrap.dll` (`luaopen_PDABootstrap`, `PDA_StartWithEdition(2)`) +
+    `ue4ss_main.lua` (только `require "PDABootstrap"`, без Lua-логики).
+  - `source/native/build.sh` (clang/lld, `/nodefaultlib`), `verify_native_build.py`,
+    46 host-проверок `tests/test_policy.c`, 45 Lua-проверок, CI job `native-build`.
+- **Проверки (точный SHA `b569d62019facf2b2f5768d27a3ecd9c280c4633`):**
+  - CI push [51127721023](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51127721023)
+    — success (offline-verify, native-build). CI dispatch
+    [51127876356](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51127876356)
+    — success; артефакты: `PDA-Ready-1.2-Alpha1-UE4SS-stage` (id 17577345487, ZIP
+    23 378 байт, SHA256 `8a0f2b8264aaa81871a97f70322ab3696976229e4e399b07e69c3e4ba906cea2`),
+    `PDA-Ready-1.2-Alpha1-ASI-stage` (id 17576498561, ZIP 22 296 байт, SHA256
+    `73f07569efd944d9d234ebbaddd8dcef6076cf2404c713bfe97307a0bdbb1bf5`).
+    Внутри: `PDANativeCore.dll` 40 960 байт SHA256
+    `91015f5a81f17f5d363a016c5181afd10c3fc6c7b632e696eee38ee184f37d63`
+    (идентичен в обеих редакциях), `PDAReadyASI.asi` 3 072 байт
+    `6c29573c…`, `PDABootstrap.dll` 3 584 байт `a9b08dca…`, `main.lua` 388 байт
+    `a852cc9e…`, конфиг 162 байта `b6469512…`.
+  - `python tools/verify_native_build.py` — PASS (PE x64, экспорты/импорты,
+    маркер `PDA Native Core 1.2 Alpha 1`, отсутствие `BCrypt`/hash-гейта,
+    точные layout стадий с корнем `Stalker2/`).
+  - Host policy tests — 46 проверок, 0 ошибок; Lua tests — 45/45 PASS.
+  - Статическая проверка PE-паттернов на реальных EXE (read-only): GOG 2.1.0
+    (`TICK=0x68FEEE`, `FNAME=0x1FDCD42`, `PROCESS_EVENT=0x207F260`,
+    `GMALLOC=0x9FEB640`, `VIEWFN=0x316BB80`, `GUOBJECTARRAY=0xA0EE900`) и
+    Steam 2.1.5 (`0x6A7BCA`, `0x204D520`, `0x212C7B8`,
+    `0x9FBE700`, `0x2FC619A`) — уникальные совпадения/цели.
+  - **GOG 2.1.0 hidden-desktop UE4SS smoke (AutoShadow=0, CI-артефакт `b569d62`) —
+    PASS:** `PDA_ADAPTER=UE4SS`, все RVA разрешены, `PDA_DISCOVERY_OK`,
+    `LAYOUT_OBJECT_ARRAY_OK`, `SHADOW_CONFIG auto=false seconds=3 diagnostics=false`,
+    `PDA_READY`, `PDA_AUTO_DISABLED`; игра без крашей; восстановление проверено:
+    SaveGames не изменены, `S2AE.cfg` hash не изменён, `mods.txt`/`UE4SS.log`
+    восстановлены, лишних файлов/процессов нет.
+  - **GOG 2.1.0 hidden-desktop ASI smoke (AutoShadow=0, CI-артефакт `b569d62`) —
+    PASS:** `PDA_ADAPTER=ASI`, те же RVA, `LAYOUT_OBJECT_ARRAY_OK`,
+    `PDA_CONFIG_FILE=PDAShadowConfig.txt`, `PDA_READY`, `PDA_AUTO_DISABLED`;
+    окружение восстановлено полностью.
+  - **Steam 2.1.5 hidden-desktop smoke:** попытка с временно применённым фиксом
+    UE4SS 2.1.5 (Nexus 3405, локальный ZIP SHA256 `f788816b…60e2`) —
+    UE4SS не дошёл до загрузки Lua-модов в hidden-desktop (останов на ранней
+    инициализации; та же особенность, что зафиксирована в ESR-072 для Steam);
+    `PDAReady.log` не создан. Результат: `BLOCKED`/`NOT RUN` для Steam;
+    окружение восстановлено (сигнатуры/`mods.txt`/`UE4SS.log` возвращены,
+    лишних файлов/процессов нет). Видимый Steam-прогон требует отдельного
+    согласования владельца.
+- **Не выполнено/блокеры:** полный теневой сценарий (`AutoShadow=1`: вызов
+  `fn(manager,10)`, вставка/восстановление OpenViews) в игре не проверялся;
+  PDAR-001 не воспроизведён и не исправлен; команды `PDAShadowTest*`/
+  `PDAShadowAbort` не возвращены; Steam 2.1.5 game-проверка заблокирована
+  hidden-desktop/UE4SS (нужен видимый прогон/иная схема); независимая
   security-ревизия — `SKIPPED до новых распоряжений владельца`.
-- **Следующая контрольная точка:** решение владельца по исходникам (A/B/C) и
-  приоритетам; затем старт P0-1 (исходники/сборка) и P0-2 (негативный контроль
-  PDAR-001, исправление Lua/нативного модуля).
+- **Баллы:** было 25/100 → стало **44/100 (+19)**: B3 +8, B4 +2, B5 +5, B6 +4.
+- **Следующая контрольная точка:** контролируемый GOG-прогон `AutoShadow=1` на
+  одноразовом сохранении с резервной копией (проверить `PDA_PREWARM_OK`,
+  `SHADOW_ACTIVE`, `SHADOW_RESTORED`, отсутствие конфликтов/крашей), исправления
+  по логу, затем негативный/позитивный контроль PDAR-001 и Steam-матрица.
 
 ## Что не засчитано
 
-- Steam/GOG реальные прогоны — NOT RUN/BLOCKED (0 баллов B6).
-- Восстановление исходников/PDAWarm — BLOCKED (0 баллов B3).
-- Расширенные тесты 1.2/native tests — NOT STARTED (10 баллов B5 не начислены).
+- Полный функциональный теневой сценарий в игре и PDAR-001 regression — NOT RUN
+  (0 баллов B3-2/B4-2/B6-2).
+- Steam 2.1.5 реальный прогон — BLOCKED hidden-desktop/UE4SS (0 баллов).
+- Команды консоли 1.2 — NOT RESTORED.
 - Независимая security-ревизия — SKIPPED (входит в B7, не засчитана).
-- Стабильный релиз/Nexus — NOT APPROVED.
+- Стабильный релиз/Nexus/prerelease — NOT PUBLISHED (только внутренние CI
+  artifacts; публичный релиз 1.2 не выпускался).

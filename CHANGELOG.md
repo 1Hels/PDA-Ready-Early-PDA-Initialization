@@ -1,5 +1,25 @@
 # История изменений / Changelog
 
+## 1.2 Alpha 1 (dev, НЕ опубликован как релиз) — 2026-12-22
+
+- **Архитектура:** единое нативное ядро `PDANativeCore.dll` + тонкие загрузчики
+  `PDAReadyASI.asi` (Ultimate ASI Loader x64) и `PDABootstrap.dll` + тонкий
+  `main.lua` (UE4SS). Вся логика жизненного цикла, конфиг и планировщик — в ядре.
+- **Динамическая совместимость:** PE-паттерны для `GameEngine::Tick`,
+  `FName::ToString`, `ProcessEvent`/`GUObjectArray`, `GMalloc`, функции PDA-вида;
+  нет привязки к SHA256 EXE (проверено статически GOG 2.1.0 и Steam 2.1.5).
+- **Безопасность:** fail-closed проверки layout/ownership, CAS-вставка в
+  `OpenViews` (слот 1, count 1→2→1), временная подмена слота vtable Tick с
+  восстановлением, только строковые/связываемые идентичности.
+- **Проверено:** CI-сборка ASI/UE4SS, 46 host-тестов, 45 Lua-тестов, hidden-desktop
+  GOG 2.1.0 smoke discovery/layout/config/loader для обеих редакций на
+  CI-артефакте `b569d62` с восстановлением окружения.
+- **Не проверено/не входит:** полный теневой сценарий `AutoShadow=1`, PDAR-001
+  регрессия, команды `PDAShadowTest*`/`PDAShadowAbort`, Steam 2.1.5 (hidden-desktop
+  ограничение UE4SS); публичный релиз не выпускался.
+- Требование: актуальный UE4SS (UE4SS-редакция) или Ultimate ASI Loader x64
+  (ASI-редакция); версия игры — поддерживаемая динамическим discovery.
+
 ## 1.1 (RC1) — 2026-12-11 — историческая базовая версия / historical baseline
 
 **Статус:** сохранена как базовая версия 1.1; **не рекомендуется к установке**
