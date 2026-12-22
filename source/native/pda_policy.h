@@ -93,6 +93,45 @@ enum {
 int pda_plan_restore(const PdaRestoreView* v);
 const char* pda_restore_reason(int code);
 
+/* ---- manual shadow test / abort commands ---- */
+#define PDA_SH_IDLE 0
+#define PDA_SH_PREWARM 1
+#define PDA_SH_WAIT_START 2
+#define PDA_SH_ACTIVE 3
+#define PDA_SH_CONFLICT 4
+
+typedef struct {
+    int state;             /* PDA_SH_* */
+    int config_valid;      /* config loaded and accepted (invalid config fails closed) */
+    int live_ready;        /* stable live context (controlling pawn/manager) known */
+    int controller_used;   /* one attempt consumed for this controller */
+    int reflection_ready;  /* validated reflection preload path available */
+} PdaCommandContext;
+
+enum {
+    PDA_CMD_ACTION_REFUSE = 0,
+    PDA_CMD_ACTION_QUEUE = 1,
+    PDA_CMD_ACTION_ABORT_PREWINDOW = 2,
+    PDA_CMD_ACTION_ABORT_ACTIVE = 3,
+    PDA_CMD_ACTION_ABORT_IDLE = 4
+};
+
+enum {
+    PDA_CMD_OK = 0,
+    PDA_CMD_REFUSE_BUSY = 1,
+    PDA_CMD_REFUSE_CONFLICT = 2,
+    PDA_CMD_REFUSE_NOT_READY = 3,
+    PDA_CMD_REFUSE_REFLECTION = 4,
+    PDA_CMD_REFUSE_CONTROLLER_USED = 5,
+    PDA_CMD_REFUSE_BAD_SECONDS = 6,
+    PDA_CMD_REFUSE_INVALID_STATE = 7,
+    PDA_CMD_REFUSE_CONFIG_INVALID = 8
+};
+
+int pda_plan_command_test(const PdaCommandContext* ctx, unsigned seconds, int* reason_out);
+int pda_plan_command_abort(const PdaCommandContext* ctx, int* reason_out);
+const char* pda_command_reason(int code);
+
 /* ---- dynamic PE pattern helpers ---- */
 typedef struct {
     unsigned char bytes[PDA_MAX_PATTERN];

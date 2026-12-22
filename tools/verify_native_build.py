@@ -7,7 +7,10 @@ import struct
 import sys
 from pathlib import Path
 
-REQUIRED_CORE_EXPORTS = ["PDA_Start", "PDA_StartWithEdition", "PDA_Status"]
+REQUIRED_CORE_EXPORTS = sorted([
+    "PDA_Start", "PDA_StartWithEdition", "PDA_Status",
+    "PDA_LuaShadowTest3", "PDA_LuaShadowTest5", "PDA_LuaShadowAbort",
+])
 EXPECTED_ASI = [
     "Stalker2/Binaries/Win64/PDAReadyASI.asi",
     "Stalker2/Binaries/Win64/PDANativeCore.dll",
@@ -118,7 +121,9 @@ def main() -> int:
     blob = core["data"]
     for token in [b"PDA Native Core 1.2 Alpha 1", b"PDA_DISCOVERY_OK", b"PDA_ADAPTER=",
                   b"PDA_READY; unified native core", b"PDA_REFLECTION_NAMES_OK",
-                  b"PDA_REFLECT_FUNCTION", b"PDA_ASSET_REGISTRY_OK", b"PDA_ASSET_LOADED"]:
+                  b"PDA_REFLECT_FUNCTION", b"PDA_ASSET_REGISTRY_OK", b"PDA_ASSET_LOADED",
+                  b"SHADOW_QUEUED seconds=", b"SHADOW_REFUSE ", b"PDA_SHADOW_ABORTED",
+                  b"PDA_DIAG state="]:
         need(token in blob, f"core marker: {token.decode()}")
     for forbidden in [b"PROFILE_SELECTED_GOG", b"PROFILE_SELECTED_STEAM", b"PROFILE_OK_SHA256",
                       b"BCryptOpenAlgorithmProvider"]:
@@ -141,8 +146,12 @@ def main() -> int:
     lua = (root / "stage-ue4ss/Stalker2/Binaries/Win64/ue4ss/Mods/PDALifecycleProbe/Scripts/main.lua").read_text(encoding="utf-8")
     need('require, "PDABootstrap"' in lua or "require, 'PDABootstrap'" in lua,
          "UE4SS thin main.lua requires PDABootstrap")
-    need("LoopAsync" not in lua and "ExecuteInGameThread" not in lua and "StaticFindObject" not in lua,
-         "UE4SS thin main.lua has no Lua polling/engine logic")
+    need("RegisterConsoleCommandHandler" in lua and "PDA_LuaShadowTest3" in lua
+         and "PDA_LuaShadowTest5" in lua and "PDA_LuaShadowAbort" in lua,
+         "UE4SS thin main.lua bridges console commands to native exports only")
+    need("LoopAsync" not in lua and "ExecuteInGameThread" not in lua and "StaticFindObject" not in lua
+         and "NotifyOnNewObject" not in lua and "LoadAsset" not in lua,
+         "UE4SS thin main.lua has no Lua polling/engine/shadow logic")
     cfg = (root / "stage-ue4ss/Stalker2/Binaries/Win64/ue4ss/Mods/PDALifecycleProbe/Scripts/ShadowConfig.txt").read_text(encoding="utf-8")
     for key in ("AutoShadow=1", "ShadowSeconds=3", "Diagnostics=0"):
         need(key in cfg.splitlines(), f"config contains {key}")

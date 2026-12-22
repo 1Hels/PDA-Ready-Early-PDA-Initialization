@@ -1059,7 +1059,8 @@ static void scan_step(void) {
 }
 
 /* ---------- shadow state machine ---------- */
-enum { SH_IDLE = 0, SH_PREWARM = 1, SH_WAIT_START = 2, SH_ACTIVE = 3, SH_CONFLICT = 4 };
+enum { SH_IDLE = PDA_SH_IDLE, SH_PREWARM = PDA_SH_PREWARM, SH_WAIT_START = PDA_SH_WAIT_START,
+       SH_ACTIVE = PDA_SH_ACTIVE, SH_CONFLICT = PDA_SH_CONFLICT };
 typedef struct {
     int state;
     Snapshot ctx;
@@ -1076,10 +1077,18 @@ typedef struct {
     u64 ov_cls;
     int prewarm_asset_attempted;
     int prewarm_attempts;
+    int abort_requested;
     char reason[64];
     int conflict_logged;
 } Shadow;
 static Shadow sh;
+/* Manual console commands are posted by thin UE4SS Lua bridge exports and
+   consumed by the worker thread; no shadow logic runs in Lua. */
+static volatile long cmd_slot = 0; /* 0 none, 1 test3, 2 test5, 3 abort */
+static unsigned manual_pending_seconds = 0;
+static unsigned sh_run_seconds = 0;
+static int auto_disabled_logged = 0;
+static u64 next_diag_at = 0;
 
 typedef struct { u64 index; u32 serial; u64 cls, obj; } ConsumedKey;
 static ConsumedKey consumed[64];
@@ -1109,7 +1118,7 @@ static int job_result = 0;
 static u64 tick_slot_addr = 0, tick_original = 0, tick_engine_obj = 0;
 static volatile long hook_quarantined = 0;
 static int job_action = 0;
-enum { ACT_PREWARM = 1, ACT_START = 2, ACT_TICK = 3 };
+enum { ACT_PREWARM = 1, ACT_START = 2, ACT_TICK = 3, ACT_ABORT = 4 };
 
 typedef void (*TickFn)(u64 engine, float dt, unsigned char idle);
 static TickFn tick_original_fn = 0;
@@ -1442,8 +1451,12 @@ static void job_start(void) {
             set_conflict("SHADOW_CONFLICT_POST_INSERT_EXIT_GAME"); return;
         }
     }
-    sh.window_end = GetTickCount64() + (u64)cfg.shadow_seconds * 1000ULL;
-    str(cfg.shadow_seconds == 5 ? "SHADOW_BEGIN_5000MS\r\n" : "SHADOW_BEGIN_3000MS\r\n");
+    {
+        unsigned secs = sh_run_seconds ? sh_run_seconds : cfg.shadow_seconds;
+        if (secs != 3u && secs != 5u) secs = 3u;
+        sh.window_end = GetTickCount64() + (u64)secs * 1000ULL;
+        str(secs == 5u ? "SHADOW_BEGIN_5000MS\r\n" : "SHADOW_BEGIN_3000MS\r\n");
+    }
     str("SHADOW_MODE_"); str(fg == 1 ? "FOREGROUND\r\n" : "BACKGROUND\r\n");
     str("SHADOW_OPEN_MEMBER "); hex_u(sh.target_obj); str("\r\n");
     job_result = 1;
@@ -1483,46 +1496,115 @@ static void shadow_job(void) {
     if (job_action == ACT_PREWARM) job_prewarm();
     else if (job_action == ACT_START) job_start();
     else if (job_action == ACT_TICK) job_tick();
+    else if (job_action == ACT_ABORT) {
+        if (do_restore("manual_abort")) job_result = 1;
+        else job_result = 0;
+    }
     else job_result = 0;
 }
 
 
 /* ---------- worker loop ---------- */
-static void shadow_worker_step(u64 now) {
-    if (cfg.auto_shadow && !config_loaded) return;
-    if (!cfg.auto_shadow) {
-        if (sh.state == SH_IDLE) {
-            sh.state = SH_CONFLICT; /* use as idle-disabled marker; distinct log */
-            str("PDA_AUTO_DISABLED config AutoShadow=0\r\n");
+static void handle_command(long c, u64 now) {
+    PdaCommandContext ctx;
+    int act, reason;
+    (void)now;
+    zero_mem(&ctx, sizeof(ctx));
+    ctx.state = sh.state;
+    ctx.config_valid = (config_loaded && cfg.valid) ? 1 : 0;
+    if (c == 3) {
+        act = pda_plan_command_abort(&ctx, &reason);
+        if (act == PDA_CMD_ACTION_ABORT_ACTIVE) {
+            sh.abort_requested = 1;
+            str("SHADOW_ABORT_REQUESTED\r\n");
+        } else if (act == PDA_CMD_ACTION_ABORT_PREWINDOW) {
+            sh.state = SH_IDLE;
+            sh.abort_requested = 0;
+            sh_run_seconds = 0;
+            manual_pending_seconds = 0;
+            scan_restart();
+            str("SHADOW_ABORTED stage=prewindow reason=manual_abort\r\n");
+        } else if (act == PDA_CMD_ACTION_ABORT_IDLE) {
+            str("SHADOW_ABORT_IDLE\r\n");
+        } else {
+            str("SHADOW_REFUSE "); str(pda_command_reason(reason)); str("\r\n");
         }
         return;
     }
+    ctx.live_ready = (live_valid && stable_passes >= 4) ? 1 : 0;
+    ctx.controller_used = (live_valid && consumed_has(&live_snap.controller)) ? 1 : 0;
+    ctx.reflection_ready = reflect_ready() ? 1 : 0;
+    {
+        unsigned secs = (c == 1) ? 3u : 5u;
+        act = pda_plan_command_test(&ctx, secs, &reason);
+        if (act == PDA_CMD_ACTION_QUEUE) {
+            manual_pending_seconds = secs;
+            str("SHADOW_QUEUED seconds="); dec_u((u64)secs);
+            str("; close console and DO NOT open any UI until test ends\r\n");
+        } else {
+            str("SHADOW_REFUSE "); str(pda_command_reason(reason)); str("\r\n");
+        }
+    }
+}
+
+static void shadow_worker_step(u64 now) {
+    long cmd = atom_load_long(&cmd_slot);
+    if (cmd && atom_cas_long(&cmd_slot, cmd, 0)) handle_command(cmd, now);
+    if (!config_loaded) return;
+    if (!cfg.auto_shadow && !auto_disabled_logged) {
+        auto_disabled_logged = 1;
+        str("PDA_AUTO_DISABLED config AutoShadow=0\r\n");
+    }
+    if (cfg.diagnostics && now >= next_diag_at) {
+        next_diag_at = now + 5000ULL;
+        str("PDA_DIAG state="); dec_u((u64)sh.state);
+        str(" scan="); dec_u((u64)(scan.active ? 1 : 0));
+        str(" live="); dec_u((u64)(live_valid ? 1 : 0));
+        str(" stable="); dec_u((u64)stable_passes);
+        str(" consumed="); dec_u((u64)consumed_count);
+        str(" refl="); dec_u((u64)(refl.meta_ok ? 1 : 0));
+        str(" auto="); dec_u((u64)cfg.auto_shadow);
+        str(" seconds="); dec_u((u64)(sh_run_seconds ? sh_run_seconds : cfg.shadow_seconds));
+        str(" diagnostics=1\r\n");
+    }
     if (sh.state == SH_CONFLICT) return;
     if (sh.state == SH_IDLE) {
+        int want_auto = cfg.auto_shadow ? 1 : 0;
+        int want_manual = manual_pending_seconds ? 1 : 0;
+        if (!want_auto && !want_manual) return;
         if (live_valid && stable_passes >= 4) {
-            if (consumed_has(&live_snap.controller)) return;
+            if (consumed_has(&live_snap.controller)) { manual_pending_seconds = 0; return; }
             if (!reflect_ready()) {
-                if (!refl.pending_logged) {
+                if (!want_manual && !refl.pending_logged) {
                     refl.pending_logged = 1;
                     str(refl.conflict ? "PDA_REFLECTION_REJECT conflict\r\n" : "PDA_REFLECTION_PENDING\r\n");
                 }
                 return;
             }
-            if (!consumed_add(&live_snap.controller)) { str("REFUSE_CONTROLLER_LIMIT\r\n"); sh.state = SH_CONFLICT; return; }
+            if (!consumed_add(&live_snap.controller)) { str("REFUSE_CONTROLLER_LIMIT\r\n"); sh.state = SH_CONFLICT; manual_pending_seconds = 0; return; }
             sh.ctx = live_snap;
+            sh_run_seconds = manual_pending_seconds;
+            manual_pending_seconds = 0;
+            sh.abort_requested = 0;
             sh.state = SH_PREWARM; sh.conflict_logged = 0;
             sh.target.obj = 0; sh.target_obj = 0;
             sh.prewarm_asset_attempted = 0; sh.prewarm_attempts = 0;
             sh.delay_until = 0; sh.retry_deadline = now + 30000ULL; sh.next_tick_at = 0;
             str("AUTO_QUEUED controller="); hex_u(sh.ctx.controller.obj);
-            str(" stable="); dec_u(stable_passes); str("\r\n");
+            str(" stable="); dec_u(stable_passes);
+            if (sh_run_seconds) { str(" manual_seconds="); dec_u((u64)sh_run_seconds); }
+            str("\r\n");
         }
         return;
     }
     if (sh.state == SH_PREWARM) {
         int r;
         if (now < sh.delay_until) return;
-        if (now > sh.retry_deadline) { str("PDA_PREWARM_REJECT timeout\r\n"); sh.state = SH_IDLE; return; }
+        if (now > sh.retry_deadline) {
+            str("PDA_PREWARM_REJECT timeout\r\n");
+            sh.state = SH_IDLE; sh_run_seconds = 0; manual_pending_seconds = 0;
+            return;
+        }
         job_action = ACT_PREWARM; sh.reason[0] = 0;
         r = schedule_job(shadow_job, &sh.ctx.engine, 3000);
         if (r == 1) {
@@ -1534,13 +1616,17 @@ static void shadow_worker_step(u64 now) {
             sh.delay_until = now + 100ULL;
         } else {
             str("PDA_PREWARM_REJECT schedule_or_call_failed\r\n");
-            sh.state = SH_IDLE;
+            sh.state = SH_IDLE; sh_run_seconds = 0; manual_pending_seconds = 0;
         }
         return;
     }
     if (sh.state == SH_WAIT_START) {
         if (now < sh.delay_until) return;
-        if (now > sh.retry_deadline) { str("PDA_SHADOW_TIMEOUT\r\n"); sh.state = SH_IDLE; scan_restart(); return; }
+        if (now > sh.retry_deadline) {
+            str("PDA_SHADOW_TIMEOUT\r\n");
+            sh.state = SH_IDLE; sh_run_seconds = 0; manual_pending_seconds = 0;
+            scan_restart(); return;
+        }
         job_action = ACT_START;
         {
             int r = schedule_job(shadow_job, &sh.ctx.engine, 3000);
@@ -1549,6 +1635,7 @@ static void shadow_worker_step(u64 now) {
                 sh.next_tick_at = now + 100ULL;
                 str("PDA_SHADOW_ACTIVE\r\n");
             } else if (sh.state == SH_CONFLICT) {
+                sh_run_seconds = 0; manual_pending_seconds = 0;
                 if (!sh.conflict_logged) { sh.conflict_logged = 1; str("PDA_CONFLICT_DISABLED\r\n"); }
             } else {
                 sh.delay_until = now + 250ULL;
@@ -1557,16 +1644,36 @@ static void shadow_worker_step(u64 now) {
         return;
     }
     if (sh.state == SH_ACTIVE) {
+        if (sh.abort_requested) {
+            if (now < sh.next_tick_at) return;
+            job_action = ACT_ABORT;
+            {
+                int r = schedule_job(shadow_job, &sh.ctx.engine, 3000);
+                if (r == 1) {
+                    str("PDA_SHADOW_ABORTED\r\n");
+                    sh.abort_requested = 0; sh_run_seconds = 0; manual_pending_seconds = 0;
+                    sh.state = SH_IDLE; scan_restart();
+                } else if (sh.state == SH_CONFLICT) {
+                    sh.abort_requested = 0; sh_run_seconds = 0; manual_pending_seconds = 0;
+                    if (!sh.conflict_logged) { sh.conflict_logged = 1; str("PDA_CONFLICT_DISABLED\r\n"); }
+                } else {
+                    sh.next_tick_at = now + 100ULL;
+                }
+            }
+            return;
+        }
         if (now < sh.next_tick_at) return;
         job_action = ACT_TICK;
         {
             int r = schedule_job(shadow_job, &sh.ctx.engine, 3000);
             if (r == 1) {
                 str("PDA_SHADOW_DONE\r\n");
-                sh.state = SH_IDLE; scan_restart();
+                sh.state = SH_IDLE; sh_run_seconds = 0; manual_pending_seconds = 0; sh.abort_requested = 0;
+                scan_restart();
             } else if (r == 2) {
                 sh.next_tick_at = now + 100ULL;
             } else if (sh.state == SH_CONFLICT) {
+                sh_run_seconds = 0; manual_pending_seconds = 0;
                 if (!sh.conflict_logged) { sh.conflict_logged = 1; str("PDA_CONFLICT_DISABLED\r\n"); }
             } else {
                 /* job queue/timeout without conflict: retry tick shortly */
@@ -1653,11 +1760,6 @@ static D worker_thread(void* unused) {
     atom_store_long(&core_status, 2);
     for (;;) {
         u64 now = GetTickCount64();
-        if (config_loaded && !cfg.auto_shadow) {
-            shadow_worker_step(now);
-            Sleep(500);
-            continue;
-        }
         scan_step();
         if (now >= next_shadow_check) {
             next_shadow_check = now + 50ULL;
@@ -1667,6 +1769,18 @@ static D worker_thread(void* unused) {
     }
 }
 
+
+/* Thin UE4SS Lua bridge entries: no Lua API calls, return 0 Lua results. */
+static void submit_shadow_command(long code) {
+    int i;
+    for (i = 0; i < 200; i++) {
+        if (atom_cas_long(&cmd_slot, 0, code)) return;
+        Sleep(1);
+    }
+}
+__declspec(dllexport) int PDA_LuaShadowTest3(void* lua_state) { (void)lua_state; submit_shadow_command(1); return 0; }
+__declspec(dllexport) int PDA_LuaShadowTest5(void* lua_state) { (void)lua_state; submit_shadow_command(2); return 0; }
+__declspec(dllexport) int PDA_LuaShadowAbort(void* lua_state) { (void)lua_state; submit_shadow_command(3); return 0; }
 
 static int adapter_claim(unsigned edition) {
     if (edition < 1 || edition > 2) return 0;

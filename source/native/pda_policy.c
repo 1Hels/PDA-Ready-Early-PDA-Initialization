@@ -166,6 +166,77 @@ const char* pda_restore_reason(int code) {
     }
 }
 
+int pda_plan_command_test(const PdaCommandContext* ctx, unsigned seconds, int* reason_out) {
+    if (!ctx) { if (reason_out) *reason_out = PDA_CMD_REFUSE_NOT_READY; return PDA_CMD_ACTION_REFUSE; }
+    if (seconds != 3u && seconds != 5u) {
+        if (reason_out) *reason_out = PDA_CMD_REFUSE_BAD_SECONDS;
+        return PDA_CMD_ACTION_REFUSE;
+    }
+    if (ctx->state == PDA_SH_CONFLICT) {
+        if (reason_out) *reason_out = PDA_CMD_REFUSE_CONFLICT;
+        return PDA_CMD_ACTION_REFUSE;
+    }
+    if (ctx->state != PDA_SH_IDLE) {
+        if (reason_out) *reason_out = PDA_CMD_REFUSE_BUSY;
+        return PDA_CMD_ACTION_REFUSE;
+    }
+    if (!ctx->config_valid) {
+        if (reason_out) *reason_out = PDA_CMD_REFUSE_CONFIG_INVALID;
+        return PDA_CMD_ACTION_REFUSE;
+    }
+    if (!ctx->live_ready) {
+        if (reason_out) *reason_out = PDA_CMD_REFUSE_NOT_READY;
+        return PDA_CMD_ACTION_REFUSE;
+    }
+    if (!ctx->reflection_ready) {
+        if (reason_out) *reason_out = PDA_CMD_REFUSE_REFLECTION;
+        return PDA_CMD_ACTION_REFUSE;
+    }
+    if (ctx->controller_used) {
+        if (reason_out) *reason_out = PDA_CMD_REFUSE_CONTROLLER_USED;
+        return PDA_CMD_ACTION_REFUSE;
+    }
+    if (reason_out) *reason_out = PDA_CMD_OK;
+    return PDA_CMD_ACTION_QUEUE;
+}
+
+int pda_plan_command_abort(const PdaCommandContext* ctx, int* reason_out) {
+    if (!ctx) { if (reason_out) *reason_out = PDA_CMD_REFUSE_INVALID_STATE; return PDA_CMD_ACTION_REFUSE; }
+    if (ctx->state == PDA_SH_CONFLICT) {
+        if (reason_out) *reason_out = PDA_CMD_REFUSE_CONFLICT;
+        return PDA_CMD_ACTION_REFUSE;
+    }
+    if (ctx->state == PDA_SH_ACTIVE) {
+        if (reason_out) *reason_out = PDA_CMD_OK;
+        return PDA_CMD_ACTION_ABORT_ACTIVE;
+    }
+    if (ctx->state == PDA_SH_PREWARM || ctx->state == PDA_SH_WAIT_START) {
+        if (reason_out) *reason_out = PDA_CMD_OK;
+        return PDA_CMD_ACTION_ABORT_PREWINDOW;
+    }
+    if (ctx->state == PDA_SH_IDLE) {
+        if (reason_out) *reason_out = PDA_CMD_OK;
+        return PDA_CMD_ACTION_ABORT_IDLE;
+    }
+    if (reason_out) *reason_out = PDA_CMD_REFUSE_INVALID_STATE;
+    return PDA_CMD_ACTION_REFUSE;
+}
+
+const char* pda_command_reason(int code) {
+    switch (code) {
+        case PDA_CMD_OK: return "ok";
+        case PDA_CMD_REFUSE_BUSY: return "busy";
+        case PDA_CMD_REFUSE_CONFLICT: return "conflict_disabled";
+        case PDA_CMD_REFUSE_NOT_READY: return "not_ready";
+        case PDA_CMD_REFUSE_REFLECTION: return "reflection_unavailable";
+        case PDA_CMD_REFUSE_CONTROLLER_USED: return "controller_used";
+        case PDA_CMD_REFUSE_BAD_SECONDS: return "bad_seconds";
+        case PDA_CMD_REFUSE_INVALID_STATE: return "invalid_state";
+        case PDA_CMD_REFUSE_CONFIG_INVALID: return "config_invalid";
+        default: return "unknown";
+    }
+}
+
 static int pda_hex_val(char c) {
     if (c >= '0' && c <= '9') return c - '0';
     if (c >= 'A' && c <= 'F') return c - 'A' + 10;

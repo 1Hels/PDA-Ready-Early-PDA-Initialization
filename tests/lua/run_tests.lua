@@ -249,12 +249,25 @@ do
     end
 end
 
-print("== Test 6: 1.2 thin Lua main.lua only invokes PDABootstrap ==")
+print("== Test 6: 1.2 thin Lua main.lua only invokes PDABootstrap and bridges native commands ==")
 do
     local thin = root .. "/source/native/ue4ss_main.lua"
     local calls = {}
     local env, logs = new_env(false, nil)
     env.require = function(name) calls[#calls + 1] = name; return true end
+    local invokes = {}
+    env.package = {
+        loadlib = function(path, symbol)
+            if symbol:match("^PDA_LuaShadow") then
+                return function()
+                    invokes[symbol] = (invokes[symbol] or 0) + 1
+                end
+            end
+            return nil, "missing symbol"
+        end,
+    }
+    local commands = {}
+    env.RegisterConsoleCommandHandler = function(name, cb) commands[name] = cb; return true end
     local chunk, cerr = loadfile(thin, "t", env)
     check(chunk ~= nil, "thin main.lua loads (" .. tostring(cerr) .. ")")
     if chunk then
@@ -264,9 +277,54 @@ do
         check(contains_line(logs, "Native bootstrap invoked (not a readiness check)"),
             "thin main.lua logs bootstrap invocation without claiming readiness")
         check(not contains_line(logs, "LoopAsync"), "thin main.lua has no Lua loop logic")
+        check(type(commands.PDAShadowTest) == "function", "thin main.lua registers PDAShadowTest bridge")
+        check(type(commands.PDAShadowTest5) == "function", "thin main.lua registers PDAShadowTest5 bridge")
+        check(type(commands.PDAShadowAbort) == "function", "thin main.lua registers PDAShadowAbort bridge")
+        local cok, cres = pcall(commands.PDAShadowTest)
+        check(cok and cres == true and invokes.PDA_LuaShadowTest3 == 1,
+            "PDAShadowTest bridge calls native export and returns true")
+        cok, cres = pcall(commands.PDAShadowTest5)
+        check(cok and cres == true and invokes.PDA_LuaShadowTest5 == 1,
+            "PDAShadowTest5 bridge calls native export and returns true")
+        cok, cres = pcall(commands.PDAShadowAbort)
+        check(cok and cres == true and invokes.PDA_LuaShadowAbort == 1,
+            "PDAShadowAbort bridge calls native export and returns true")
+        check(contains_line(logs, "Native console command bridged: PDAShadowAbort"),
+            "thin main.lua logs bridged command name")
     end
+
+    -- Missing console API: load succeeds and nothing is registered.
+    local env_noapi, logs_noapi = new_env(false, nil)
+    env_noapi.require = function() return true end
+    env_noapi.package = { loadlib = function() return function() end end }
+    local chunk_noapi = assert(loadfile(thin, "t", env_noapi))
+    local ok_noapi = pcall(chunk_noapi)
+    check(ok_noapi, "thin main.lua handles missing console API without error")
+    check(contains_line(logs_noapi, "Native console bridge unavailable"),
+        "thin main.lua reports unavailable console API")
+
+    -- Missing native symbol: only remaining commands are registered, no error.
+    local env_nosym, logs_nosym = new_env(false, nil)
+    env_nosym.require = function() return true end
+    env_nosym.package = {
+        loadlib = function(path, symbol)
+            if symbol == "PDA_LuaShadowTest5" then return nil, "missing" end
+            return function() end
+        end,
+    }
+    local reg_nosym = {}
+    env_nosym.RegisterConsoleCommandHandler = function(name, cb) reg_nosym[name] = cb; return true end
+    local chunk_nosym = assert(loadfile(thin, "t", env_nosym))
+    local ok_nosym = pcall(chunk_nosym)
+    check(ok_nosym and reg_nosym.PDAShadowTest ~= nil and reg_nosym.PDAShadowTest5 == nil
+        and reg_nosym.PDAShadowAbort ~= nil,
+        "thin main.lua skips a missing native command symbol")
+    check(contains_line(logs_nosym, "Native command symbol missing: PDA_LuaShadowTest5"),
+        "thin main.lua logs missing native symbol")
+
     local env2, logs2 = new_env(false, nil)
     env2.require = function() error("missing PDABootstrap") end
+    env2.package = { loadlib = function() return function() end end }
     local chunk2 = assert(loadfile(thin, "t", env2))
     local ok2 = pcall(chunk2)
     check(ok2, "thin main.lua handles missing bootstrap without Lua error")

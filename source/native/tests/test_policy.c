@@ -137,11 +137,61 @@ static void test_patterns(void) {
     }
 }
 
+static void test_commands(void) {
+    PdaCommandContext c;
+    int r = -1;
+    memset(&c, 0, sizeof(c));
+    c.state = PDA_SH_IDLE; c.config_valid = 1; c.live_ready = 1;
+    c.reflection_ready = 1; c.controller_used = 0;
+    CHECK(pda_plan_command_test(&c, 3, &r) == PDA_CMD_ACTION_QUEUE && r == PDA_CMD_OK);
+    CHECK(pda_plan_command_test(&c, 5, &r) == PDA_CMD_ACTION_QUEUE && r == PDA_CMD_OK);
+    CHECK(strcmp(pda_command_reason(r), "ok") == 0);
+    CHECK(pda_plan_command_test(&c, 4, &r) == PDA_CMD_ACTION_REFUSE && r == PDA_CMD_REFUSE_BAD_SECONDS);
+    CHECK(strcmp(pda_command_reason(r), "bad_seconds") == 0);
+    c.config_valid = 0;
+    CHECK(pda_plan_command_test(&c, 3, &r) == PDA_CMD_ACTION_REFUSE && r == PDA_CMD_REFUSE_CONFIG_INVALID);
+    c.config_valid = 1;
+    c.live_ready = 0;
+    CHECK(pda_plan_command_test(&c, 3, &r) == PDA_CMD_ACTION_REFUSE && r == PDA_CMD_REFUSE_NOT_READY);
+    CHECK(strcmp(pda_command_reason(r), "not_ready") == 0);
+    c.live_ready = 1; c.reflection_ready = 0;
+    CHECK(pda_plan_command_test(&c, 3, &r) == PDA_CMD_ACTION_REFUSE && r == PDA_CMD_REFUSE_REFLECTION);
+    CHECK(strcmp(pda_command_reason(r), "reflection_unavailable") == 0);
+    c.reflection_ready = 1; c.controller_used = 1;
+    CHECK(pda_plan_command_test(&c, 3, &r) == PDA_CMD_ACTION_REFUSE && r == PDA_CMD_REFUSE_CONTROLLER_USED);
+    CHECK(strcmp(pda_command_reason(r), "controller_used") == 0);
+    c.controller_used = 0; c.state = PDA_SH_PREWARM;
+    CHECK(pda_plan_command_test(&c, 3, &r) == PDA_CMD_ACTION_REFUSE && r == PDA_CMD_REFUSE_BUSY);
+    c.state = PDA_SH_WAIT_START;
+    CHECK(pda_plan_command_test(&c, 5, &r) == PDA_CMD_ACTION_REFUSE && r == PDA_CMD_REFUSE_BUSY);
+    c.state = PDA_SH_ACTIVE;
+    CHECK(pda_plan_command_test(&c, 3, &r) == PDA_CMD_ACTION_REFUSE && r == PDA_CMD_REFUSE_BUSY);
+    c.state = PDA_SH_CONFLICT;
+    CHECK(pda_plan_command_test(&c, 3, &r) == PDA_CMD_ACTION_REFUSE && r == PDA_CMD_REFUSE_CONFLICT);
+    CHECK(strcmp(pda_command_reason(r), "conflict_disabled") == 0);
+    c.state = PDA_SH_IDLE;
+    CHECK(pda_plan_command_abort(&c, &r) == PDA_CMD_ACTION_ABORT_IDLE && r == PDA_CMD_OK);
+    c.state = PDA_SH_PREWARM;
+    CHECK(pda_plan_command_abort(&c, &r) == PDA_CMD_ACTION_ABORT_PREWINDOW && r == PDA_CMD_OK);
+    c.state = PDA_SH_WAIT_START;
+    CHECK(pda_plan_command_abort(&c, &r) == PDA_CMD_ACTION_ABORT_PREWINDOW && r == PDA_CMD_OK);
+    c.state = PDA_SH_ACTIVE;
+    CHECK(pda_plan_command_abort(&c, &r) == PDA_CMD_ACTION_ABORT_ACTIVE && r == PDA_CMD_OK);
+    c.state = PDA_SH_CONFLICT;
+    CHECK(pda_plan_command_abort(&c, &r) == PDA_CMD_ACTION_REFUSE && r == PDA_CMD_REFUSE_CONFLICT);
+    c.state = 77;
+    CHECK(pda_plan_command_abort(&c, &r) == PDA_CMD_ACTION_REFUSE && r == PDA_CMD_REFUSE_INVALID_STATE);
+    CHECK(strcmp(pda_command_reason(r), "invalid_state") == 0);
+    CHECK(pda_plan_command_test(NULL, 3, &r) == PDA_CMD_ACTION_REFUSE);
+    CHECK(pda_plan_command_abort(NULL, &r) == PDA_CMD_ACTION_REFUSE);
+}
+
 int main(void) {
     test_config();
     test_shadow_plan();
     test_input_policy();
     test_restore_plan();
+    test_commands();
     test_patterns();
     printf("HOST POLICY TESTS: %d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;
