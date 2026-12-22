@@ -10,22 +10,22 @@
 | PDA-WI-002 | B1 | 5 | 5 | DONE | Настроить CI (baseline verify, package layout, Lua mocks, hygiene, native-build, package artifact) | CI run 51112413207, 51127721023, 51127876356 — success | CI зелёный на точных SHA | AI-разработчик |
 | PDA-WI-003 | B2 | 10 | 10 | DONE | Аудит baseline 1.1, инвентаризация 0.1–1.1, поиск исходников (диск + GitHub), PDAR-001 + Issue #1, план | `quality/results/2026-12-22-baseline-1.1-audit.md`, `source/README.md`, Issue #1 | Отчёт сохранён, Issue создан, план предложен | AI-разработчик |
 | PDA-WI-004a | B3 | 8 | 8 | DONE | Clean-room единое нативное ядро `PDANativeCore.dll`, тонкие загрузчики ASI/UE4SS, динамическое discovery без hash-гейта, сборка/verify в CI | `source/native/*`, коммит `b569d62`, CI 51127721023/51127876356, `verify_native_build.py` PASS, GOG discovery/layout smoke PASS (ASI+UE4SS) | Сборка/верификация/динамическое discovery подтверждены офлайн и в GOG smoke | AI-разработчик |
-| PDA-WI-004b | B3 | 12 | 7 | PARTIAL | Довести/подтвердить полный теневой сценарий ядра в игре (prewarm `fn(manager,10)`, OpenViews insert/restore, 3/5с окно, отмены, конфликты) на GOG и Steam | Коммит `e650438`; CI 51158200283/51158223745; `quality/results/2026-12-22-iteration-3-shadow-prewarm.md`: GOG hidden-desktop CI-артефакт `e650438`, AutoShadow=1 3 с ASI+UE4SS, 5 с UE4SS, negative conflict guard; + `de3b6ba` (PDAR-002): устойчивость планировщика Tick, CI 51172263600/51172492123; GOG hidden-desktop `de3b6ba` G-104d (AutoShadow=1, 3 с, Diagnostics=1, цикл closed) и G-104e (AutoShadow=0, ручной 5 с + abort) PASS | Полный цикл PASS в реальной игре обеих редакций + negative controls + Steam; зачтена подтверждённая часть GOG (7/12), Steam/ASI-полный/остальные negative — нет | AI-разработчик |
+| PDA-WI-004b | B3 | 12 | 7 | PARTIAL | Довести/подтвердить полный теневой сценарий ядра в игре (prewarm `fn(manager,10)`, OpenViews insert/restore, 3/5с окно, отмены, конфликты) на GOG и Steam | Коммит `e650438`; CI 51158200283/51158223745; `quality/results/2026-12-22-iteration-3-shadow-prewarm.md`: GOG hidden-desktop CI-артефакт `e650438`, AutoShadow=1 3 с ASI+UE4SS, 5 с UE4SS, negative conflict guard; + `de3b6ba` (PDAR-002): устойчивость планировщика Tick, CI 51172263600/51172492123; GOG hidden-desktop `de3b6ba` G-104d (AutoShadow=1, 3 с, Diagnostics=1, цикл closed), G-104e (AutoShadow=0, ручной 5 с + abort), G-104f (полный профиль, UE4SS 5 с: `PDA_TICK_SLOT_REJECT` → `PDA_PREWARM_DEFER schedule_reject` → `PDA_PREWARM_OK` → цикл closed), G-104g/h (ASI 5 с diag1, 3 с diag0) PASS | Полный цикл PASS в реальной игре обеих редакций + negative controls + Steam; зачтена подтверждённая часть GOG (7/12), Steam/полная матрица/остальные negative — нет | AI-разработчик |
 | PDA-WI-005a | B4 | 2 | 2 | DONE | Тонкий `main.lua` без Lua-логики, перенос конфига/планировщика в нативное ядро | `source/native/ue4ss_main.lua`, 45 Lua-тестов PASS, GOG UE4SS smoke `PDA_ADAPTER=UE4SS` | Lua-обёртка только вызывает `PDABootstrap`; ядро само читает конфиг | AI-разработчик |
-| PDA-WI-005b | B4 | 18 | 5 | PARTIAL | PDAR-001 root cause + исправление/подтверждение; вернуть команды `PDAShadowTest*`/`PDAShadowAbort`; устойчивость/UX/логи; полная валидация | Коммит `17a37bf`: экспорты `PDA_LuaShadowTest3/5`/`PDA_LuaShadowAbort` (без Lua API), тонкий мост `ue4ss_main.lua`, политика команд/отказов/abort, `Diagnostics=1` (`PDA_DIAG` 5 с), 73 host + 56 Lua, CI 51166987695/51167222477; `de3b6ba`: PDAR-002 fix, CI 51172263600/51172492123; GOG hidden-desktop G-104a–e (17a37bf/de3b6ba) PASS: `PDAShadowTest` 3 с, `PDAShadowTest5`+`PDAShadowAbort`, `controller_used`, `SHADOW_ABORT_IDLE`; PDAR-001 G-105a/b 540 с (negative survived без REPRO, positive — см. отчёт); Issue #2 закрыт | Команды/Diagnostics/устойчивость — подтверждены; PDAR-001 root cause/2ч+ soak/полная валидация (13) — NOT DONE | AI-разработчик |
+| PDA-WI-005b | B4 | 18 | 5 | PARTIAL | PDAR-001 root cause + исправление/подтверждение; вернуть команды `PDAShadowTest*`/`PDAShadowAbort`; устойчивость/UX/логи; полная валидация | Коммит `17a37bf`: экспорты `PDA_LuaShadowTest3/5`/`PDA_LuaShadowAbort` (без Lua API), тонкий мост `ue4ss_main.lua`, политика команд/отказов/abort, `Diagnostics=1` (`PDA_DIAG` 5 с), 73 host + 56 Lua, CI 51166987695/51167222477; `de3b6ba`: PDAR-002 fix, CI 51172263600/51172492123; GOG hidden-desktop G-104a–e (17a37bf/de3b6ba) PASS: `PDAShadowTest` 3 с, `PDAShadowTest5`+`PDAShadowAbort`, `controller_used`, `SHADOW_ABORT_IDLE`; G-104f–j: `PDA_PREWARM_DEFER`→`PDA_PREWARM_OK`, ASI `5/1`/`3/0`, no-write `AutoShadow=0, Diagnostics=1`; PDAR-001 G-105a/b 540 с (negative survived без REPRO, positive PASS короткого soak); Issue #2 закрыт | Команды/Diagnostics/устойчивость — подтверждены; PDAR-001 root cause/2ч+ soak/полная валидация (13) — NOT DONE | AI-разработчик |
 | PDA-WI-006 | B5 | 5 | 5 | DONE | Baseline verifier/package/Lua mocks (1.1) | Локально + CI 51112413207 | Проверки зелёные на точном SHA | AI-разработчик |
 | PDA-WI-007a | B5 | 5 | 5 | DONE | Native host policy/pattern tests, `verify_native_build.py`, CI native-build clang/lld, Lua thin tests | CI 51127721023; CI 51158200283/51158223745 на `e650438`; итерация 4: 73 host/56 Lua на 17a37bf/de3b6ba (CI 51166987695, 51172263600) | Проверки зелёные на точном SHA | AI-разработчик |
-| PDA-WI-007b | B5 | 5 | 3 | PARTIAL | Расширенные negative/state-machine тесты ядра и игровой regression harness | `17a37bf`: +26 host-проверок политики команд (73/73) и +11 Lua-проверок моста/API/символов (56/56), маркеры verifier (`PDA_PREWARM_DEFER`, `PDA_TICK_SLOT_REJECT count=`); тестовый драйвер команд + `pda_commands_test.ps1`/`pda_pdar001_run.ps1` (временные, локально) применены в G-104a–e/G-105a/b; CI 51166987695/51172263600 | Расширенные тесты/маркеры и harness применены (3/5); финализация harness в репозитории и полная negative-матрица (2) — NOT DONE | AI-разработчик |
+| PDA-WI-007b | B5 | 5 | 3 | PARTIAL | Расширенные negative/state-machine тесты ядра и игровой regression harness | `17a37bf`: +26 host-проверок политики команд (73/73) и +11 Lua-проверок моста/API/символов (56/56), маркеры verifier (`PDA_PREWARM_DEFER`, `PDA_TICK_SLOT_REJECT count=`); тестовый драйвер команд + `pda_commands_test.ps1`/`pda_pdar001_run.ps1`/`pda_matrix_run.ps1` (временные, локально) применены в G-104a–j/G-105a/b; CI 51166987695/51172263600 | Расширенные тесты/маркеры и harness применены (3/5); финализация harness в репозитории и полная negative-матрица (2) — NOT DONE | AI-разработчик |
 | PDA-WI-008a | B6 | 4 | 4 | DONE | GOG 2.1.0 hidden-desktop smoke discovery/layout/config/loader для UE4SS и ASI на CI-артефакте `b569d62` с backup/restore | `quality/results/2026-12-22-iteration-2-native-core-and-ue4ss-215.md`; сохранение/восстановление SaveGames/S2AE/модов; leftovers нет | Оба загрузчика стартуют в GOG, discovery/layout PASS, окружение восстановлено | AI-разработчик |
-| PDA-WI-008b | B6 | 16 | 8 | PARTIAL | Полная реальная матрица: AutoShadow=1 prewarm+shadow, PDAR-001 negative/positive, soak 2ч+, GOG/Steam ASI+UE4SS, backup/restore, метрики | Коммит `e650438` (G-103a–d), `de3b6ba` (G-104d/e), `17a37bf` (G-104a–c): GOG hidden команды/Diagnostics, `AutoShadow=1`+Diag 3 с, ручной 5 с+abort, восстановление окружения; G-105a/b полный локальный 13-модовый профиль 540 с negative 1.1/positive 1.2 + CSV метрики (5 с); отчёт iteration 4 | Все требуемые строки `quality/TEST_MATRIX.md` GAME-PASS на точном SHA; зачтено 8/16 (GOG цикл/команды/Diagnostics/короткий soak+метрики); PDAR-001 2ч+ soak/Steam/полная матрица (8) — NOT RUN/BLOCKED | Владелец (Steam visible/окно) + AI-разработчик |
+| PDA-WI-008b | B6 | 16 | 9 | PARTIAL | Полная реальная матрица: AutoShadow=1 prewarm+shadow, PDAR-001 negative/positive, soak 2ч+, GOG/Steam ASI+UE4SS, backup/restore, метрики | Коммит `e650438` (G-103a–d), `de3b6ba` (G-104d/e/f–j), `17a37bf` (G-104a–c): GOG hidden команды/Diagnostics, `AutoShadow=1`+Diag 3/5 с, ручной 5 с+abort, ASI `5/1` и `3/0`, `PDA_PREWARM_DEFER`→`PDA_PREWARM_OK`, `AutoShadow=0` no-write smoke UE4SS/ASI, восстановление окружения; G-105a/b полный локальный 13-модовый профиль 540 с negative 1.1/positive 1.2 + CSV метрики (5 с, частично загрязнены параллельным Stalker2); отчёты iteration 4 и 5 | Все требуемые строки `quality/TEST_MATRIX.md` GAME-PASS на точном SHA; зачтено 9/16 (GOG цикл/команды/Diagnostics/выборочная матрица ASI+UE4SS/короткий soak+метрики); PDAR-001 2ч+ soak/Steam/полная матрица (7) — NOT RUN/BLOCKED | Владелец (Steam visible/окно) + AI-разработчик |
 | PDA-WI-009 | B7 | 5 | 0 | NOT STARTED | Релизная упаковка 1.2 (Vortex ZIP + Source ZIP), документация RU/EN, независимая security-ревизия/waiver, prerelease + проверка публичных URL, локальные копии + `.url` | — | Ворота `quality/ACCEPTANCE.md` выполнены, одобрение владельца | Владелец + AI-разработчик |
-| **Итого** | | **100** | **67** | | | | | |
+| **Итого** | | **100** | **68** | | | | | |
 
 ## Легенда и разделение статусов
 
 - **Разработка:** WI-001, WI-002, WI-003, WI-004a, WI-005a, WI-006, WI-007a,
   WI-008a выполнены; WI-004b, WI-005b, WI-007b, WI-008b частично выполнены
-  (7/12, 5/18, 3/5 и 8/16 соответственно); WI-009 впереди.
+  (7/12, 5/18, 3/5 и 9/16 соответственно); WI-009 впереди.
 - **Подготовка тестов:** офлайн/CI-каркас, native-build, политика команд и
   мост Lua, а также скрытый harness (команды/soak/метрики) созданы и применены;
   финализация harness в репозитории и полная матрица ещё не завершены.
@@ -36,14 +36,18 @@
   (UE4SS и ASI, CI-артефакт `b569d62`); GOG hidden-desktop `AutoShadow=1` 3 с
   ASI+UE4SS и 5 с UE4SS на CI-артефакте `e650438`; GOG hidden-desktop команды
   1.2 и `Diagnostics=1` на CI-артефактах `17a37bf` и `de3b6ba` (G-104a–e);
-  G-104c2 — FAIL/REPRO PDAR-002 (исправлен `de3b6ba`); G-105a/b — короткий
-  540 с full-profile negative/positive (PDAR-001 OPEN; внешний REPRO на
-  локальном профиле не воспроизведён).
+  `G-104f–j` (de3b6ba, полный профиль): UE4SS `5/0` с `PDA_PREWARM_DEFER`→
+  `PDA_PREWARM_OK`, ASI `5/1` и `3/0`, no-write smoke `AutoShadow=0,
+  Diagnostics=1` для UE4SS/ASI; G-104c2 — FAIL/REPRO PDAR-002 (исправлен
+  `de3b6ba`); G-105a/b — короткий 540 с full-profile negative/positive
+  (PDAR-001 OPEN; внешний REPRO на локальном профиле не воспроизведён).
 - **Внешние блокеры:** Steam 2.1.5 hidden-desktop/UE4SS не доходит до
   Lua-модов (нужен видимый Steam-прогон по согласованию; DeskDive-сеанс после
-  `physical_takeover` требует участия/решения владельца); 2ч+ soak/полная
-  матрица/метрики производительности не выполнены; независимая
-  security-ревизия не назначена.
+  `physical_takeover` требует участия/решения владельца); 2ч+ soak не выполнен
+  из-за параллельного `Stalker2` другого агента и нехватки свободной RAM
+  (метрики G-104f/g/h/j загрязнены); полная 16-комбинационная матрица и чистые
+  метрики производительности не выполнены; независимая security-ревизия не
+  назначена.
 
 ## Изменения объёма/весов
 
@@ -61,3 +65,9 @@
   B6 +3 (GOG hidden `17a37bf`/`de3b6ba` команды+Diagnostics, короткий 540 с
   full-profile negative/positive, CSV-метрики); 2ч+ soak, Steam, полная
   матрица и независимая ревизия не засчитаны.
+- 2026-12-23 (итерация 5, старая схема скриптов без DeskDive): веса не
+  менялись; +1 (67→68): B6 +1 (`PDA-WI-008b` 9/16) за дополнительные
+  конфигурации ASI/UE4SS на `de3b6ba` и игровое подтверждение
+  `PDA_PREWARM_DEFER`→`PDA_PREWARM_OK` на полном профиле; 2ч soak (блокер:
+  параллельный Stalker2/мало RAM), Steam, полная матрица и независимая
+  ревизия не засчитаны.
