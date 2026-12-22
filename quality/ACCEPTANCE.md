@@ -70,7 +70,7 @@
 | Ворота | Статус | Основание |
 |---|---|---|
 | Baseline 1.1 зафиксирован (архив, хэши, runtime) | HOST-PASS | `quality/results/2026-12-22-baseline-1.1-audit.md` |
-| Офлайн-проверки baseline/package/Lua mocks/CI | PENDING_CI | обновляется после прогона CI |
+| Офлайн-проверки baseline/package/Lua mocks/CI | HOST-PASS | Локально PASS (2026-12-22, Lua 5.4.8 38/38) + CI [run 51112413207](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51112413207) success на `ef1072aea8b98d5cf3db976357a9e03ab60e5d64` |
 | Исходники `PDAWarm.dll` восстановлены | BLOCKED | исходники не найдены на диске (`source/README.md`) |
 | PDAR-001 исправлен и проверен | REPORT/REPRO (OPEN, P1) | `quality/DEFECT_REGISTER.md` |
 | Реальная игровая матрица | NOT RUN | требуется решение владельца по плану/доступу к игре |

@@ -10,12 +10,12 @@
 | ID | Проверка | Окружение/команда | Результат | Доказательство |
 |---|---|---|---|---|
 | OFF-001 | Проверка архива baseline 1.1 (размер, SHA256, 4 записи, корень `Stalker2/`) | 2026-12-22, локально | HOST-PASS | `quality/results/2026-12-22-baseline-1.1-audit.md` |
-| OFF-002 | Проверка `runtime/1.1` и манифеста, PE32+ x64, 29 экспортов, маркеры | `python tools/verify_baseline.py` | PENDING_CI | CI run (обновить) |
-| OFF-003 | Упаковка Vortex-ZIP 1.1, структура/детерминизм/стадия | `python tools/package_runtime.py ...` | PENDING_CI | CI run (обновить) |
-| OFF-004 | Lua-тесты на моках UE4SS (конфиг/старт/хуки/команды/снимок) | `lua5.4 tests/lua/run_tests.lua` | PENDING_CI | CI run (обновить) |
+| OFF-002 | Проверка `runtime/1.1` и манифеста, PE32+ x64, 29 экспортов, маркеры | `python tools/verify_baseline.py` (локально + CI) | HOST-PASS | PASS локально 2026-12-22 и в CI run 51112413207 (`ef1072a`) |
+| OFF-003 | Упаковка Vortex-ZIP 1.1, структура/детерминизм/стадия | `python tools/package_runtime.py ...` (локально + CI) | HOST-PASS | PASS; ZIP 22 295 байт, SHA256 `3814e2043e342d89217e08272fff0c87042aaaee6a1af8f1a90c00157a595f5d`, stage 4 файла; CI run 51112413207 |
+| OFF-004 | Lua-тесты на моках UE4SS (конфиг/старт/хуки/команды/снимок) | `lua5.4 tests/lua/run_tests.lua` (локально Lua 5.4.8 + CI `lua5.4`) | HOST-PASS | 38 passed / 0 failed (локально 2026-12-22 и CI run 51112413207) |
 | OFF-005 | Инвентаризация архивов 0.1–1.1 и SHA256 | 2026-12-22, локально | HOST-PASS | `quality/results/2026-12-22-baseline-1.1-audit.md` |
 | OFF-006 | Поиск исходников `PDAWarm.dll` на диске | 2026-12-22, локально | FAIL/BLOCKED (исходники не найдены) | `source/README.md` |
-| OFF-007 | GitHub Actions CI `offline-verify` на точном SHA | push/PR | PENDING_CI | CI run (обновить) |
+| OFF-007 | GitHub Actions CI `offline-verify` на точном SHA | push/PR | HOST-PASS | [run 51112413207](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51112413207) — success, `ef1072aea8b98d5cf3db976357a9e03ab60e5d64` (2026-12-22) |
 | OFF-008 | Расширенные Lua-тесты 1.2 / unit-тесты нативного автомата / сборка DLL | CI после восстановления исходников | NOT RUN | план P0-1/P1-2 |
 
 ## 2. Снимок окружения (2026-12-22, read-only)
@@ -68,5 +68,8 @@
 
 ## 4. Журнал обновлений матрицы
 
-- 2026-12-22: создана матрица; зафиксированы OFF-001…OFF-008, снимок
-  окружения и внешние данные ESR-076; собственные игровые прогоны — NOT RUN.
+- 2026-12-22: создана матрица; OFF-001…OFF-007 зафиксированы (OFF-001/005 —
+  аудит; OFF-002/003/004/007 — HOST-PASS локально и в CI run 51112413207 на
+  `ef1072a`; OFF-006 — BLOCKED: исходники не найдены; OFF-008 — NOT RUN);
+  снимок окружения и внешние данные ESR-076 внесены; собственные игровые
+  прогоны — NOT RUN/BLOCKED.
