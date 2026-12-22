@@ -231,9 +231,9 @@ static int scan_pattern(const PdaPattern* p, int multi_target, u32* hits_total, 
         if (!rd(image_base + pe, peh, sizeof(peh))) return 0;
         if (peh[0] != 'P' || peh[1] != 'E' || peh[2] || peh[3]) return 0;
         if (u16le(peh + 4) != 0x8664) return 0;
-        if (u16le(peh + 16) != 0xF0) return 0; /* PE32+ opt header size */
-        nsec = u16le(peh + 2);
-        opt_size = u16le(peh + 16);
+        if (u16le(peh + 20) < 112) return 0;
+        nsec = u16le(peh + 6);
+        opt_size = u16le(peh + 20);
     }
     if (!nsec || nsec > 96) return 0;
     *hits_total = 0; *target = 0;
@@ -271,8 +271,8 @@ static int discover_engine(void) {
     pe = u32le(hdr + 0x3c);
     if (pe < 0x40 || pe > 0x400 || !rd(image_base + pe, peh, sizeof(peh))) return 0;
     if (peh[0] != 'P' || peh[1] != 'E' || peh[2] || peh[3]) return 0;
-    if (u16le(peh + 4) != 0x8664 || u16le(peh + 16) != 0xF0) return 0;
-    nsec = u16le(peh + 2); ts = u32le(peh + 8);
+    if (u16le(peh + 4) != 0x8664 || u16le(peh + 20) < 112) return 0;
+    nsec = u16le(peh + 6); ts = u32le(peh + 8);
     if (!nsec || nsec > 96) return 0;
     if (!rd(image_base + pe + 24, hdr, 64)) return 0;
     if (u16le(hdr) != 0x20B) return 0;
@@ -1196,7 +1196,10 @@ static int wait_layout(void) {
             Sleep(100); continue;
         }
         n = num < 128u ? num : 128u;
-        if (!rd(chunks, sample, (U)n * 24u)) { Sleep(100); continue; }
+        {
+            u64 ch0 = qv(chunks);
+            if (!ch0 || !rd(ch0, sample, (U)n * 24u)) { Sleep(100); continue; }
+        }
         for (k = 0; k < n; k++) {
             u64 o = from8(sample + k * 24u), cls;
             u8 ob[24];
