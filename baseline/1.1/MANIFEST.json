@@ -1,0 +1,82 @@
+{
+  "version": "1.1",
+  "stage": "RC1",
+  "baseline_date": "2026-12-11",
+  "recorded_date": "2026-12-22",
+  "archive": {
+    "path": "baseline/1.1/PDA-Ready-Early-PDA-Initialization-1.1.zip",
+    "filename": "PDA-Ready-Early-PDA-Initialization-1.1.zip",
+    "size": 22334,
+    "sha256": "ab5956d8de8d9540579300a12ad2d3f05539c838c255ed1a34c612be4db6e0c7"
+  },
+  "archive_entries": [
+    {
+      "path": "Stalker2/Binaries/Win64/ue4ss/Mods/PDALifecycleProbe/enabled.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Stalker2/Binaries/Win64/ue4ss/Mods/PDALifecycleProbe/Scripts/main.lua",
+      "size": 36261,
+      "sha256": "12c8c2e3b379fff8884f501971c3650a110013b53d2ff0354c3fe9415d107ba7"
+    },
+    {
+      "path": "Stalker2/Binaries/Win64/ue4ss/Mods/PDALifecycleProbe/Scripts/PDAWarm.dll",
+      "size": 27648,
+      "sha256": "2fee4e8400aa9db014a4262241cd78f111d27ea319c2d0493e3178f7f4e0b4c8"
+    },
+    {
+      "path": "Stalker2/Binaries/Win64/ue4ss/Mods/PDALifecycleProbe/Scripts/ShadowConfig.txt",
+      "size": 155,
+      "sha256": "59ccda8ad7788325fec8572131acbdaa6cf18abcfa2526f7fd83de7c470cea80"
+    }
+  ],
+  "runtime_dir": "runtime/1.1",
+  "markers": {
+    "lua_prefix": "[PDA-LIFE 1.1RC1] ",
+    "lua_header": "PDA Shadow Open 1.1 RC1 | 1Hels | background-capable release candidate",
+    "native_marker": "PDA_SHADOW 1.1RC1 ",
+    "config_default": {
+      "AutoShadow": 1,
+      "ShadowSeconds": 3,
+      "Diagnostics": 0
+    }
+  },
+  "native": {
+    "pe_machine": "0x8664",
+    "format": "PE32+ x64 DLL",
+    "exports": [
+      "PDAWarmArm",
+      "PDAWarmBegin",
+      "PDAWarmCommit",
+      "PDAWarmDigit0",
+      "PDAWarmDigit1",
+      "PDAWarmDigit2",
+      "PDAWarmDigit3",
+      "PDAWarmDigit4",
+      "PDAWarmDigit5",
+      "PDAWarmDigit6",
+      "PDAWarmDigit7",
+      "PDAWarmDigit8",
+      "PDAWarmDigit9",
+      "PDAWarmDigitA",
+      "PDAWarmDigitB",
+      "PDAWarmDigitC",
+      "PDAWarmDigitD",
+      "PDAWarmDigitE",
+      "PDAWarmDigitF",
+      "PDAWarmProfileStatus",
+      "PDAWarmShadowAbort",
+      "PDAWarmShadowFallback",
+      "PDAWarmShadowPoll",
+      "PDAWarmShadowStart3",
+      "PDAWarmShadowStart5",
+      "PDAWarmShadowStartAuto3",
+      "PDAWarmShadowStartAuto5",
+      "PDAWarmShadowStatus",
+      "PDAWarmVerify"
+    ],
+    "source_available": false
+  },
+  "known_defects": ["PDAR-001"]
+}

@@ -1,0 +1,5 @@
+# PDA Shadow Open 1.1 RC1. Test on a disposable save.
+AutoShadow=1
+ShadowSeconds=3
+# Detailed page/widget sampling for troubleshooting only.
+Diagnostics=0

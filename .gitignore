@@ -1,0 +1,19 @@
+# Local-only prompt/context files
+/START_PROMPT.md
+/AGENTS.md.repo.tmp
+
+# Build outputs, temporary stages, local logs and downloads
+/dist/
+/build/
+/stage/
+/artifacts/
+*.log
+*.pdb
+*.ilk
+*.obj
+*.exp
+*.lib
+*.tmp
+__pycache__/
+*.pyc
+.vs/

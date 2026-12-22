@@ -1,0 +1,254 @@
+-- Offline mock tests for the production Lua script (runtime/1.1/.../main.lua).
+-- These tests exercise config parsing, mod startup, hook/loop/command
+-- registration and one empty-state snapshot tick with a mocked UE4SS API.
+-- They are HOST/offline checks only and do NOT replace real game tests.
+
+local script_path = debug.getinfo(1, "S").source:sub(2)
+local script_dir = script_path:match("^(.*)[/\\]") or "."
+local root = script_dir .. "/../.."
+local lua_path = root .. "/runtime/1.1/Stalker2/Binaries/Win64/ue4ss/Mods/PDALifecycleProbe/Scripts/main.lua"
+
+local passed, failed = 0, 0
+local function check(cond, msg)
+    if cond then
+        passed = passed + 1
+        print("  PASS: " .. msg)
+    else
+        failed = failed + 1
+        print("  FAIL: " .. msg)
+    end
+end
+
+local function read_file(path)
+    local f, err = io.open(path, "rb")
+    if not f then error("cannot open " .. path .. ": " .. tostring(err)) end
+    local data = f:read("*a")
+    f:close()
+    return data
+end
+
+local function write_file(path, data)
+    local f, err = io.open(path, "wb")
+    if not f then error("cannot open for write " .. path .. ": " .. tostring(err)) end
+    f:write(data)
+    f:close()
+end
+
+local function contains_line(logs, needle)
+    for _, line in ipairs(logs) do
+        if line:find(needle, 1, true) then return true end
+    end
+    return false
+end
+
+local function new_env(mock_native, api_mocks)
+    local logs = {}
+    local env = setmetatable({}, { __index = _G })
+    env.print = function(...)
+        local parts = {}
+        for i = 1, select("#", ...) do parts[#parts + 1] = tostring(select(i, ...)) end
+        local text = table.concat(parts):gsub("\n$", "")
+        logs[#logs + 1] = text
+    end
+    if mock_native then
+        local calls = {}
+        env.package = {
+            loadlib = function(path, symbol)
+                calls[symbol] = (calls[symbol] or 0) + 1
+                if not symbol:match("^PDAWarm") then return nil, "bad symbol" end
+                return function(...)
+                    if symbol == "PDAWarmProfileStatus" then return "supported" end
+                    return true
+                end
+            end,
+        }
+        env._native_calls = calls
+    end
+    if api_mocks then
+        for k, v in pairs(api_mocks) do env[k] = v end
+    end
+    return env, logs
+end
+
+local function load_script(path, env)
+    local chunk, err = loadfile(path or lua_path, "t", env)
+    if not chunk then error("loadfile failed: " .. tostring(err)) end
+    return pcall(chunk)
+end
+
+local function is_windows()
+    return package.config:sub(1, 1) == "\\"
+end
+
+print("== Test 1: default config and behavior without native DLL ==")
+do
+    local env, logs = new_env(false, nil)
+    local ok, err = load_script(lua_path, env)
+    check(ok, "main.lua loads without Lua error (" .. tostring(err) .. ")")
+    check(contains_line(logs, "SHADOW_CONFIG auto=true seconds=3 diagnostics=false"),
+        "default config parsed: auto=true seconds=3 diagnostics=false")
+    check(contains_line(logs, "DISABLED no verified native profile"),
+        "without verifiable native profile mod disables itself")
+    check(not contains_line(logs, "START 1.1 RC1"), "START is not logged when native module is unavailable")
+end
+
+print("== Test 2: mocked native module + UE4SS API startup ==")
+do
+    local reg = { loops = {}, commands = {}, hooks = {}, executed = 0 }
+    local function exec_cb(fn, ...)
+        if type(fn) == "function" then
+            reg.executed = reg.executed + 1
+            local ok, err = pcall(fn, ...)
+            if not ok then reg.exec_error = tostring(err) end
+        end
+        return true
+    end
+    local api = {
+        FindAllOf = function(name) reg.last_find = name; return {} end,
+        StaticFindObject = function(path) return nil end,
+        LoadAsset = function(path) return nil end,
+        NotifyOnNewObject = function(cls, cb) reg.notify = { cls = cls, cb = cb }; return true end,
+        RegisterLoadMapPreHook = function(cb) reg.hooks.pre = cb; return true end,
+        RegisterLoadMapPostHook = function(cb) reg.hooks.post = cb; return true end,
+        LoopAsync = function(ms, cb) reg.loops[#reg.loops + 1] = { ms = ms, cb = cb }; return true end,
+        ExecuteInGameThread = function(cb) return exec_cb(cb) end,
+        RegisterConsoleCommandHandler = function(name, cb) reg.commands[name] = cb; return true end,
+    }
+    local env, logs = new_env(true, api)
+    local ok, err = load_script(lua_path, env)
+    check(ok, "main.lua loads with mocked native/API (" .. tostring(err) .. ")")
+    check(contains_line(logs, "PREWARM_NATIVE_LOADED"), "native module loaded via package.loadlib")
+    check(contains_line(logs, "NOTIFY_REGISTER true"), "NotifyOnNewObject registered")
+    check(contains_line(logs, "LOADMAP_PRE_REGISTER true"), "LOADMAP_PRE hook registered")
+    check(contains_line(logs, "LOADMAP_POST_REGISTER true"), "LOADMAP_POST hook registered")
+    check(contains_line(logs, "POLL_REGISTER true"), "1000ms poll loop registered")
+    check(contains_line(logs, "BURST_POLL_REGISTER true"), "25ms burst/backup loop registered")
+    check(contains_line(logs, "SHADOW_POLL_REGISTER true"), "20ms shadow poll loop registered")
+    check(contains_line(logs, "FAST_PREPARE_REGISTER true"), "100ms fast prepare loop registered")
+    check(contains_line(logs, "START 1.1 RC1"), "START marker logged")
+    local intervals = {}
+    for _, l in ipairs(reg.loops) do intervals[l.ms] = (intervals[l.ms] or 0) + 1 end
+    check(intervals[1000] == 1 and intervals[25] == 1 and intervals[20] == 1 and intervals[100] == 1,
+        "LoopAsync intervals are exactly 1000, 25, 20, 100 ms")
+    check(type(reg.commands.PDAShadowTest) == "function", "PDAShadowTest command registered")
+    check(type(reg.commands.PDAShadowTest5) == "function", "PDAShadowTest5 command registered")
+    check(type(reg.commands.PDAShadowAbort) == "function", "PDAShadowAbort command registered")
+    check(reg.exec_error == nil, "no Lua error in ExecuteInGameThread callbacks: " .. tostring(reg.exec_error))
+
+    -- Exercise production console command handlers without a ready candidate.
+    if type(reg.commands.PDAShadowTest) == "function" then
+        local cok, cres = pcall(reg.commands.PDAShadowTest, "arg")
+        check(cok and cres == true, "PDAShadowTest handler returns true safely without candidate")
+        check(contains_line(logs, "SHADOW_REFUSE_LUA"), "PDAShadowTest refuses without candidate")
+    end
+    if type(reg.commands.PDAShadowTest5) == "function" then
+        local cok, cres = pcall(reg.commands.PDAShadowTest5)
+        check(cok and cres == true, "PDAShadowTest5 handler returns true safely without candidate")
+    end
+    if type(reg.commands.PDAShadowAbort) == "function" then
+        local cok, cres = pcall(reg.commands.PDAShadowAbort)
+        check(cok and cres == true, "PDAShadowAbort handler returns true safely")
+    end
+
+    -- Exercise map hooks and one production snapshot tick with empty object lists.
+    if type(reg.hooks.pre) == "function" and type(reg.hooks.post) == "function" then
+        check(pcall(reg.hooks.pre), "LOADMAP_PRE callback executes without error")
+        check(pcall(reg.hooks.post), "LOADMAP_POST callback executes without error")
+        check(contains_line(logs, "FAST_PREPARE_BEGIN"), "fast prepare window starts after PRE+POST")
+        local poll
+        for _, l in ipairs(reg.loops) do if l.ms == 1000 then poll = l.cb end end
+        if poll then
+            check(pcall(poll), "1000ms poll callback executes without error")
+            check(contains_line(logs, "OPENVIEWS managers=0 readable=0 pda="),
+                "snapshot executes with empty FindAllOf results")
+            check(contains_line(logs, "PLAYER_CONTEXT 0"), "snapshot reports empty player context")
+            check(contains_line(logs, "PDA_DISCOVERY"), "snapshot reports empty PDA discovery")
+        else
+            check(false, "1000ms poll callback exists")
+        end
+    else
+        check(false, "map hooks captured")
+    end
+end
+
+print("== Test 3: invalid config disables automatic shadow mode ==")
+do
+    local tmp_root = (os.getenv("TEMP") or os.getenv("TMPDIR") or "/tmp") .. "/pda_ready_lua_tests"
+    local cmd = is_windows() and ('mkdir "' .. tmp_root .. '" 2>nul') or ('mkdir -p "' .. tmp_root .. '"')
+    os.execute(cmd)
+    local tmp_lua = tmp_root .. "/main.lua"
+    local tmp_cfg = tmp_root .. "/ShadowConfig.txt"
+    write_file(tmp_lua, read_file(lua_path))
+    write_file(tmp_cfg, "# invalid\nAutoShadow=2\nShadowSeconds=3\n")
+    local env, logs = new_env(true, {
+        FindAllOf = function() return {} end, StaticFindObject = function() return nil end,
+        LoadAsset = function() return nil end, NotifyOnNewObject = function() return true end,
+        RegisterLoadMapPreHook = function() return true end, RegisterLoadMapPostHook = function() return true end,
+        LoopAsync = function() return true end, ExecuteInGameThread = function() return true end,
+        RegisterConsoleCommandHandler = function() return true end,
+    })
+    local ok, err = load_script(tmp_lua, env)
+    check(ok, "main.lua loads with invalid config (" .. tostring(err) .. ")")
+    check(contains_line(logs, "SHADOW_CONFIG_INVALID auto disabled"), "invalid config detected")
+    check(contains_line(logs, "SHADOW_CONFIG auto=false seconds=3 diagnostics=false"),
+        "invalid config forces auto=false")
+    os.remove(tmp_lua)
+    os.remove(tmp_cfg)
+end
+
+print("== Test 4: valid custom config (AutoShadow=0, ShadowSeconds=5, Diagnostics=1) ==")
+do
+    local tmp_root = (os.getenv("TEMP") or os.getenv("TMPDIR") or "/tmp") .. "/pda_ready_lua_tests"
+    local cmd = is_windows() and ('mkdir "' .. tmp_root .. '" 2>nul') or ('mkdir -p "' .. tmp_root .. '"')
+    os.execute(cmd)
+    local tmp_lua = tmp_root .. "/main.lua"
+    local tmp_cfg = tmp_root .. "/ShadowConfig.txt"
+    write_file(tmp_lua, read_file(lua_path))
+    write_file(tmp_cfg, "# custom\nAutoShadow=0\nShadowSeconds=5\nDiagnostics=1\n")
+    local env, logs = new_env(false, nil)
+    local ok, err = load_script(tmp_lua, env)
+    check(ok, "main.lua loads with custom config (" .. tostring(err) .. ")")
+    check(contains_line(logs, "SHADOW_CONFIG auto=false seconds=5 diagnostics=true"),
+        "custom config parsed: auto=false seconds=5 diagnostics=true")
+    os.remove(tmp_lua)
+    os.remove(tmp_cfg)
+end
+
+print("== Test 5: unexpected FindAllOf return type is handled safely in snapshot ==")
+do
+    local reg = { loops = {}, hooks = {} }
+    local api = {
+        FindAllOf = function(name)
+            if name == "UIManagerEx" then return function() end end -- unexpected type
+            return {}
+        end,
+        StaticFindObject = function() return nil end,
+        LoadAsset = function() return nil end,
+        NotifyOnNewObject = function() return true end,
+        RegisterLoadMapPreHook = function(cb) reg.hooks.pre = cb; return true end,
+        RegisterLoadMapPostHook = function(cb) reg.hooks.post = cb; return true end,
+        LoopAsync = function(ms, cb) reg.loops[#reg.loops + 1] = { ms = ms, cb = cb }; return true end,
+        ExecuteInGameThread = function(cb) return pcall(cb) end,
+        RegisterConsoleCommandHandler = function() return true end,
+    }
+    local env, logs = new_env(true, api)
+    local ok, err = load_script(lua_path, env)
+    check(ok, "main.lua loads with odd FindAllOf (" .. tostring(err) .. ")")
+    if reg.hooks.pre and reg.hooks.post then
+        reg.hooks.pre()
+        reg.hooks.post()
+        local poll
+        for _, l in ipairs(reg.loops) do if l.ms == 1000 then poll = l.cb end end
+        local pok, perr = pcall(poll)
+        check(pok, "snapshot handles non-table FindAllOf result without error")
+        check(contains_line(logs, "OPENVIEWS managers=0 readable=0 pda=") and
+            contains_line(logs, "error=unexpected result"),
+            "unexpected FindAllOf result converted to safe error string")
+    else
+        check(false, "hooks captured in odd FindAllOf test")
+    end
+end
+
+print(string.format("LUA TESTS: %d passed, %d failed", passed, failed))
+if failed > 0 then os.exit(1) end
+os.exit(0)

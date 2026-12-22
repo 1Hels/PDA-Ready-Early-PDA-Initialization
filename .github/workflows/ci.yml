@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-verify:
+    name: Offline verify (baseline, package, Lua mocks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify baseline 1.1 manifest, archive and PE exports
+        run: python tools/verify_baseline.py
+
+      - name: Build and validate Vortex-compatible runtime ZIP (1.1)
+        run: |
+          python tools/package_runtime.py \
+            --runtime runtime/1.1 \
+            --version 1.1 \
+            --out dist/PDA-Ready-Early-PDA-Initialization-1.1-verify.zip \
+            --stage-dir stage
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          z = zipfile.ZipFile('dist/PDA-Ready-Early-PDA-Initialization-1.1-verify.zip')
+          names = sorted(z.namelist())
+          assert names and all(n.startswith('Stalker2/') for n in names), names
+          assert not any(n.endswith(('.c','.cpp','.h','.md','.log','.zip','.pdb')) for n in names), names
+          print('ZIP layout OK:', names)
+          staged = sorted(p.relative_to('stage').as_posix() for p in Path('stage').rglob('*') if p.is_file())
+          assert staged == names, (staged, names)
+          print('Staged artifact contents OK:', staged)
+          PY
+
+      - name: Install Lua 5.4
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.4
+
+      - name: Run offline Lua mock tests
+        run: lua5.4 tests/lua/run_tests.lua
+
+      - name: Repository hygiene checks
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          # Ensure no private logs/saves/large binaries were committed.
+          bad = []
+          for p in Path('.').rglob('*'):
+              if not p.is_file() or '.git' in p.parts:
+                  continue
+              if p.suffix.lower() in {'.log', '.save', '.sav', '.dmp', '.pdb', '.obj', '.ilk'}:
+                  bad.append(str(p))
+              if p.stat().st_size > 2_000_000:
+                  bad.append(f'{p} (large: {p.stat().st_size})')
+          assert not bad, f'unexpected files: {bad}'
+          # Runtime trees must contain only expected files.
+          for rt in Path('runtime').glob('*'):
+              if rt.is_dir():
+                  files = sorted(x.relative_to(rt).as_posix() for x in rt.rglob('*') if x.is_file())
+                  assert all(f.startswith('Stalker2/') for f in files), (rt, files)
+          print('Hygiene checks OK')
+          PY
+
+  package:
+    name: Package staged Vortex contents (manual)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify baseline and build stage
+        run: |
+          python tools/verify_baseline.py
+          python tools/package_runtime.py \
+            --runtime runtime/1.1 \
+            --version 1.1 \
+            --out dist/PDA-Ready-Early-PDA-Initialization-1.1-verify.zip \
+            --stage-dir stage
+
+      - name: Upload staged contents (artifact ZIP has Stalker2/ at root)
+        uses: actions/upload-artifact@v4
+        with:
+          name: PDA-Ready-Early-PDA-Initialization-1.1-stage
+          path: stage/
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,10 @@
+# Store all files byte-exact (Lua/config/DLL hashes are part of the baseline evidence).
+* -text
+*.bat -text
+*.cmd -text
+*.ps1 -text
+*.py -text
+*.md -text
+*.yml -text
+*.yaml -text
+*.json -text
