@@ -172,10 +172,14 @@ static const char PAT_VIEWFN[] =
     "89 54 24 34 48 8B 01 FF 90 38 03 00 00 84 C0 0F 85 ?? ?? ?? ?? 48 8D BE 70 03 00 "
     "00 4C 8D 44 24 34 48 89 F9 89 DA E8 ?? ?? ?? ?? 48 89 C1 E8 ?? ?? ?? ?? 84 C0 0F "
     "85 ?? ?? ?? ??";
+static const char PAT_FNAME_CTOR[] =
+    "?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? "
+    "CE 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 84 24 38 04 00 00 B1 01 31 FF 48 85 D2 0F 84 "
+    "?? ?? ?? ?? 0F B7 02 49 89 D1 66 85 C0 74 21";
 
 typedef struct {
     u32 image_size, timestamp;
-    u32 tick_rva, fname_rva, process_rva, fn_rva, gmalloc_ptr_rva, gobj_rva;
+    u32 tick_rva, fname_rva, fname_ctor_rva, process_rva, fn_rva, gmalloc_ptr_rva, gobj_rva;
     u64 gmalloc, free_fn;
     int ok;
 } Engine;
@@ -261,7 +265,7 @@ static int scan_pattern(const PdaPattern* p, int multi_target, u32* hits_total, 
 }
 
 static int discover_engine(void) {
-    PdaPattern ptick, pfname, pprocess, pgmalloc, pfn;
+    PdaPattern ptick, pfname, pprocess, pgmalloc, pfn, pfnctor;
     u8 hdr[264], peh[24], code[96];
     u32 pe, nsec, ts;
     u32 h, t;
@@ -281,7 +285,7 @@ static int discover_engine(void) {
     if (eng.image_size < 0x100000u || eng.image_size > 0x80000000u) return 0;
     if (!pat_init(&ptick, PAT_TICK) || !pat_init(&pfname, PAT_FNAME) ||
         !pat_init(&pprocess, PAT_PROCESS) || !pat_init(&pgmalloc, PAT_GMALLOC) ||
-        !pat_init(&pfn, PAT_VIEWFN)) return 0;
+        !pat_init(&pfn, PAT_VIEWFN) || !pat_init(&pfnctor, PAT_FNAME_CTOR)) return 0;
     str("PDA_DISCOVERY_BEGIN\r\n");
     field("PDA_IMAGE_SIZE=", eng.image_size); field("PDA_IMAGE_STAMP=", ts);
     amb = 0; h = 0; t = 0;
@@ -299,6 +303,9 @@ static int discover_engine(void) {
     amb = 0; h = 0; t = 0;
     if (!scan_pattern(&pfn, 0, &h, &t, &amb) || h != 1 || amb) { str("PDA_DISCOVERY_REJECT viewfn\r\n"); return 0; }
     eng.fn_rva = t; field("VIEWFN_RESOLVED_RVA=", t);
+    amb = 0; h = 0; t = 0;
+    if (!scan_pattern(&pfnctor, 0, &h, &t, &amb) || h != 1 || amb) { str("PDA_DISCOVERY_REJECT fname_ctor\r\n"); return 0; }
+    eng.fname_ctor_rva = t; field("FNAME_CTOR_RESOLVED_RVA=", t);
     /* Derive GUObjectArray from the verified ProcessEvent prologue tail. */
     if (!rd(image_base + eng.process_rva, code, 96)) { str("PDA_DISCOVERY_REJECT process_tail_read\r\n"); return 0; }
     if (code[63] != 0x39 || code[64] != 0x05 || code[78] != 0x48 || code[79] != 0x8B || code[80] != 0x15) {
@@ -314,7 +321,8 @@ static int discover_engine(void) {
     }
     field("GUOBJECTARRAY_RESOLVED_RVA=", eng.gobj_rva);
     if (!code_page(image_base + eng.tick_rva) || !code_page(image_base + eng.fname_rva) ||
-        !code_page(image_base + eng.process_rva) || !code_page(image_base + eng.fn_rva)) {
+        !code_page(image_base + eng.process_rva) || !code_page(image_base + eng.fn_rva) ||
+        !code_page(image_base + eng.fname_ctor_rva)) {
         str("PDA_DISCOVERY_REJECT code_page\r\n"); return 0;
     }
     eng.gmalloc = qv(image_base + eng.gmalloc_ptr_rva);
@@ -397,6 +405,28 @@ static int valid_binding(const Binding* b) {
     if (!rd(arr_base(), h2, 32) || !registry_header_ok(h2, 0, 0, &chunks)) return 0;
     if (from8(h1) != from8(h2)) return 0;
     if (!rd(chunks + 8ULL * (b->index / 65536u), &ch2, 8) || ch2 != b->item - 24ULL * (b->index % 65536u)) return 0;
+    return 1;
+}
+
+/* Identity check for template/CDO objects (ClassDefaultObject carries
+   RF_ClassDefaultObject, which valid_binding intentionally rejects). */
+static int object_identity_ok(u64 o) {
+    u8 h1[32], h2[32], ob[24];
+    u64 chunks = 0, ch = 0, ch2 = 0, item = 0, cls = 0, cls2 = 0, obs = 0;
+    u32 idx = 0, idx2 = 0, serial = 0, serial2 = 0;
+    if (!o) return 0;
+    if (!rd(o + 0x10, &cls, 8) || !cls || !rd(o + 0xc, &idx, 4)) return 0;
+    if (!rd(arr_base(), h1, 32) || !registry_header_ok(h1, 0, 0, &chunks)) return 0;
+    if (!rd(chunks + 8ULL * (idx / 65536u), &ch, 8) || !ch) return 0;
+    item = ch + 24ULL * (idx % 65536u);
+    if (!rd(item, &obs, 8) || obs != o || !rd(item + 0x10, &serial, 4)) return 0;
+    if (!rd(o, ob, 24) || u32le(ob + 12) != idx || from8(ob + 16) != cls) return 0;
+    if (!rd(arr_base(), h2, 32) || !registry_header_ok(h2, 0, 0, &chunks)) return 0;
+    if (from8(h1) != from8(h2)) return 0;
+    if (!rd(chunks + 8ULL * (idx / 65536u), &ch2, 8) || ch2 != ch) return 0;
+    if (!rd(item + 0x10, &serial2, 4) || serial2 != serial) return 0;
+    if (!rd(o + 0xc, &idx2, 4) || idx2 != idx) return 0;
+    if (!rd(o + 0x10, &cls2, 8) || cls2 != cls) return 0;
     return 1;
 }
 
@@ -545,7 +575,7 @@ static void load_config_from_dir(void) {
 }
 
 /* ---------- class cache / object scan ---------- */
-enum { CT_OTHER = 0, CT_MANAGER = 1, CT_CONTROLLER = 2, CT_ENGINE = 3, CT_PDAVIEW = 4, CT_PAWN = 5 };
+enum { CT_OTHER = 0, CT_MANAGER = 1, CT_CONTROLLER = 2, CT_ENGINE = 3, CT_PDAVIEW = 4, CT_PAWN = 5, CT_FUNCTION = 6 };
 #define CC_SIZE 2048
 typedef struct { u64 cls, name_id; int type; } ClassCache;
 static ClassCache ccache[CC_SIZE];
@@ -570,11 +600,326 @@ static int classify_class(u64 cls) {
     else if (eqs(cn, "BP_Stalker2Character_C")) type = CT_PAWN;
     else if (eqs(cn, "GameEngine") || eqs(cn, "Stalker2GameEngine")) type = CT_ENGINE;
     else if (eqs(cn, "W_PDABookView_C")) type = CT_PDAVIEW;
+    else if (eqs(cn, "Function") || eqs(cn, "DelegateFunction")) type = CT_FUNCTION;
     for (i = 0; i < 8; i++) {
         ClassCache* c = &ccache[(h + (u32)i) & (CC_SIZE - 1u)];
         if (!c->cls || c->cls == cls) { c->cls = cls; c->name_id = name_id; c->type = type; break; }
     }
     return type;
+}
+
+/* ---------- reflection UFUNCTION discovery (asset preload bridge) ---------- */
+typedef struct {
+    int names_ok;
+    u64 fname_helpers, fname_impl, fname_iface;
+    u64 fn_get_registry, fn_get_asset, fn_get_by_path;
+    u64 fname_pda_asset;
+} ReflectNames;
+static ReflectNames rn;
+
+typedef struct { u32 off, size, dim; u64 flags, name_id; } FnProp;
+
+typedef struct {
+    int conflict;
+    Binding helpers_cls;
+    u64 helpers_cdo_obj;
+    Binding by_path_cls;
+    u64 by_path_cdo_obj;
+    Binding get_registry, get_asset, get_by_path;
+    u32 count[3];
+    u32 by_path_owner; /* 1 = interface AssetRegistry, 2 = AssetRegistryImpl */
+    int meta_ok, pending_logged;
+    u16 reg_size, reg_ret;
+    u16 path_size, path_ret, path_off_fname, path_off_bool, fd_size;
+    u16 get_size, get_ret, get_off_arg, get_arg_size, get_ret_size;
+} ReflectState;
+static ReflectState refl;
+static const char* const refl_slot_names[3] = { "GetAssetRegistry", "GetAsset", "GetAssetByObjectPath" };
+
+static int make_fname(const W* s, u64* out) {
+    u64 id = 0;
+    if (!s || !out || !code_page(image_base + eng.fname_ctor_rva)) return 0;
+    __try {
+        ((void (*)(u64*, const W*, int))(image_base + eng.fname_ctor_rva))(&id, s, 1);
+    } __except (1) {
+        str("PDA_FNAME_CTOR_EXCEPTION\r\n");
+        return 0;
+    }
+    if (!id) return 0;
+    *out = id;
+    return 1;
+}
+
+static int fname_ascii_ok(u64 id, const char* expect) {
+    char got[256];
+    if (!id || !expect || !name_to_ascii(id, got)) return 0;
+    return eqs(got, expect);
+}
+
+static int reflect_names_init(void) {
+    static const W w_helpers[] = L"AssetRegistryHelpers";
+    static const W w_impl[] = L"AssetRegistryImpl";
+    static const W w_iface[] = L"AssetRegistry";
+    static const W w_get_registry[] = L"GetAssetRegistry";
+    static const W w_get_asset[] = L"GetAsset";
+    static const W w_get_by_path[] = L"GetAssetByObjectPath";
+    static const W w_asset[] = L"/Game/GameLite/FPS_Game/UIRemaster/PDA/W_PDABookView.W_PDABookView_C";
+    rn.names_ok = 0;
+    if (!make_fname(w_helpers, &rn.fname_helpers) ||
+        !make_fname(w_impl, &rn.fname_impl) ||
+        !make_fname(w_iface, &rn.fname_iface) ||
+        !make_fname(w_get_registry, &rn.fn_get_registry) ||
+        !make_fname(w_get_asset, &rn.fn_get_asset) ||
+        !make_fname(w_get_by_path, &rn.fn_get_by_path) ||
+        !make_fname(w_asset, &rn.fname_pda_asset)) {
+        str("PDA_REFLECTION_NAMES_REJECT fname_ctor\r\n");
+        return 0;
+    }
+    if (!fname_ascii_ok(rn.fname_helpers, "AssetRegistryHelpers") ||
+        !fname_ascii_ok(rn.fname_impl, "AssetRegistryImpl") ||
+        !fname_ascii_ok(rn.fname_iface, "AssetRegistry") ||
+        !fname_ascii_ok(rn.fn_get_registry, "GetAssetRegistry") ||
+        !fname_ascii_ok(rn.fn_get_asset, "GetAsset") ||
+        !fname_ascii_ok(rn.fn_get_by_path, "GetAssetByObjectPath") ||
+        !fname_ascii_ok(rn.fname_pda_asset, "/Game/GameLite/FPS_Game/UIRemaster/PDA/W_PDABookView.W_PDABookView_C")) {
+        str("PDA_REFLECTION_NAMES_REJECT roundtrip\r\n");
+        return 0;
+    }
+    rn.names_ok = 1;
+    str("PDA_REFLECTION_NAMES_OK\r\n");
+    return 1;
+}
+
+static int fn_header(u64 f, u32 required_flags, u32* flags_out, u16* size, u16* ret, u64* first) {
+    u32 fl = 0;
+    u16 sz = 0, ro = 0;
+    u64 p = 0, entry = 0;
+    if (!f || !rd(f + 0xb0, &fl, 4) || !rd(f + 0xb6, &sz, 2) || !rd(f + 0xb8, &ro, 2) ||
+        !rd(f + 0x50, &p, 8) || !rd(f + 0xd8, &entry, 8) || !code_page(entry)) return 0;
+    if ((fl & required_flags) != required_flags) return 0;
+    if (flags_out) *flags_out = fl;
+    if (size) *size = sz;
+    if (ret) *ret = ro;
+    if (first) *first = p;
+    return 1;
+}
+
+static int fn_props(u64 p, u32 size, u16 ret, FnProp* props, u32 max, u32* count) {
+    u32 n = 0, returns = 0, i;
+    while (p) {
+        u32 dim = 0, off = 0, sz = 0;
+        u64 flags = 0, next = 0, name = 0;
+        if (n >= max) return 0;
+        if (!rd(p + 0x30, &dim, 4) || !rd(p + 0x34, &sz, 4) || !rd(p + 0x38, &flags, 8) ||
+            !rd(p + 0x44, &off, 4) || !rd(p + 0x18, &next, 8) || !rd(p + 0x20, &name, 8)) return 0;
+        if (dim != 1 || !sz || off > size || sz > size - off || !(flags & 0x80u)) return 0;
+        for (i = 0; i < n; i++)
+            if (off < props[i].off + props[i].size && props[i].off < off + sz) return 0;
+        if (flags & 0x400u) {
+            if (ret == 0xFFFFu || off != ret || ++returns != 1) return 0;
+        }
+        props[n].off = off; props[n].size = sz; props[n].dim = dim;
+        props[n].flags = flags; props[n].name_id = name; n++;
+        if (next == p) return 0;
+        p = next;
+    }
+    if (returns != (ret != 0xFFFFu ? 1u : 0u)) return 0;
+    *count = n;
+    return 1;
+}
+
+static int fn_prop_named(const FnProp* p, const char* name) {
+    char b[128];
+    if (!p || !p->name_id || !name || !name_to_ascii(p->name_id, b)) return 0;
+    return eqs(b, name);
+}
+
+static void reflect_note(u64 obj, u64 name_id, u64 owner) {
+    int slot, owner_kind = 0;
+    u64 oname = 0, cdo = 0, outer = 0;
+    Binding fb, ob, cur;
+    if (!rn.names_ok || refl.conflict || !obj || !owner) return;
+    if (name_id == rn.fn_get_registry) slot = 0;
+    else if (name_id == rn.fn_get_asset) slot = 1;
+    else if (name_id == rn.fn_get_by_path) slot = 2;
+    else return;
+    if (!rd(owner + 0x18, &oname, 8) || !oname) return;
+    if (slot < 2) {
+        if (oname != rn.fname_helpers) return;
+    } else {
+        if (oname == rn.fname_iface) owner_kind = 1;
+        else if (oname == rn.fname_impl) owner_kind = 2;
+        else return;
+    }
+    if (!rd(obj + 0x20, &outer, 8) || outer != owner) return;
+    if (!capture_binding(obj, &fb) || !valid_binding(&fb)) return;
+    if (!capture_binding(owner, &ob) || !valid_binding(&ob)) return;
+    if (!rd(owner + 0x110, &cdo, 8) || !cdo) return;
+    if (!object_identity_ok(cdo) || qv(cdo + 0x10) != owner) return;
+    cur = (slot == 0) ? refl.get_registry : (slot == 1) ? refl.get_asset : refl.get_by_path;
+    if (cur.obj) {
+        if (cur.obj == fb.obj && cur.item == fb.item && cur.serial == fb.serial) {
+            if (slot < 2 && refl.helpers_cls.obj != owner) refl.conflict = 1;
+            if (slot == 2 && refl.by_path_cls.obj != owner) refl.conflict = 1;
+            return;
+        }
+        refl.conflict = 1;
+        str("PDA_REFLECT_CONFLICT slot="); str(refl_slot_names[slot]); str("\r\n");
+        return;
+    }
+    if (slot < 2) {
+        if (refl.helpers_cls.obj && refl.helpers_cls.obj != owner) {
+            refl.conflict = 1;
+            str("PDA_REFLECT_CONFLICT owner="); str(refl_slot_names[slot]); str("\r\n");
+            return;
+        }
+        refl.helpers_cls = ob; refl.helpers_cdo_obj = cdo;
+    } else {
+        if (refl.by_path_cls.obj && refl.by_path_cls.obj != owner) {
+            refl.conflict = 1;
+            str("PDA_REFLECT_CONFLICT owner="); str(refl_slot_names[slot]); str("\r\n");
+            return;
+        }
+        refl.by_path_cls = ob; refl.by_path_cdo_obj = cdo; refl.by_path_owner = (u32)owner_kind;
+    }
+    if (slot == 0) refl.get_registry = fb;
+    else if (slot == 1) refl.get_asset = fb;
+    else refl.get_by_path = fb;
+    refl.count[slot] = 1;
+    str("PDA_REFLECT_FUNCTION "); str(refl_slot_names[slot]);
+    str(" owner="); if (slot < 2) str("AssetRegistryHelpers");
+    else str(refl.by_path_owner == 1 ? "AssetRegistry" : "AssetRegistryImpl");
+    str("\r\n");
+}
+
+static int reflect_validate(void) {
+    FnProp props[8];
+    u32 n = 0, fl = 0;
+    u16 size = 0, ret = 0;
+    u64 first = 0;
+    int i_arg = -1, i_ret = -1, i_fname = -1, i_bool = -1, k;
+    refl.meta_ok = 0;
+    if (!rn.names_ok || refl.conflict || !valid_binding(&refl.helpers_cls) ||
+        !object_identity_ok(refl.helpers_cdo_obj) || !valid_binding(&refl.by_path_cls) ||
+        !object_identity_ok(refl.by_path_cdo_obj) || !valid_binding(&refl.get_registry) ||
+        !valid_binding(&refl.get_asset) || !valid_binding(&refl.get_by_path)) return 0;
+    if (refl.count[0] != 1 || refl.count[1] != 1 || refl.count[2] != 1) return 0;
+    if (refl.by_path_owner != 1u && refl.by_path_owner != 2u) return 0;
+    if (qv(refl.helpers_cls.obj + 0x18) != rn.fname_helpers) return 0;
+    if (qv(refl.by_path_cls.obj + 0x18) !=
+        (refl.by_path_owner == 1u ? rn.fname_iface : rn.fname_impl)) return 0;
+    if (qv(refl.helpers_cls.obj + 0x110) != refl.helpers_cdo_obj ||
+        qv(refl.helpers_cdo_obj + 0x10) != refl.helpers_cls.obj) return 0;
+    if (qv(refl.by_path_cls.obj + 0x110) != refl.by_path_cdo_obj ||
+        qv(refl.by_path_cdo_obj + 0x10) != refl.by_path_cls.obj) return 0;
+    if (qv(refl.get_registry.obj + 0x20) != refl.helpers_cls.obj ||
+        qv(refl.get_asset.obj + 0x20) != refl.helpers_cls.obj ||
+        qv(refl.get_by_path.obj + 0x20) != refl.by_path_cls.obj) return 0;
+    /* UAssetRegistryHelpers::GetAssetRegistry() -> TScriptInterface<IAssetRegistry> */
+    if (!fn_header(refl.get_registry.obj, 0x2400u, &fl, &size, &ret, &first)) return 0;
+    if (size != 16 || ret != 0) return 0;
+    if (!fn_props(first, size, ret, props, 8, &n) || n != 1) return 0;
+    if (!(props[0].flags & 0x400u) || props[0].off != 0 || props[0].size != 16) return 0;
+    refl.reg_size = size; refl.reg_ret = ret;
+    /* UAssetRegistryHelpers::GetAsset(const FAssetData&) -> UObject* */
+    if (!fn_header(refl.get_asset.obj, 0x2400u, &fl, &size, &ret, &first)) return 0;
+    if (!fn_props(first, size, ret, props, 8, &n) || n != 2) return 0;
+    i_arg = i_ret = -1;
+    for (k = 0; k < (int)n; k++) {
+        if (props[k].flags & 0x400u) { if (props[k].off == ret && props[k].size == 8) i_ret = k; }
+        else if (fn_prop_named(&props[k], "InAssetData")) i_arg = k;
+    }
+    if (i_arg < 0 || i_ret < 0) return 0;
+    if (props[i_arg].size < 16 || props[i_arg].size > 480) return 0;
+    refl.get_size = size; refl.get_ret = ret;
+    refl.get_off_arg = (u16)props[i_arg].off; refl.get_arg_size = (u16)props[i_arg].size;
+    refl.get_ret_size = (u16)props[i_ret].size;
+    /* IAssetRegistry::GetAssetByObjectPath(const FName, bool) -> FAssetData */
+    if (!fn_header(refl.get_by_path.obj, 0x400u, &fl, &size, &ret, &first)) return 0;
+    if (fl & 0x2000u) return 0;
+    if (size < 16 || size > 480) return 0;
+    if (!fn_props(first, size, ret, props, 8, &n) || n != 3) return 0;
+    i_fname = i_bool = i_ret = -1;
+    for (k = 0; k < (int)n; k++) {
+        if (props[k].flags & 0x400u) {
+            if (props[k].off == ret && props[k].size >= 16 && props[k].size <= 480) i_ret = k;
+        } else if (fn_prop_named(&props[k], "ObjectPath") && props[k].size == 8) i_fname = k;
+        else if (fn_prop_named(&props[k], "bIncludeOnlyOnDiskAssets") && props[k].size == 1) i_bool = k;
+    }
+    if (i_fname < 0 || i_bool < 0 || i_ret < 0) return 0;
+    if (props[i_ret].size != refl.get_arg_size) return 0;
+    refl.path_size = size; refl.path_ret = ret;
+    refl.path_off_fname = (u16)props[i_fname].off;
+    refl.path_off_bool = (u16)props[i_bool].off;
+    refl.fd_size = (u16)props[i_ret].size;
+    refl.meta_ok = 1;
+    return 1;
+}
+
+static int reflect_ready(void) {
+    if (!rn.names_ok || refl.conflict) return 0;
+    if (!valid_binding(&refl.get_registry) || !valid_binding(&refl.get_asset) ||
+        !valid_binding(&refl.get_by_path) || !object_identity_ok(refl.helpers_cdo_obj) ||
+        !valid_binding(&refl.by_path_cls)) return 0;
+    if (!refl.meta_ok && !reflect_validate()) return 0;
+    return 1;
+}
+
+static void native_process_call(u64 o, u64 f, void* args) {
+    ((void (*)(u64, u64, void*))(image_base + eng.process_rva))(o, f, args);
+}
+
+/* Equivalent of the 1.1 UE4SS LoadAsset(generated_class) stage, but native:
+   GetAssetRegistry -> GetAssetByObjectPath(FName,false) -> GetAsset(FAssetData). */
+static int asset_preload_pda_view(void) {
+    u8 regbuf[64], pathbuf[512], getbuf[512];
+    u64 reg_obj = 0, reg_iface = 0, loaded = 0;
+    if (!reflect_validate()) { str("PDA_ASSET_REJECT reflection\r\n"); return 0; }
+    if (refl.reg_size > sizeof(regbuf) || refl.path_size > sizeof(pathbuf) ||
+        refl.get_size > sizeof(getbuf) || refl.get_off_arg > sizeof(getbuf) - refl.get_arg_size ||
+        refl.path_ret > sizeof(pathbuf) - refl.fd_size || refl.get_ret > sizeof(getbuf) - 8) {
+        str("PDA_ASSET_REJECT layout_size\r\n"); return 0;
+    }
+    zero_mem(regbuf, sizeof(regbuf));
+    __try {
+        native_process_call(refl.helpers_cdo_obj, refl.get_registry.obj, regbuf);
+    } __except (1) {
+        str("PDA_ASSET_REJECT registry_exception\r\n"); return 0;
+    }
+    reg_obj = from8(regbuf + 0);
+    reg_iface = from8(regbuf + 8);
+    if (!reg_obj || !reg_iface || !object_identity_ok(reg_obj)) {
+        str("PDA_ASSET_REJECT registry_object\r\n"); return 0;
+    }
+    str("PDA_ASSET_REGISTRY_OK\r\n");
+    zero_mem(pathbuf, sizeof(pathbuf));
+    memcpy(pathbuf + refl.path_off_fname, &rn.fname_pda_asset, 8);
+    pathbuf[refl.path_off_bool] = 0;
+    __try {
+        native_process_call(reg_obj, refl.get_by_path.obj, pathbuf);
+    } __except (1) {
+        str("PDA_ASSET_REJECT path_exception\r\n"); return 0;
+    }
+    zero_mem(getbuf, sizeof(getbuf));
+    memcpy(getbuf + refl.get_off_arg, pathbuf + refl.path_ret, refl.fd_size);
+    str("PDA_ASSET_PATH_OK\r\n");
+    __try {
+        native_process_call(refl.helpers_cdo_obj, refl.get_asset.obj, getbuf);
+    } __except (1) {
+        str("PDA_ASSET_REJECT get_exception\r\n"); return 0;
+    }
+    loaded = from8(getbuf + refl.get_ret);
+    if (!loaded || !object_identity_ok(loaded)) {
+        str("PDA_ASSET_REJECT asset_not_loaded\r\n"); return 0;
+    }
+    {
+        char ln[128];
+        if (!obj_name(loaded, ln) || !eqs(ln, "W_PDABookView_C")) {
+            str("PDA_ASSET_REJECT asset_class_name\r\n"); return 0;
+        }
+    }
+    str("PDA_ASSET_LOADED\r\n");
+    return 1;
 }
 
 typedef struct { Binding manager, controller, pawn, engine; u64 pawn_offset; } Snapshot;
@@ -671,6 +1016,12 @@ static void scan_step(void) {
             int type;
             if (!cls || (flags & 0x30u)) continue;
             type = classify_class(cls);
+            if (type == CT_FUNCTION) {
+                if (rn.names_ok && !(refl.count[0] && refl.count[1] && refl.count[2]))
+                    reflect_note(obj, from8(ob + 0x18), from8(ob + 0x20));
+                budget--;
+                continue;
+            }
             if (type == CT_MANAGER || type == CT_ENGINE || type == CT_CONTROLLER) {
                 u64 cdo = 0;
                 Binding b;
@@ -723,6 +1074,8 @@ typedef struct {
     u64 openviews_prop_off;
     int ov_prop_known;
     u64 ov_cls;
+    int prewarm_asset_attempted;
+    int prewarm_attempts;
     char reason[64];
     int conflict_logged;
 } Shadow;
@@ -874,8 +1227,8 @@ static int read_openviews(const Binding* manager, u64* off_out, OvSnap* s, u64 t
     s->header_ok = 1;
     if (s->count || s->capacity) {
         if (s->data_ptr < 0x10000ULL || (s->data_ptr & 7ULL)) return 0;
-        s->data_ok = 1;
     }
+    s->data_ok = 1;
     if (s->count) {
         if (!rd(s->data_ptr, buf, (U)s->count * 8u)) return 0;
         if (!rd(s->data_ptr, buf2, (U)s->count * 8u) || !same(buf, buf2, (U)s->count * 8u)) return 0;
@@ -943,12 +1296,24 @@ static void job_prewarm(void) {
     int exc = 0;
     if (!valid_binding(&sh.ctx.manager) || !valid_binding(&sh.ctx.controller) ||
         !valid_binding(&sh.ctx.pawn)) { str("PDA_PREWARM_REJECT context_changed\r\n"); job_result = 0; return; }
+    if (!reflect_validate()) { str("PDA_PREWARM_REJECT reflection_unavailable\r\n"); job_result = 0; return; }
+    if (!sh.prewarm_asset_attempted) {
+        sh.prewarm_asset_attempted = 1;
+        if (!asset_preload_pda_view()) { str("PDA_PREWARM_REJECT asset_load_failed\r\n"); job_result = 0; return; }
+    }
+    sh.prewarm_attempts++;
     str("CALL_BEGIN_ID_10\r\n");
     __try {
         result = ((u64 (*)(u64, int))(image_base + eng.fn_rva))(sh.ctx.manager.obj, (int)PDA_VIEW_ID_PDA);
     } __except (1) { exc = 1; result = 0; }
     str("CALL_RETURN "); hex_u(result); str("\r\n");
-    if (exc || !result) { str("PDA_PREWARM_REJECT call_failed\r\n"); job_result = 0; return; }
+    if (exc || !result) {
+        if (!exc && sh.prewarm_attempts < 20) {
+            str("PDA_PREWARM_CLASS_PENDING attempt="); dec_u((u64)sh.prewarm_attempts); str("\r\n");
+            job_result = 2; return;
+        }
+        str("PDA_PREWARM_REJECT call_failed\r\n"); job_result = 0; return;
+    }
     if (!capture_binding(result, &tb)) { str("PDA_PREWARM_REJECT returned_not_uobject\r\n"); job_result = 0; return; }
     if (!binding_is_pda_view(&tb)) { str("PDA_PREWARM_REJECT returned_wrong_class\r\n"); job_result = 0; return; }
     {
@@ -1029,7 +1394,23 @@ static void job_start(void) {
     v.target_valid = valid_binding(&sh.target); v.target_obj = sh.target_obj;
     plan = pda_plan_shadow_insert(&v);
     if (plan != PDA_PLAN_OK) {
-        str("PDA_SHADOW_DEFER "); str(pda_plan_reason(plan)); str("\r\n");
+        static int defer_last_fg = -2;
+        static u32 defer_last_count = 0xFFFFFFFFu, defer_last_cap = 0xFFFFFFFFu;
+        static u32 defer_last_first = 0xFFFFFFFFu;
+        static int defer_last_plan = -1;
+        int fg_now = query_foreground();
+        if (plan != defer_last_plan || ov.count != defer_last_count ||
+            ov.capacity != defer_last_cap || v.first_view_id != defer_last_first ||
+            fg_now != defer_last_fg) {
+            defer_last_plan = plan; defer_last_count = ov.count;
+            defer_last_cap = ov.capacity; defer_last_first = v.first_view_id;
+            defer_last_fg = fg_now;
+            str("PDA_SHADOW_DEFER "); str(pda_plan_reason(plan));
+            str(" count="); dec_u(ov.count); str(" cap="); dec_u(ov.capacity);
+            str(" first_id="); hex_u(v.first_view_id);
+            str(" fg="); dec_u((u64)fg_now);
+            str("\r\n");
+        }
         job_result = 0; return;
     }
     fg = query_foreground();
@@ -1120,22 +1501,37 @@ static void shadow_worker_step(u64 now) {
     if (sh.state == SH_IDLE) {
         if (live_valid && stable_passes >= 4) {
             if (consumed_has(&live_snap.controller)) return;
+            if (!reflect_ready()) {
+                if (!refl.pending_logged) {
+                    refl.pending_logged = 1;
+                    str(refl.conflict ? "PDA_REFLECTION_REJECT conflict\r\n" : "PDA_REFLECTION_PENDING\r\n");
+                }
+                return;
+            }
             if (!consumed_add(&live_snap.controller)) { str("REFUSE_CONTROLLER_LIMIT\r\n"); sh.state = SH_CONFLICT; return; }
             sh.ctx = live_snap;
             sh.state = SH_PREWARM; sh.conflict_logged = 0;
             sh.target.obj = 0; sh.target_obj = 0;
+            sh.prewarm_asset_attempted = 0; sh.prewarm_attempts = 0;
+            sh.delay_until = 0; sh.retry_deadline = now + 30000ULL; sh.next_tick_at = 0;
             str("AUTO_QUEUED controller="); hex_u(sh.ctx.controller.obj);
             str(" stable="); dec_u(stable_passes); str("\r\n");
         }
         return;
     }
     if (sh.state == SH_PREWARM) {
+        int r;
+        if (now < sh.delay_until) return;
+        if (now > sh.retry_deadline) { str("PDA_PREWARM_REJECT timeout\r\n"); sh.state = SH_IDLE; return; }
         job_action = ACT_PREWARM; sh.reason[0] = 0;
-        if (schedule_job(shadow_job, &sh.ctx.engine, 3000) == 1) {
+        r = schedule_job(shadow_job, &sh.ctx.engine, 3000);
+        if (r == 1) {
             sh.state = SH_WAIT_START;
-            sh.retry_deadline = now + 30000ULL;
+            sh.retry_deadline = now + 120000ULL;
             sh.delay_until = now + 250ULL;
             sh.next_tick_at = now + 100ULL;
+        } else if (r == 2) {
+            sh.delay_until = now + 100ULL;
         } else {
             str("PDA_PREWARM_REJECT schedule_or_call_failed\r\n");
             sh.state = SH_IDLE;
@@ -1244,6 +1640,7 @@ static int worker_init(void) {
         if (layout != 1) { str("LAYOUT_REJECT object array\r\n"); return 0; }
         str("LAYOUT_OBJECT_ARRAY_OK\r\n");
     }
+    (void)reflect_names_init();
     load_config_from_dir();
     if (!eng.ok) return 0;
     str("PDA_READY; unified native core; ASI/UE4SS thin wrappers; dynamic discovery\r\n");

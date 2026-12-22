@@ -50,6 +50,8 @@ static void test_shadow_plan(void) {
 
     v = good_view(); v.count = 0; v.capacity = 4; v.first_binding_valid = 0;
     CHECK(pda_plan_shadow_insert(&v) == PDA_PLAN_HUD_NOT_READY);
+    v = good_view(); v.count = 0; v.capacity = 0; v.data_ptr = 0; v.first_binding_valid = 0;
+    CHECK(pda_plan_shadow_insert(&v) == PDA_PLAN_HUD_NOT_READY);
 
     v = good_view(); v.real_pda_present = 1;
     CHECK(pda_plan_shadow_insert(&v) == PDA_PLAN_REAL_PDA_OPEN);
