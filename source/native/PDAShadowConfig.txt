@@ -1,0 +1,5 @@
+# PDA Shadow Open 1.2 Alpha 1. Test on a disposable save.
+AutoShadow=1
+ShadowSeconds=3
+# Native core diagnostics are written to Win64/PDAReady.log.
+Diagnostics=0

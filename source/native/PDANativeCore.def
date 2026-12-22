@@ -1,0 +1,5 @@
+LIBRARY PDANativeCore.dll
+EXPORTS
+ PDA_StartWithEdition
+ PDA_Status
+ PDA_Start

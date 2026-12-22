@@ -76,6 +76,27 @@ jobs:
           print('Hygiene checks OK')
           PY
 
+  native-build:
+    name: Native core build and verification (ASI + UE4SS)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install LLVM/Clang for Windows cross-build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld llvm zip unzip file
+
+      - name: Host policy/pattern tests
+        run: bash source/native/tests/run_host_tests.sh
+
+      - name: Build PDANativeCore.dll + ASI/UE4SS thin loaders
+        run: bash source/native/build.sh
+
+      - name: Verify PE x64, exports/imports, markers and stage layouts
+        run: python3 tools/verify_native_build.py dist/native
+
   package:
     name: Package staged Vortex contents (manual)
     if: github.event_name == 'workflow_dispatch'
@@ -89,6 +110,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install LLVM/Clang for Windows cross-build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld llvm zip unzip file
+
       - name: Verify baseline and build stage
         run: |
           python tools/verify_baseline.py
@@ -98,10 +124,32 @@ jobs:
             --out dist/PDA-Ready-Early-PDA-Initialization-1.1-verify.zip \
             --stage-dir stage
 
+      - name: Build and verify native 1.2 Alpha 1 (ASI + UE4SS)
+        run: |
+          bash source/native/tests/run_host_tests.sh
+          bash source/native/build.sh
+          python3 tools/verify_native_build.py dist/native
+
       - name: Upload staged contents (artifact ZIP has Stalker2/ at root)
         uses: actions/upload-artifact@v4
         with:
           name: PDA-Ready-Early-PDA-Initialization-1.1-stage
           path: stage/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload 1.2 Alpha 1 ASI stage (internal CI mirror, not a release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: PDA-Ready-1.2-Alpha1-ASI-stage
+          path: dist/native/stage-asi/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload 1.2 Alpha 1 UE4SS stage (internal CI mirror, not a release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: PDA-Ready-1.2-Alpha1-UE4SS-stage
+          path: dist/native/stage-ue4ss/
           if-no-files-found: error
           retention-days: 30

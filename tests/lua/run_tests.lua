@@ -249,6 +249,30 @@ do
     end
 end
 
+print("== Test 6: 1.2 thin Lua main.lua only invokes PDABootstrap ==")
+do
+    local thin = root .. "/source/native/ue4ss_main.lua"
+    local calls = {}
+    local env, logs = new_env(false, nil)
+    env.require = function(name) calls[#calls + 1] = name; return true end
+    local chunk, cerr = loadfile(thin, "t", env)
+    check(chunk ~= nil, "thin main.lua loads (" .. tostring(cerr) .. ")")
+    if chunk then
+        local ok, err = pcall(chunk)
+        check(ok, "thin main.lua runs without Lua error (" .. tostring(err) .. ")")
+        check(#calls == 1 and calls[1] == "PDABootstrap", "thin main.lua requires PDABootstrap once")
+        check(contains_line(logs, "Native bootstrap invoked (not a readiness check)"),
+            "thin main.lua logs bootstrap invocation without claiming readiness")
+        check(not contains_line(logs, "LoopAsync"), "thin main.lua has no Lua loop logic")
+    end
+    local env2, logs2 = new_env(false, nil)
+    env2.require = function() error("missing PDABootstrap") end
+    local chunk2 = assert(loadfile(thin, "t", env2))
+    local ok2 = pcall(chunk2)
+    check(ok2, "thin main.lua handles missing bootstrap without Lua error")
+    check(contains_line(logs2, "Native bootstrap load failed"), "thin main.lua reports missing bootstrap")
+end
+
 print(string.format("LUA TESTS: %d passed, %d failed", passed, failed))
 if failed > 0 then os.exit(1) end
 os.exit(0)
