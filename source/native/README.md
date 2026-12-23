@@ -151,7 +151,15 @@ target. После разрешения ядро проверяет layout GUObj
   контроллера/перезагрузки.
 - `Diagnostics=1`: рабочий поток раз в 5 с пишет
   `PDA_DIAG state=... scan=... live=... stable=... consumed=... refl=... auto=... seconds=... diagnostics=1`
-  (без адресов памяти); при `Diagnostics=0` строк `PDA_DIAG` нет.
+  (без адресов памяти); при `Diagnostics=0` строк `PDA_DIAG` нет. Дополнительно
+  при `Diagnostics=1` отслеживаются живые объекты `W_PDABookView_C` и состав
+  `UIManagerEx.OpenViews` без хранения UObject-ссылок (только `index:serial`):
+  события `PDA_DIAG_VIEW event=NEW|OPEN|CLOSE|GONE id=<index>:<serial>
+  t_s=<сек>`, и при каждом изменении состава
+  `PDA_DIAG_OPENVIEWS count=... cap=... ids=<index:serial|...> t_s=<сек>`
+  (включая HUD/КПК). Это позволяет проверить, пересоздаёт ли игра экземпляр
+  КПК при повторных открытиях и после длительного времени; логика теневого
+  окна и проверки безопасности не меняется.
 - Все ответы команд и диагностика пишутся в `PDAReady.log` (не в игровую
   консоль); факт регистрации/ошибки моста видны в `UE4SS.log` как
   `[PDA] Native console command bridged: ...`.

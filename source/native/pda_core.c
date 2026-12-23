@@ -932,8 +932,17 @@ typedef struct {
     u64 pawn_off;
     int pc_off_known;
     u64 pc_cls, pc_off;
+    u64 pda_id[32];
+    u32 pda_seen;
+    int pda_overflow;
 } ScanState;
 static ScanState scan;
+static int diag_pending = 0;
+static u64 diag_scan_id[32];
+static u32 diag_scan_count = 0;
+static int diag_scan_overflow = 0;
+static int diag_scan_has_manager = 0;
+static Binding diag_scan_manager;
 static Snapshot live_snap;
 static int live_valid = 0;
 static Snapshot cand_snap;
@@ -951,6 +960,7 @@ static int scan_start(void) {
     scan.mcount = 0; scan.ecount = 0; scan.pccount = 0;
     scan.manager.obj = scan.engine.obj = scan.pc.obj = scan.pawn.obj = 0;
     scan.pawn_off = 0; scan.pc_off_known = 0; scan.pc_cls = 0; scan.pc_off = 0;
+    scan.pda_seen = 0; scan.pda_overflow = 0;
     return 1;
 }
 
@@ -990,6 +1000,15 @@ static void scan_finish_pass(void) {
     } else {
         live_valid = 0; stable_passes = 0; cand_valid = 0;
     }
+    if (config_loaded && cfg.diagnostics) {
+        u32 k;
+        diag_scan_count = scan.pda_seen;
+        diag_scan_overflow = scan.pda_overflow;
+        for (k = 0; k < diag_scan_count && k < 32u; k++) diag_scan_id[k] = scan.pda_id[k];
+        diag_scan_has_manager = (scan.mcount == 1 && valid_binding(&scan.manager)) ? 1 : 0;
+        if (diag_scan_has_manager) diag_scan_manager = scan.manager;
+        diag_pending = 1;
+    }
 }
 
 static void scan_step(void) {
@@ -1016,6 +1035,19 @@ static void scan_step(void) {
             int type;
             if (!cls || (flags & 0x30u)) continue;
             type = classify_class(cls);
+            if (type == CT_PDAVIEW) {
+                if (config_loaded && cfg.diagnostics && !scan.pda_overflow) {
+                    Binding pb;
+                    if (scan.pda_seen < 32u) {
+                        if (capture_binding(obj, &pb))
+                            scan.pda_id[scan.pda_seen++] = ((u64)pb.index << 32) | (u64)pb.serial;
+                    } else {
+                        scan.pda_overflow = 1;
+                    }
+                }
+                budget--;
+                continue;
+            }
             if (type == CT_FUNCTION) {
                 if (rn.names_ok && !(refl.count[0] && refl.count[1] && refl.count[2]))
                     reflect_note(obj, from8(ob + 0x18), from8(ob + 0x20));
@@ -1269,6 +1301,107 @@ static int read_openviews(const Binding* manager, u64* off_out, OvSnap* s, u64 t
         if (rd(s->data_ptr + 8, &sp, 8)) { s->spare_old = sp; s->spare_ok = 1; }
     }
     return 1;
+}
+
+/* ---------- diagnostic view/OpenViews tracking (Diagnostics=1, no UObject refs held) ---------- */
+typedef struct { u64 id; int open; } DiagTrack;
+static DiagTrack diag_track[32];
+static u32 diag_track_count = 0;
+static int diag_ov_valid = 0;
+static u32 diag_ov_count = 0, diag_ov_cap = 0;
+static u64 diag_ov_ids[64];
+static u64 diag_start_tick = 0;
+
+static void diag_log_view(const char* ev, u64 id) {
+    str("PDA_DIAG_VIEW event="); str(ev);
+    str(" id="); dec_u(id >> 32); str(":"); dec_u((u32)(id & 0xFFFFFFFFu));
+    str(" t_s="); dec_u((GetTickCount64() - diag_start_tick) / 1000ULL); str("\r\n");
+}
+
+static void diag_log_openviews(const u64* ids, u32 count, u32 cap) {
+    u32 i;
+    str("PDA_DIAG_OPENVIEWS count="); dec_u(count); str(" cap="); dec_u(cap); str(" ids=");
+    for (i = 0; i < count && i < 64u; i++) {
+        if (i) str("|");
+        if (ids[i]) {
+            dec_u(ids[i] >> 32); str(":");
+            dec_u((u32)(ids[i] & 0xFFFFFFFFu));
+        } else {
+            str("-");
+        }
+    }
+    str(" t_s="); dec_u((GetTickCount64() - diag_start_tick) / 1000ULL); str("\r\n");
+}
+
+static void diagnostics_update(void) {
+    u32 i, j, k, n = diag_scan_count;
+    u64 cur[32], ov_ids[64];
+    u32 ov_count = 0, ov_cap = 0;
+    int ov_ok = 0;
+    OvSnap ov;
+    u64 off = 0;
+    if (!config_loaded || !cfg.diagnostics) return;
+    if (diag_scan_has_manager && valid_binding(&diag_scan_manager)) {
+        if (read_openviews(&diag_scan_manager, &off, &ov, 0)) {
+            ov_ok = 1;
+            ov_count = ov.count > 64u ? 64u : ov.count;
+            ov_cap = ov.capacity;
+            for (i = 0; i < ov_count; i++) {
+                Binding eb;
+                if (ov.entries[i] && capture_binding(ov.entries[i], &eb))
+                    ov_ids[i] = ((u64)eb.index << 32) | (u64)eb.serial;
+                else
+                    ov_ids[i] = 0;
+            }
+        }
+    }
+    if (ov_ok) {
+        int changed = (!diag_ov_valid || ov_count != diag_ov_count || ov_cap != diag_ov_cap) ? 1 : 0;
+        if (!changed) {
+            for (i = 0; i < ov_count; i++)
+                if (ov_ids[i] != diag_ov_ids[i]) { changed = 1; break; }
+        }
+        if (changed) {
+            diag_ov_valid = 1; diag_ov_count = ov_count; diag_ov_cap = ov_cap;
+            for (i = 0; i < ov_count; i++) diag_ov_ids[i] = ov_ids[i];
+            diag_log_openviews(ov_ids, ov_count, ov_cap);
+        }
+    }
+    if (diag_scan_overflow) return;
+    if (n > 32u) n = 32u;
+    for (i = 0; i < n; i++) cur[i] = diag_scan_id[i];
+    for (i = 0; i < diag_track_count;) {
+        int found = 0;
+        for (j = 0; j < n; j++) if (diag_track[i].id == cur[j]) { found = 1; break; }
+        if (!found) {
+            diag_log_view("GONE", diag_track[i].id);
+            for (j = i + 1; j < diag_track_count; j++) diag_track[j - 1] = diag_track[j];
+            diag_track_count--;
+        } else {
+            i++;
+        }
+    }
+    for (j = 0; j < n; j++) {
+        int idx = -1, is_open = 0;
+        for (i = 0; i < diag_track_count; i++)
+            if (diag_track[i].id == cur[j]) { idx = (int)i; break; }
+        if (ov_ok) {
+            for (k = 0; k < ov_count; k++)
+                if (ov_ids[k] == cur[j]) { is_open = 1; break; }
+        }
+        if (idx < 0) {
+            if (diag_track_count < 32u) {
+                diag_track[diag_track_count].id = cur[j];
+                diag_track[diag_track_count].open = is_open;
+                diag_track_count++;
+                diag_log_view("NEW", cur[j]);
+                if (is_open) diag_log_view("OPEN", cur[j]);
+            }
+        } else if (ov_ok && is_open != diag_track[idx].open) {
+            diag_track[idx].open = is_open;
+            diag_log_view(is_open ? "OPEN" : "CLOSE", cur[j]);
+        }
+    }
 }
 
 static int cas_u64(u64 addr, u64 expect, u64 desired) {
@@ -1742,6 +1875,7 @@ static int wait_layout(void) {
 static int worker_init(void) {
     self_process = GetCurrentProcess();
     image_base = (u64)GetModuleHandleW(0);
+    diag_start_tick = GetTickCount64();
     {
         W path[1024];
         D n = GetModuleFileNameW(core_module, path, 1024);
@@ -1781,6 +1915,10 @@ static D worker_thread(void* unused) {
     for (;;) {
         u64 now = GetTickCount64();
         scan_step();
+        if (diag_pending) {
+            diag_pending = 0;
+            diagnostics_update();
+        }
         if (now >= next_shadow_check) {
             next_shadow_check = now + 50ULL;
             shadow_worker_step(now);
