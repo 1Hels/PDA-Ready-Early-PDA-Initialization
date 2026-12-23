@@ -618,6 +618,12 @@ D04 не начислен до принятия владельцем; 1 балл
   G-202e (`...172538\backup`); сверка/восстановление и Steam ASI/остальные
   прогоны — после завершения чужого процесса и получения `turn.lock`.
   Подробности — `quality/results/2026-12-23-iteration-8-d04-review-fixes-and-steam-visible.md`.
+- **TurnQueue v2 (19:20–19:55):** harness переведены на v2; приватный DeskDive
+  требует изолированного HOME из-за `runtime.lock` общего MCP (слот-smoke PASS);
+  Steam Saved-манифест восстановлен 219/219; видимый Steam ASI — G-202f
+  (ошибка фокуса, env restored) и G-202g (фокус получен, core/prewarm есть,
+  HUD/мир не подтверждены, `PDA_SHADOW_TIMEOUT`, env restored) — **PARTIAL/
+  BLOCKED, не PASS**. Подробности — раздел 6 отчёта итерации 8.
 - **Релиз/Nexus/prerelease:** не публиковались; только внутренние CI-артефакты и
   локальные проверенные копии `Downloads/PDA-Ready-1.2-Alpha1-2bf5cd2/`.
   Текущий взвешенный прогресс — **74/100 (74%)**; стадия 3/7, полностью

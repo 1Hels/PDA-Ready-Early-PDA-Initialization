@@ -296,3 +296,71 @@
   PDAR-016 traversal-ветка P3, stack-protector waiver); закрытие PDAR-001.
 - **Взвешенный прогресс:** без изменения, **74/100 (74%)**, стадия 3/7,
   полностью завершены 2/7. Рекомендуемый уровень размышлений: high.
+
+## 6. Переход на TurnQueue v2 и первые v2-прогоны (2026-12-23, 19:20–19:55)
+
+- **Harness v2:** активные скрипты переведены на `Enter-Stalker2TestTurn` /
+  `Register-Stalker2TurnProcess` / `Update-Stalker2TestTurn` /
+  `Stop-Stalker2TurnProcesses` / `Exit-Stalker2TestTurn`:
+  `pda_steam_visible3.ps1`, `pda_matrix_wake2.ps1`,
+  `pda_commands_test_wake.ps1`, `pda_diag_idle.ps1`, `pda_diag_views.ps1`;
+  добавлен `DeskDivePrivate.ps1`; старые v1-скрипты помечены `DEPRECATED v1`
+  и не запускаются. Общие `TurnQueue.ps1`, `README.md`, `tests/` не изменялись.
+- **Дефект/проблема DeskDive v2:** общий MCP-процесс OpenCode (`deskdive.exe
+  mcp`, PID 1252/ранее 36748) постоянно удерживает эксклюзивный
+  `%USERPROFILE%\.config\deskdive\run\runtime.lock`. Поэтому второй
+  `deskdive.exe mcp --headless` с обычным HOME немедленно завершается (DeskDive
+  допускает только один acting-процесс; см. также lymvista/DeskDive#266).
+  Решение в нашем harness: приватный MCP запускается с изолированным
+  `HOME`/`USERPROFILE`/`XDG_CONFIG_HOME` внутри `workdir\deskdive_home`
+  (копируется `deskdive.toml`), без остановки общего MCP. Слот-smoke
+  `private_dd_smoke_20261223-193422`: `PRIVATE_DESKDIVE_PID=3468`,
+  `session_status` = ready, `desktop_observe` успешно, `PRIVATE_DESKDIVE_STOPPED=True`,
+  `PHASE=ok`; процесс зарегистрирован как `role=deskdive` и остановлен до
+  `Exit-Stalker2TestTurn`. Требуется отразить изоляцию HOME в README v2.
+- **Восстановление Steam-окружения:** после чужого запуска 17:30–19:24
+  восстановлены из backup `UE4SS.log` 373 560 Б `626aaae8…`, `S2AE.log` 1125 Б
+  `a0b281e1…`, `S2AE.cfg` 17 049 Б `bb0ec92e…`, `mods.txt` `ad2a4fd4…`,
+  обе сигнатуры. При ручной предполётной очистке был ошибочно удалён каталог
+  `Saved\Config\CrashReportClient` (94 одинаковых по SHA256 `f5e704b8…`
+  `CrashReportClient.ini`, 775 Б); дефект обнаружен сверкой манифеста и
+  исправлен в слоте `restore Steam Saved manifest`: 94 файла восстановлены
+  байт-в-байт из существующей копии, лишний файл перемещён в workdir; итог
+  `Expected=219`, `Current=219`, `MissingNow=0`, `ExtraNow=0`, `Bad=0`,
+  `ManifestEqual=true`.
+- **Steam ASI visible, попытка 1 (`2bf5cd2`,
+  `pda_steam_visible2_ASI_a1_s3_d1_20261223-193924`):** приватный DeskDive
+  запущен и зарегистрирован; клик по координатам taskbar активировал Edge, а
+  не игру; `P` ушла в другое окно, игра осталась на титульном экране. Прогон
+  остановлен `stop`-файлом; `EnvRestored=true`, `SavedOriginalUnchanged=true`,
+  `RuntimeClean=true`, `Leftovers=[]`, `CleanupErrors=[]`. Ошибка harness
+  (фокус), не дефект ESR-мода.
+- **Steam ASI visible, попытка 2 (`2bf5cd2`,
+  `pda_steam_visible2_ASI_a1_s3_d1_20261223-195048`):** добавлен Win32-фокус
+  собственного окна игры; первый `P` ушёл до фокуса, второй — при
+  `FOCUS_GAME ok=True active=S.T.A.L.K.E.R. 2`; зарегистрированы Steam-лончер,
+  `Stalker2.exe`, `Stalker2-Win64-Shipping.exe` и приватный `deskdive.exe`
+  (`role=deskdive`). Ядро дошло до `PDA_READY`, 3 `PDA_REFLECT_FUNCTION`,
+  `PDA_CONTEXT_STABLE manager=37753:1616`, `AUTO_QUEUED controller=284828:82245`,
+  `PDA_PREWARM_OK 377242:129998`, `PDA_SHADOW_DEFER hud_not_ready count=0
+  cap=0 first_id=0x00000000FFFFFFFF fg=1`; `S2AE.log` —
+  `Startup intro screens skipped`, `S2AE invoked native startup Continue...`,
+  `Startup auto-load native Continue press dispatched: true`. За окно
+  наблюдения `PDA_SHADOW_TIMEOUT`, `PDA_DIAG_OPENVIEWS count=0` (HUD/мир не
+  подтверждены визуально; причина не локализована — возможен ввод/загрузка
+  под ASI). Остановлено до таймаута: `EnvRestored=true`,
+  `SavedOriginalUnchanged=true`, `RuntimeClean=true`, `Leftovers=[]`,
+  `CleanupErrors=[]`, `Errors=[]`. **Steam ASI visible — NOT PASS/BLOCKED**;
+  нужен следующий повтор с сохранением скриншотов приватного DeskDive и
+  явным сценарием ввода/Continue.
+- **Инцидент чужих установок:** 19:24:06 во время слота `OpenCode-ESR-Bridge`
+  (`ESR bridge Stage C Steam UE4SS visible v2`, 19:23:51–19:24:27) появились
+  `Stalker2.exe` PID 31420 и `Stalker2-Win64-Shipping.exe` PID 8648 из
+  штатной Steam-установки `D:\SteamLibrary\...` вопреки закреплению
+  ESR-Bridge на `D:\ESR-ZBR-Test`; процессы завершились к 19:26:52 (мы их не
+  убивали). Helper v2 корректно писал `wait-foreign` и не удерживал lock;
+  последующие слоты ESR-Bridge использовали `D:\ESR-ZBR-Test\...`.
+- **Прочее:** несколько циклов ожидания FIFO из-за слотов ESR-Bridge/Codex;
+  общий `deskdive.exe` не останавливался. Взвешенный прогресс без изменения —
+  **74/100 (74%)**; Steam ASI, G-106c, полная матрица, 101-профиль, финальный
+  soak, принятие D04 и PDAR-001 остаются открытыми.
