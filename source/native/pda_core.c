@@ -199,7 +199,7 @@ typedef struct {
 } Engine;
 static Engine eng;
 static u64 image_base = 0;
-static int names_ok = 1;
+static volatile long names_ok = 1;
 
 static int pat_init(PdaPattern* p, const char* spec) { return pda_pattern_compile(p, spec); }
 
@@ -461,7 +461,7 @@ static int name_to_ascii(u64 id, char* out) {
     W buf[256];
     u64 alloc, vt, fre, again;
     int ok = 0, i;
-    if (!names_ok || !out) return 0;
+    if (!atom_load_long(&names_ok) || !out) return 0;
     alloc = qv(image_base + eng.gmalloc_ptr_rva);
     if (!alloc || !rd(alloc, &vt, 8) || !vt || !rd(vt + 0x48, &fre, 8) || !code_page(fre) ||
         !rd(image_base + eng.gmalloc_ptr_rva, &again, 8) || again != alloc ||
@@ -484,14 +484,14 @@ static int name_to_ascii(u64 id, char* out) {
                 qv(image_base + eng.gmalloc_ptr_rva) != alloc || qv(alloc) != vt ||
                 qv(vt + 0x48) != fre || !code_page(fre)) {
                 str("PDA_FNAME_OWNERSHIP_UNCERTAIN\r\n");
-                names_ok = 0;
+                atom_store_long(&names_ok, 0);
                 return 0;
             }
             ((void (*)(void*, void*))fre)((void*)alloc, f.data);
         }
     } __except (1) {
         str("PDA_FNAME_EXCEPTION\r\n");
-        names_ok = 0;
+        atom_store_long(&names_ok, 0);
         return 0;
     }
     return ok;
@@ -1190,6 +1190,7 @@ typedef void (*TickFn)(u64 engine, float dt, unsigned char idle);
 static TickFn tick_original_fn = 0;
 
 static void pda_tick_wrapper(u64 engine, float dt, unsigned char idle) {
+    if (!tick_original_fn) return;
     tick_original_fn(engine, dt, idle);
     if (engine != tick_engine_obj) return;
     if (atom_load_long(&job_state) != 1) return;
@@ -1228,6 +1229,8 @@ static int restore_tick_slot(u64 slot, u64 original, u64 wrapper, D old_prot) {
     if (qv(slot) == wrapper) {
         *(volatile u64*)slot = original;
     } else if (qv(slot) != original) {
+        D tmp = 0;
+        (void)VirtualProtect((void*)slot, 8, old_prot, &tmp);
         str("PDA_TICK_RESTORE_REJECT\r\n");
         return 0;
     }
@@ -1265,7 +1268,7 @@ static int schedule_job(void (*fn)(void), const Binding* engine_b, int timeout_m
     job_fn = fn; job_result = -1;
     if (!VirtualProtect((void*)slot, 8, 4, &prot)) {
         str("PDA_TICK_PROTECT_FAIL\r\n");
-        job_fn = 0; tick_original_fn = 0;
+        job_fn = 0;
         return -1;
     }
     if (qv(slot) != tick_original) {
@@ -1275,7 +1278,7 @@ static int schedule_job(void (*fn)(void), const Binding* engine_b, int timeout_m
             atom_store_long(&hook_quarantined, 1);
         }
         str("PDA_TICK_SLOT_CHANGED\r\n");
-        job_fn = 0; tick_original_fn = 0;
+        job_fn = 0;
         return -1;
     }
     *(volatile u64*)slot = wrapper;
@@ -1285,7 +1288,7 @@ static int schedule_job(void (*fn)(void), const Binding* engine_b, int timeout_m
             str("PDA_TICK_RESTORE_PROTECT_FAIL\r\n");
             if (qv(slot) == wrapper) *(volatile u64*)slot = tick_original;
             atom_store_long(&hook_quarantined, 1);
-            job_fn = 0; tick_original_fn = 0;
+            job_fn = 0;
             return -1;
         }
     }
@@ -1324,13 +1327,13 @@ static int schedule_job(void (*fn)(void), const Binding* engine_b, int timeout_m
     if (!restore_tick_slot(slot, tick_original, wrapper, prot)) {
         atom_store_long(&hook_quarantined, 1);
         atom_store_long(&job_state, 0);
-        job_fn = 0; tick_original_fn = 0;
+        job_fn = 0;
         return -1;
     }
     {
         int result = job_result;
         atom_store_long(&job_state, 0);
-        job_fn = 0; tick_original_fn = 0;
+        job_fn = 0;
         return result;
     }
 }

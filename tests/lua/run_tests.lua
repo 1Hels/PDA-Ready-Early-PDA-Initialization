@@ -298,6 +298,39 @@ do
             "thin main.lua logs bridged command name")
     end
 
+    -- Relative/logical source path: derive absolute core path from the already
+    -- resolved PDABootstrap.dll location in UE4SS package.cpath (never bare DLL search).
+    local env_cpath, logs_cpath = new_env(false, nil)
+    env_cpath.require = function() return true end
+    env_cpath.debug = { getinfo = function() return { source = "@PDALifecycleProbe/Scripts/main.lua" } end }
+    local cpath_loaded = {}
+    local cpath_invokes = {}
+    env_cpath.package = {
+        cpath = ";C:/Game/Stalker2/Binaries/Win64/ue4ss/Mods/PDALifecycleProbe/Scripts/?.dll",
+        searchpath = function(name, path)
+            if name == "PDABootstrap" then
+                return "C:/Game/Stalker2/Binaries/Win64/ue4ss/Mods/PDALifecycleProbe/Scripts/PDABootstrap.dll"
+            end
+            return nil
+        end,
+        loadlib = function(path, symbol)
+            cpath_loaded[#cpath_loaded + 1] = path
+            if symbol:match("^PDA_LuaShadow") then
+                return function() cpath_invokes[symbol] = (cpath_invokes[symbol] or 0) + 1; return 0 end
+            end
+            return nil, "missing symbol"
+        end,
+    }
+    local reg_cpath = {}
+    env_cpath.RegisterConsoleCommandHandler = function(name, cb) reg_cpath[name] = cb; return true end
+    local chunk_cpath = assert(loadfile(thin, "t", env_cpath))
+    local ok_cpath = pcall(chunk_cpath)
+    check(ok_cpath and #cpath_loaded == 3 and cpath_loaded[1] == "C:/Game/Stalker2/Binaries/Win64\\PDANativeCore.dll",
+        "thin main.lua resolves core path from PDABootstrap package.cpath when source is logical")
+    local cok_cpath, cres_cpath = pcall(reg_cpath.PDAShadowTest)
+    check(cok_cpath and cres_cpath == true and cpath_invokes.PDA_LuaShadowTest3 == 1,
+        "thin main.lua cpath-resolved bridge invokes native export")
+
     -- Unexpected script location: never fall back to bare DLL name search.
     local env_badpath, logs_badpath = new_env(false, nil)
     env_badpath.require = function() return true end
