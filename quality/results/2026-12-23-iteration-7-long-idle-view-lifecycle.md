@@ -89,7 +89,7 @@
   `diag_view_close=4`, `diag_view_gone=0`, `diag_openviews_changes=14`,
   `PDA_DIAG` 282, `probes_opened=5`, `probes_closed=4`, `pre_cycles=4`,
   `post_cycles=0`, `idle_elapsed_sec=900,5`; 271 CSV-сэмпл;
-  private memory 14,33→14,76 ГБ (пик 15,94), WS пик 17,60/финал 7,64 ГБ;
+  private memory 14,53→14,76 ГБ (пик 15,94), WS пик 17,60/финал 7,64 ГБ;
   `other_stalker_seen=false`, `process_alive_at_end=true`;
   0 ошибок Lua/AOB; 0 новых каталогов `Crashes`; окружение восстановлено:
   `GOGSavesRestored/SaveCfgUnchanged/S2AeRestored/ModsTxtRestored/UeLogRestored/
