@@ -364,3 +364,17 @@
   общий `deskdive.exe` не останавливался. Взвешенный прогресс без изменения —
   **74/100 (74%)**; Steam ASI, G-106c, полная матрица, 101-профиль, финальный
   soak, принятие D04 и PDAR-001 остаются открытыми.
+- **GOG-hidden матрица `2bf5cd2` (начало, v2):** G-106i (`ASI`, `AutoShadow=1,
+  ShadowSeconds=3, Diagnostics=1`, workdir `...203311`): **PASS**, `cycle_done`,
+  164,0 с (от ready 149,2 с), 9 wake-раундов, `PDA_PREWARM_OK=1` →
+  `SHADOW_BEGIN_3000MS` → `PDA_SHADOW_ACTIVE` → `SHADOW_RESTORED reason=closed`
+  → `PDA_SHADOW_DONE`; 1 транзиентный `PDA_TICK_SLOT_REJECT` пережит, 0
+  конфликтов/таймаутов, `PDA_DIAG` 30, 0 ошибок Lua/AOB, `other_stalker_seen=false`,
+  окружение восстановлено (`*Restored=true`, `RuntimeClean=true`, `Leftovers=[]`,
+  `CleanupErrors=[]`). G-106j…m — ASI `AutoShadow=0` no-write smoke:
+  `(s3,d0)` 37,7 с `diag=0`; `(s3,d1)` 38,8 с `diag=6`; `(s5,d0)` 45,7 с
+  `diag=0`; `(s5,d1)` 37,7 с `diag=6`; все `completed`, `PDA_AUTO_DISABLED`,
+  `prewarm=0`/`shadow=0`, 0 ошибок, окружение восстановлено. Итого на
+  `2bf5cd2` подтверждено 6/16 комбинаций (с учётом G-106e UE4SS `(1,3,1)`);
+  остальные 10 поставлены в последовательный v2-батч (ждёт FIFO-слот;
+  в 20:50–21:24 очередь занял длинный слот ESR-Bridge 0.5.0 release test).

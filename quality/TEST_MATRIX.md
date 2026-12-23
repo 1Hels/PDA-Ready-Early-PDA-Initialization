@@ -115,6 +115,37 @@
 | G-202g | Steam 2.1.5, ASI | Ultimate ASI Loader (Steam `dsound.dll`) + S2AE 2.2.3 | `2bf5cd2` ASI ZIP `0f3e07b4…`, приватный DeskDive `--headless` (изолированный HOME), visible v2 + Win32 focus | видимый ASI `AutoShadow=1, ShadowSeconds=3, Diagnostics=1` | **PARTIAL / BLOCKED (не PASS)** | Зарегистрированы Steam-лончер, `Stalker2.exe`, `Stalker2-Win64-Shipping.exe`, `deskdive.exe`; 1-й `P` до фокуса, 2-й при `FOCUS_GAME ok=True active=S.T.A.L.K.E.R. 2`; `PDA_READY`, 3 `PDA_REFLECT_FUNCTION`, `PDA_CONTEXT_STABLE manager=37753:1616`, `AUTO_QUEUED controller=284828:82245`, `PDA_PREWARM_OK 377242:129998`, `PDA_SHADOW_DEFER hud_not_ready count=0 cap=0 first_id=0x00000000FFFFFFFF fg=1`; S2AE log — auto-Continue dispatched true; затем `PDA_SHADOW_TIMEOUT`, `PDA_DIAG_OPENVIEWS count=0` (мир/HUD не подтверждены; причина не локализована); остановлено; `EnvRestored=true`, `SavedOriginalUnchanged=true`, `RuntimeClean=true`, `Leftovers=[]`, `Errors=[]`; `workdir=pda_steam_visible2_ASI_a1_s3_d1_20261223-195048` |
 | G-203 | Steam 2.1.5 | актуальный UE4SS + фикс | полная матрица ASI/UE4SS | — | PARTIAL/NOT RUN | Зачтён видимый цикл UE4SS AutoShadow=1 (G-202e); Steam ASI visible — G-202f/G-202g PARTIAL/BLOCKED; исходный 101-модовый профиль ESR-076, полная 16-комбинационная матрица и финальный soak на `2bf5cd2` — NOT RUN/BLOCKED |
 
+### 3.3 Матрица 16 комбинаций конфигурации на точном SHA `2bf5cd2` (GOG hidden)
+
+Статусы только для `2bf5cd2b0abbbd0d8ce8e51f9be71eb4ded95d1d`; каждая строка —
+отдельный v2-слот с восстановлением GOG-окружения. `AutoShadow=0` — no-write
+smoke (`PDA_AUTO_DISABLED`, без prewarm/shadow); `AutoShadow=1` — полный
+теневой цикл `PDA_PREWARM_OK` → `SHADOW_BEGIN` → `PDA_SHADOW_ACTIVE` →
+`SHADOW_RESTORED reason=closed` → `PDA_SHADOW_DONE`.
+
+| Edition | AutoShadow | ShadowSeconds | Diagnostics | Статус на `2bf5cd2` | Доказательство |
+|---|---:|---:|---:|---|---|
+| ASI | 1 | 3 | 1 | **PASS** | G-106i, 164,0 с, GOG hidden, `other=false`, восстановлено |
+| ASI | 0 | 3 | 0 | **PASS (no-write)** | G-106j, 37,7 с, `completed`, 0 ошибок, восстановлено |
+| ASI | 0 | 3 | 1 | **PASS (no-write)** | G-106k, 38,8 с, `PDA_DIAG` 6, 0 ошибок, восстановлено |
+| ASI | 0 | 5 | 0 | **PASS (no-write)** | G-106l, 45,7 с, 0 ошибок, восстановлено |
+| ASI | 0 | 5 | 1 | **PASS (no-write)** | G-106m, 37,7 с, `PDA_DIAG` 6, 0 ошибок, восстановлено |
+| ASI | 1 | 3 | 0 | NOT RUN | в очереди батча |
+| ASI | 1 | 5 | 0 | NOT RUN | в очереди батча |
+| ASI | 1 | 5 | 1 | NOT RUN | в очереди батча |
+| UE4SS | 0 | 3 | 0 | NOT RUN | в очереди батча |
+| UE4SS | 0 | 3 | 1 | NOT RUN | в очереди батча |
+| UE4SS | 0 | 5 | 0 | NOT RUN | в очереди батча |
+| UE4SS | 0 | 5 | 1 | NOT RUN | в очереди батча |
+| UE4SS | 1 | 3 | 0 | NOT RUN | в очереди батча |
+| UE4SS | 1 | 3 | 1 | **PASS** | G-106e, GOG hidden, 174,3 с, 3 строки моста, восстановлено |
+| UE4SS | 1 | 5 | 0 | NOT RUN | в очереди батча |
+| UE4SS | 1 | 5 | 1 | NOT RUN | в очереди батча |
+
+Итого на `2bf5cd2`: **6/16 PASS**; 10 комбинаций — NOT RUN (батч запущен
+20:37, ждёт FIFO-слот; слот в 20:49–21:24 занят ESR-Bridge 0.5.0 release).
+Независимо от матрицы Steam ASI visible остаётся PARTIAL/BLOCKED (G-202f/g).
+
 > Важно: внешние результаты EXT-01…EXT-07 взяты из read-only отчёта
 > ExpSystemRanks (ESR-076) и не являются `GAME-PASS` этого репозитория; они
 > используются как исходные данные для PDAR-001 до собственного
