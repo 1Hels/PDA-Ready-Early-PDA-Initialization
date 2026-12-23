@@ -378,3 +378,20 @@
   `2bf5cd2` подтверждено 6/16 комбинаций (с учётом G-106e UE4SS `(1,3,1)`);
   остальные 10 поставлены в последовательный v2-батч (ждёт FIFO-слот;
   в 20:50–21:24 очередь занял длинный слот ESR-Bridge 0.5.0 release test).
+- **GOG-hidden матрица `2bf5cd2`: итог до паузы (21:31).** `AutoShadow=0` — все
+  8/8 комбинаций PASS (ASI/UE4SS × `ShadowSeconds=3/5` × `Diagnostics=0/1`,
+  no-write smoke, окружение восстановлено). `AutoShadow=1`:
+  - ASI `(3,1)` G-106i PASS; ASI `(3,0)` PASS (workdir `…212047`, `cycle_done`,
+    166,5 с, окружение восстановлено);
+  - ASI `(5,1)` PASS (workdir `…212728`, `cycle_done`, 160,1 с, `SHADOW_BEGIN_5000MS`,
+    `PDA_SHADOW_ACTIVE`, `SHADOW_RESTORED reason=closed`, `PDA_SHADOW_DONE`,
+    0 ошибок, окружение восстановлено);
+  - **ASI `(5,0)` — TIMEOUT/FAIL** (workdir `…212341`, `prewarm_ok=1`, но
+    `shadow_begin=0`, `timeout=1`, 219,3 с; `conflict=0`, 0 ошибок Lua/AOB,
+    окружение восстановлено; требует разбора/повтора);
+  - UE4SS `(1,3,1)` G-106e PASS.
+  Итого **12/16 PASS, 1 TIMEOUT (ASI 1/5/0), 3 NOT RUN** (UE4SS AutoShadow=1
+  `(3,0)`, `(5,0)`, `(5,1)`). Батч остановлен по просьбе владельца освободить
+  компьютер; последний тест (`ASI 1,5,1`) успел штатно завершиться
+  `cycle_done` и восстановить окружение до остановки; `turn.lock` освобождён,
+  очередь пуста, процессов `Stalker2*` нет.

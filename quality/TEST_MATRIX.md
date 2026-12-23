@@ -130,21 +130,23 @@ smoke (`PDA_AUTO_DISABLED`, без prewarm/shadow); `AutoShadow=1` — полн�
 | ASI | 0 | 3 | 1 | **PASS (no-write)** | G-106k, 38,8 с, `PDA_DIAG` 6, 0 ошибок, восстановлено |
 | ASI | 0 | 5 | 0 | **PASS (no-write)** | G-106l, 45,7 с, 0 ошибок, восстановлено |
 | ASI | 0 | 5 | 1 | **PASS (no-write)** | G-106m, 37,7 с, `PDA_DIAG` 6, 0 ошибок, восстановлено |
-| ASI | 1 | 3 | 0 | NOT RUN | в очереди батча |
-| ASI | 1 | 5 | 0 | NOT RUN | в очереди батча |
-| ASI | 1 | 5 | 1 | NOT RUN | в очереди батча |
-| UE4SS | 0 | 3 | 0 | NOT RUN | в очереди батча |
-| UE4SS | 0 | 3 | 1 | NOT RUN | в очереди батча |
-| UE4SS | 0 | 5 | 0 | NOT RUN | в очереди батча |
-| UE4SS | 0 | 5 | 1 | NOT RUN | в очереди батча |
-| UE4SS | 1 | 3 | 0 | NOT RUN | в очереди батча |
+| ASI | 1 | 3 | 0 | **PASS** | `cycle_done`, 166,5 с, workdir `…212047`, окружение восстановлено |
+| ASI | 1 | 5 | 0 | **FAIL/TIMEOUT** | `prewarm_ok=1`, `shadow_begin=0`, `timeout=1`, 219,3 с, workdir `…212341`; окружение восстановлено; требуется разбор/повтор |
+| ASI | 1 | 5 | 1 | **PASS** | `cycle_done`, 160,1 с, `SHADOW_BEGIN_5000MS`, `PDA_SHADOW_DONE`, workdir `…212728` |
+| UE4SS | 0 | 3 | 0 | **PASS (no-write)** | `completed`, 47,1 с, workdir `…211453` |
+| UE4SS | 0 | 3 | 1 | **PASS (no-write)** | `completed`, 47,1 с, `PDA_DIAG` 6, workdir `…211549` |
+| UE4SS | 0 | 5 | 0 | **PASS (no-write)** | `completed`, 47,2 с, workdir `…211859` |
+| UE4SS | 0 | 5 | 1 | **PASS (no-write)** | `completed`, 46,1 с, `PDA_DIAG` 6, workdir `…211954` |
+| UE4SS | 1 | 3 | 0 | NOT RUN | остановлено по просьбе владельца (пауза) |
 | UE4SS | 1 | 3 | 1 | **PASS** | G-106e, GOG hidden, 174,3 с, 3 строки моста, восстановлено |
-| UE4SS | 1 | 5 | 0 | NOT RUN | в очереди батча |
-| UE4SS | 1 | 5 | 1 | NOT RUN | в очереди батча |
+| UE4SS | 1 | 5 | 0 | NOT RUN | остановлено по просьбе владельца (пауза) |
+| UE4SS | 1 | 5 | 1 | NOT RUN | остановлено по просьбе владельца (пауза) |
 
-Итого на `2bf5cd2`: **6/16 PASS**; 10 комбинаций — NOT RUN (батч запущен
-20:37, ждёт FIFO-слот; слот в 20:49–21:24 занят ESR-Bridge 0.5.0 release).
-Независимо от матрицы Steam ASI visible остаётся PARTIAL/BLOCKED (G-202f/g).
+Итого на момент паузы 21:31: **12/16 PASS, 1 FAIL/TIMEOUT (ASI 1,5,0), 3 NOT RUN**
+(UE4SS AutoShadow=1). Батч остановлен по просьбе владельца; последний тест
+штатно завершён и восстановлен; очередь пуста, `Stalker2*` нет.
+Отдельно Steam ASI visible остаётся PARTIAL/BLOCKED (G-202f/g; DeskDive
+сессия была paused при физическом вводе владельца — обходить паузу нельзя).
 
 > Важно: внешние результаты EXT-01…EXT-07 взяты из read-only отчёта
 > ExpSystemRanks (ESR-076) и не являются `GAME-PASS` этого репозитория; они
