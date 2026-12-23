@@ -5,14 +5,12 @@
 `BLOCKED`/`NOT RUN`/`SKIPPED` не засчитываются как `PASS`. Зелёный повтор без
 нового результата не повышает процент.
 
-**Дата:** 2026-12-23 (итерация 7)
+**Дата:** 2026-12-23 (итерация 8)
 **Репозиторий:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization
 **Ветки:** `main` — базовая фиксация/отчётность (`b12c729`); `dev/1.2` — рабочая
-ветка, проверенный runtime-код **`de3b6bac83959f87c6193813a20e1402746cd76c`**
-(включает `17a37bff4d65f9a222513cc0b89f2d5a742f2a29`) и безопасная диагностика
-жизненного цикла видов **`5f875f3cbcdf7eb380d610fb667d8df7da76de60`**
-(дополняет `de3b6ba`; теневая логика не менялась), протокол очереди агентов
-`9e1d5cab8857ee7c1b2761b33b053ac6bb3eaea1`, затем отчётный docs-коммит.
+ветка, проверенный runtime-код **`2bf5cd2b0abbbd0d8ce8e51f9be71eb4ded95d1d`**
+(включает `de3b6ba`, `17a37bf`, `5f875f3`, исправления D04 `a626406`, `2bf5cd2`),
+протокол очереди агентов `9e1d5ca`, затем отчётные docs-коммиты.
 **Проверенные SHA и CI:**
 - `ef1072aea8b98d5cf3db976357a9e03ab60e5d64` — baseline 1.1, CI run 51112413207 success.
 - `7648ddbe76c3a8d25db1ed022128326f631c3f78` — отчётные поля, CI run 51113050399 success.
@@ -63,15 +61,26 @@
   (чистый 2ч+ soak, диагностика видов, очередь агентов); CI
   [51311712856](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51311712856)
   success.
+- **`083cd8f`** — первичный независимый D04 AI-отчёт (Muse Ember 1.1, FAIL /
+  NEEDS CORRECTION на `5f875f3`), промт ревизора, регистрация PDAR-003…012.
+- **`a626406be3fb40aae4ed4415c1c348d951ada1dd`** — исправления D04 (path bounds,
+  дедлайн `SH_ACTIVE`, inflight/quarantine, verified-write, безопасные логи,
+  граница чанков, строгий Lua-путь, пины Actions); CI push 51330940695 и
+  dispatch 51331250305 success (89 host / 59 Lua / verify PASS; UE4SS ZIP
+  39 640 Б `8abb8df2…`, ASI ZIP 37 900 Б `dd56fa56…`, `PDANativeCore.dll`
+  76 800 Б `193e0505…`); повторная ревизия — PASS WITH CONDITIONS; GOG hidden
+  цикл G-106d PASS.
+- **`2bf5cd2b0abbbd0d8ce8e51f9be71eb4ded95d1d`** — N-01/N-02, atomics для
+  `names_ok`, исправление реального Lua-пути UE4SS (`package.searchpath`),
+  отказ от голого имени DLL; CI push 51348160694 и dispatch 51348399448 success
+  (89 host / 61 Lua / verify PASS; UE4SS ZIP 39 775 Б `99bdb7c0…`, ASI ZIP
+  37 894 Б `0f3e07b4…`, `PDANativeCore.dll` 76 800 Б `d1c74f5f…`); дельта-ревизия
+  D04 — PASS WITH CONDITIONS (P0/P1/P2 нет); GOG hidden G-106e PASS, G-106e-neg
+  fail-closed PASS; окружение восстановлено.
 **Текущий взвешенный прогресс:** **74% (74/100 баллов)**
 **Стадия:** 2/7 завершены полностью; этап 3/7 «единое нативное ядро + ASI/UE4SS»
-выполнен частично: исходники, сборка, discovery/layout/loader, полный теневой
-цикл `AutoShadow=1` (3/5 с) в GOG на ASI+UE4SS (`e650438`), команды 1.2 и
-`Diagnostics=1` (`17a37bf`, `de3b6ba`), выборочная матрица конфигов ASI/UE4SS,
-`PDA_PREWARM_DEFER` (`de3b6ba`), безопасная диагностика жизненного цикла видов
-(`5f875f3`) и чистый 2ч+ soak PDAR-001 на полном локальном профиле (`de3b6ba`,
-G-106a) подтверждены; Steam 2.1.5, исходный 101-модовый профиль, полная
-16-комбинационная матрица и финальный SHA — впереди.
+выполнен частично (D04-ревизия проведена и исправления подтверждены, но балл
+D04 не начислен до принятия владельцем; 1 балл B7 и игровые ворота впереди).
 **Рекомендуемый уровень размышлений:** high
 
 ## Фиксированные блоки и веса (цель — допуск кандидата 1.2 к боевому тесту и релизу)
@@ -458,6 +467,68 @@ G-106a) подтверждены; Steam 2.1.5, исходный 101-модовы
 - **Баллы:** без изменения (74/100): новых ворот допуска не закрыто; PDAR-001
   остаётся OPEN/P1; Steam и исходный 101-модовый профиль не выполнены.
 
+### 2026-12-23 — Итерация 8: независимая D04-ревизия, исправления безопасности, GOG-цикл `2bf5cd2` и видимый Steam (частично)
+
+- **ID задач:** `PDA-WI-005b`, `PDA-WI-007b`, `PDA-WI-008b`, `PDA-WI-009`
+  (D04-ревизия выполнена; баллы не начислялись, 74/100 без изменения); отчёт
+  `quality/results/2026-12-23-iteration-8-d04-review-fixes-and-steam-visible.md`.
+- **Новые артефакты/CI:** `a626406` — push 51330940695, dispatch 51331250305
+  (89 host, 59 Lua, verify PASS; UE4SS ZIP 39 640 Б `8abb8df2…`, ASI ZIP
+  37 900 Б `dd56fa56…`, `PDANativeCore.dll` 76 800 Б `193e0505…`);
+  `2bf5cd2` — push 51348160694, dispatch 51348399448 (89 host, 61 Lua, verify
+  PASS; UE4SS ZIP 39 775 Б `99bdb7c0…`, ASI ZIP 37 894 Б `0f3e07b4…`,
+  `PDANativeCore.dll` 76 800 Б `d1c74f5f…`, `main.lua` 3 188 Б `2d7290d5…`).
+  Локальные копии: `Downloads/PDA-Ready-1.2-Alpha1-a626406/` и
+  `Downloads/PDA-Ready-1.2-Alpha1-2bf5cd2/`.
+- **Независимая D04-ревизия (Muse Ember 1.1, read-only):**
+  `5f875f3` — FAIL/NEEDS CORRECTION (P2 ×3 D04-01/02/03, P3 ×7, P0/P1 нет;
+  `quality/results/2026-12-23-D04-ai-security-review.md`); `a626406` —
+  PASS WITH CONDITIONS (P2 исправлены; N-01…N-03 P3;
+  `...-a626406.md`); дельта `a626406..2bf5cd2` — PASS WITH CONDITIONS
+  (N-01/N-02 fixed, N-03 частично, Lua fallback fixed; новых P0/P1/P2 нет;
+  `...-2bf5cd2.md`). Отчёты закоммичены; PDAR-003…016 обновлены/добавлены,
+  PDAR-017 (реальный регресс Lua-моста, Issue #3) зарегистрирован.
+  D04 не закрыт и балл не начислен до принятия отчёта/условий владельцем.
+- **GOG hidden-desktop:** G-106d (`a626406`, полный локальный профиль,
+  `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`) — PASS, `cycle_done`,
+  170,2 с (от ready 149,1 с), `PDA_PREWARM_OK`→`SHADOW_BEGIN_3000MS`→
+  `PDA_SHADOW_ACTIVE`→`SHADOW_RESTORED reason=closed`→`PDA_SHADOW_DONE`,
+  1 транзиентный `PDA_TICK_SLOT_REJECT` пережит, 0 ошибок; `ue4ss_bridge_lines`
+  пуст (регресс PDAR-017). G-106f (harness без wake) — `cycle_timeout` 300 с,
+  ошибка harness, не продукт. G-106e-neg (`2bf5cd2`, старый wake-harness с
+  лишними клавишами после prewarm) — fail-closed
+  `SHADOW_CONFLICT_DURING_WINDOW_EXIT_GAME`/`PDA_CONFLICT_DISABLED`, окружение
+  восстановлено. G-106e (`2bf5cd2`, wake-only harness) — **PASS**, `cycle_done`,
+  174,3 с (от ready 153,7 с), 9 wake-раундов, `PDA_PREWARM_OK=1`→
+  `SHADOW_BEGIN_3000MS`→`SHADOW_MODE_BACKGROUND`→`PDA_SHADOW_ACTIVE`→
+  `SHADOW_RESTORED reason=closed`→`PDA_SHADOW_DONE`; `tick_slot_reject=0`,
+  `conflict=0`, `timeout=0`, `PDA_DIAG` 30; три строки
+  `[PDA] Native console command bridged` в реальном `UE4SS.log`; 0 ошибок
+  Lua/AOB/`ACCESS_VIOLATION`; 33 CSV-сэмпла (private 14 646,1/пик 15 826,2 МБ;
+  WS 20 333,0/пик 20 713,7 МБ); `other_stalker_seen=false`; окружение
+  восстановлено (`*Restored=true`, `RuntimeClean=true`, `Leftovers=[]`).
+- **Видимый Steam 2.1.5/DeskDive (G-202c) — PARTIAL/BLOCKED (не PASS):**
+  временный фикс сигнатур 2.1.5 применён (затем восстановлен исходный),
+  ядро дошло до `PDA_READY`, 3 `PDA_REFLECT_FUNCTION`, `PDA_CONTEXT_STABLE`,
+  `PDA_PREWARM_OK`, но аргумент `-UserDir` был передан Steam двумя токенами
+  (ошибка harness), игра осталась на титульном экране и HUD не появился;
+  ядро корректно `PDA_SHADOW_DEFER hud_not_ready`→`PDA_SHADOW_TIMEOUT`;
+  выявлен PDAR-017 (исправлен `2bf5cd2`, подтверждён G-106e); DeskDive-сессия
+  переведена оператором в `paused` (`cause=operator`), локальный Confirm не
+  обходился; процесс остановлен по таймауту 15 мин; окружение восстановлено
+  (`RuntimeClean=true`, runtime/мод удалены, `UE4SS.log` 373 560 Б
+  `626aaae8…`, `mods.txt` `ad2a4fd4…`, `S2AE.cfg` `bb0ec92e…`, `S2AE.log`
+  `a0b281e1…`, сигнатуры исходные, `Saved` 219/219 файлов совпали с исходным
+  манифестом; DeskDive MCP остановлен, `turn.lock` свободен). Нужен чистый
+  видимый повтор с корректным `-UserDir` и локальным управлением.
+- **Баллы:** **74/100 без изменения** (+0): D04-ревизия проведена, но отчёт и
+  условия ещё не приняты владельцем; игровые ворота не закрыты. Веса не менялись.
+- **Блокеры/следующий шаг:** PDAR-001 OPEN/P1; Steam 2.1.5 полный видимый цикл,
+  исходный 101-модовый профиль, полная 16-комбинационная матрица, финальный soak
+  на `2bf5cd2`; D04 — принятие отчёта/условий владельцем (N-03 лог-лок,
+  stack-protector waiver, traversal-ветка Lua fallback); Issue #3 — прямая
+  проверка команды в реальном UE4SS.
+
 ## Что не засчитано
 
 - PDAR-001 остаётся OPEN/P1: выполнен чистый 2ч+ soak GOG full-local профиля
@@ -476,3 +547,25 @@ G-106a) подтверждены; Steam 2.1.5, исходный 101-модовы
 - Пост-простойное закрытие КПК/`live=0` в G-106c и проверка смены
   карты/контекста — NOT VERIFIED; требуют отдельного короткого контроля и не
   засчитаны как PASS.
+
+### Актуально на итерацию 8 (2026-12-23)
+
+- **D04-ревизия:** проведена (Muse Ember 1.1) и повторно проверена на `a626406`
+  и `2bf5cd2` (PASS WITH CONDITIONS; P0/P1/P2 нет), отчёты сохранены. Балл B7
+  **не начислен**: требуется явное принятие отчёта/условий владельцем (N-03
+  лог-лок P3, stack-protector waiver, traversal-ветка Lua fallback P3).
+- **PDAR-001:** остаётся OPEN/P1; выполнены GOG 2ч+ soak (`de3b6ba`, G-106a) и
+  короткие чистые GOG-циклы `a626406`/`2bf5cd2` (G-106d/e), но не выполнены
+  Steam 2.1.5 полный цикл, исходный 101-модовый профиль ESR-076, REPRO на
+  негативном контроле 1.1 и soak на финальном `2bf5cd2`.
+- **Steam 2.1.5:** G-202b — BLOCKED hidden-desktop; G-202c — PARTIAL/BLOCKED:
+  видимый прогон дошёл до ядра/prewarm, но `-UserDir` передан неверно, HUD не
+  появился, DeskDive был переведён оператором в `paused`; нужен чистый повтор с
+  корректным аргументом и локальным управлением. G-202c не PASS.
+- **Остальные ворота:** полная 16-комбинационная матрица, Steam ASI/UE4SS,
+  чистые метрики производительности, пост-простойное закрытие/смена контекста
+  G-106c и финальный soak на `2bf5cd2` — NOT RUN/BLOCKED.
+- **Релиз/Nexus/prerelease:** не публиковались; только внутренние CI-артефакты и
+  локальные проверенные копии `Downloads/PDA-Ready-1.2-Alpha1-2bf5cd2/`.
+  Текущий взвешенный прогресс — **74/100 (74%)**; стадия 3/7, полностью
+  завершены 2/7.

@@ -112,3 +112,15 @@ CI: push 51294565844 и workflow_dispatch 51294821482 (success; 73 host, 56 Lua,
    сканерами. Отчёт должен быть сохранён в quality/results/2026-12-23-D04-ai-security-review.md
    (основной агент сохранит твой полный текст без изменений по существу).
 ```
+
+---
+
+**Примечание (2026-12-23, итерация 8):** этот промт зафиксирован для первичной
+ревизии `5f875f3cbcdf7eb380d610fb667d8df7da76de60` и не переписывался. После
+исправлений D04 повторные read-only проверки выполнялись тем же ревизором
+(Muse Ember 1.1) отдельными запросами/отчётами по `a626406be3fb40aae4ed4415c1c348d951ada1dd`
+и `2bf5cd2b0abbbd0d8ce8e51f9be71eb4ded95d1d`:
+`quality/results/2026-12-23-D04-ai-security-review-a626406.md` и
+`quality/results/2026-12-23-D04-ai-security-review-2bf5cd2.md`. Актуальный
+проверенный runtime SHA — `2bf5cd2` (PASS WITH CONDITIONS, P0/P1/P2 отсутствуют,
+остаточные P3 PDAR-011/015/016); отчёт и условия ожидают решения владельца.

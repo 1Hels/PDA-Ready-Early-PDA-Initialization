@@ -1,9 +1,10 @@
 # Пооперационный учёт работ / Work items — PDA Ready — Early PDA Initialization
 
-Дата: 2026-12-23 (итерация 7). Связанные документы: `quality/WORK_PROGRESS.md`,
+Дата: 2026-12-23 (итерация 8). Связанные документы: `quality/WORK_PROGRESS.md`,
 `quality/TEST_MATRIX.md`, `quality/DEFECT_REGISTER.md`,
 `quality/results/2026-12-23-iteration-6-soak-and-view-lifecycle.md`,
-`quality/results/2026-12-23-iteration-7-long-idle-view-lifecycle.md`.
+`quality/results/2026-12-23-iteration-7-long-idle-view-lifecycle.md`,
+`quality/results/2026-12-23-iteration-8-d04-review-fixes-and-steam-visible.md`.
 
 | ID | Блок | Вес (баллы) | Заработано | Статус | Описание/цель | Доказательство | Критерий завершения | Ответственный |
 |---|---|---:|---:|---|---|---|---|---|
@@ -57,6 +58,16 @@
   Прежние загрязнения метрик G-104f/g/h/j устранены протоколом очереди; G-106a
   выполнен без чужих Stalker2 (`other_stalker_seen=false`).
 
+## Обновление итерации 8 (2026-12-23) — пооперационно, баллы без изменения
+
+| ID | Блок | Вес | Заработано | Статус | Что фактически сделано/доказательство | Оставшийся критерий |
+|---|---|---:|---:|---|---|---|
+| PDA-WI-005b | B4 | 18 | 8 | PARTIAL | `a626406`/`2bf5cd2`: D04-исправления, реальный Lua-путь UE4SS через `package.searchpath`, 89 host/61 Lua, CI 51330940695/51331250305 и 51348160694/51348399448 success; GOG hidden G-106e PASS с тремя строками моста; PDAR-017 зарегистрирован (Issue #3). Баллы не начислены: D04-отчёт/условия не приняты владельцем; PDAR-001 root cause/101-профиль/Steam/финальная валидация впереди | принятие D04 владельцем; Steam/101-профиль/финальный soak; прямая проверка команды в реальном UE4SS (Issue #3) |
+| PDA-WI-007b | B5 | 5 | 3 | PARTIAL | Расширены host-тесты до 89 и Lua до 61 (path bounds, scheduler deadline/quarantine, Lua logical path/package.cpath); `verify_native_build.py` PASS в CI; отчёт `2026-12-23-D04-ai-security-review*.md` | финализация полного harness/negative-матрицы в репозитории (2) |
+| PDA-WI-008b | B6 | 16 | 12 | PARTIAL | G-106d (`a626406`) PASS; G-106e (`2bf5cd2`, волновой wake-only harness) PASS; G-106e-neg — fail-closed conflict PASS; G-106f — ошибка harness (не продукт); все с восстановлением окружения и `other_stalker_seen=false`; G-202c видимый Steam — PARTIAL/BLOCKED (не PASS) | Steam полный цикл (ASI+UE4SS), исходный 101-модовый профиль ESR-076, полная 16-комбинационная матрица, чистые метрики, финальный SHA soak (4) |
+| PDA-WI-009 | B7 | 5 | 0 | IN PROGRESS (NOT STARTED по баллам) | Независимая D04-ревизия Muse Ember 1.1 проведена: `5f875f3` FAIL → `a626406` PASS WITH CONDITIONS → `2bf5cd2` дельта PASS WITH CONDITIONS; отчёты в `quality/results/`; P0/P1/P2 нет, остаточные P3 PDAR-011/015/016. Балл не начислен до принятия владельцем | принятие отчёта/условий D04 владельцем; релизные ворота, явное одобрение, упаковка/публикация только после них |
+| **Итого** | | **100** | **74** | **74%** | +0 баллов; веса не менялись | релиз не одобрен и не публиковался |
+
 ## Изменения объёма/весов
 
 - 2026-12-22 (итерация 1): первичная фиксация блоков и весов (100 баллов).
@@ -95,3 +106,12 @@
   harness до готовности контроллера (не дефект продукта). Баллы не начислены,
   так как новых критериев допуска не закрыто; открыты пост-простойный
   контроль/смена контекста, Steam, исходный профиль и полная матрица.
+- 2026-12-23 (итерация 8): веса и баллы не менялись (74/100, +0). Независимая
+  D04-ревизия (Muse Ember 1.1) проведена; исправления `a626406`/`2bf5cd2`
+  пересмотрены (PASS WITH CONDITIONS, P0/P1/P2 нет), остаточные P3 PDAR-011/015/016;
+  D04 не принят владельцем — балл B7 не начислен. GOG hidden G-106d/G-106e PASS,
+  G-106e-neg fail-closed PASS, G-106f ошибка harness; видимый Steam G-202c —
+  PARTIAL/BLOCKED (ошибка аргумента `-UserDir`, DeskDive `paused оператором`),
+  выявлен и исправлен PDAR-017 (реальный Lua-путь UE4SS, Issue #3) с
+  подтверждением в G-106e. Окружение Steam/GOG восстановлено; отчёт итерации 8
+  сохранён.

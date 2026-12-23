@@ -1,0 +1,168 @@
+# Отчёт итерации 8 — независимая D04-ревизия, исправления безопасности, чистый GOG-цикл `2bf5cd2` и видимый Steam 2.1.5 (частично)
+
+**Дата:** 2026-12-23
+**Репозиторий:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization
+**Ветка:** `dev/1.2`
+**Стадия:** 3/7 (2/7 завершены полностью), частично.
+**Взвешенный прогресс:** **74/100 (74%) — без изменения**: D04-ревизия выполнена,
+но её отчёт с условиями ещё не принят владельцем, а игровые ворота не закрыты.
+Инженерная оценка по `quality/WORK_PROGRESS.md`, не разрешение на релиз.
+**Рекомендуемый уровень размышлений:** high
+**ID задач:** `PDA-WI-005b`, `PDA-WI-008b`, `PDA-WI-009` (D04-ревизия; баллы не начислены).
+
+## 1. Независимая AI-ревизия безопасности D04 (Muse Ember 1.1)
+
+- Владелец 2026-12-23 разрешил D04-ревизию и назначил независимого ревизора:
+  **Muse Ember 1.1**, отдельный чистый агент, не участвовавший в разработке/аудите.
+- **Первичный отчёт** по замороженному `5f875f3cbcdf7eb380d610fb667d8df7da76de60`
+  (артефакты CI 51294821482/51294565844): **FAIL / NEEDS CORRECTION**; P0/P1
+  не найдены, но выявлены три P2 (D04-01 — переполнение пути конфига,
+  D04-02 — отсутствие терминального дедлайна в `SH_ACTIVE`, D04-03 — гонка
+  таймаута `job_state==2` и очистка глобал при живом враппере) и семь P3.
+  Отчёт: `quality/results/2026-12-23-D04-ai-security-review.md`.
+- **Исправления** (`a626406`): проверка вместимости пути конфига
+  (`pda_path_join_fits`, `PDA_CONFIG_PATH_REJECT`) и host-тесты; терминальный
+  дедлайн `SH_ACTIVE` (≥3 сбоя и ≥15 с → `SH_CONFLICT`/`SHADOW_CONFLICT_SCHEDULE_TIMEOUT_EXIT_GAME`/`PDA_CONFLICT_DISABLED`);
+  переработанный `schedule_job` (публикация `job_state=1` после установки и
+  проверки защиты; inflight-таймаут → `PDA_TICK_TIMEOUT_INFLIGHT` + quarantine
+  без очистки `job_*`; проверка `VirtualProtect` и `protect_same`); честные
+  `write_verified_u64/u32` вместо «CAS»; worker-only кэш классов; лог-лок;
+  удаление абсолютных адресов из логов (`index:serial`); граница чанков
+  сканера `i < step`; строгий Lua-путь; пиннинг GitHub Actions по commit SHA;
+  обоснование отказа от stack protector во freestanding-сборке; уточнение
+  формулировок промта.
+- **Повторная ревизия** `a626406` (Muse Ember 1.1, read-only):
+  **PASS WITH CONDITIONS**; P0/P1/P2 не найдены; три новых P3 (N-01 restore
+  защиты в reject-ветке, N-02 guard враппера/null-call, N-03 остаток
+  лог-лока/`names_ok`). Отчёт:
+  `quality/results/2026-12-23-D04-ai-security-review-a626406.md`.
+- **Финальные исправления P3** (`2bf5cd2`): N-01 — best-effort восстановление
+  защиты в reject-ветке `restore_tick_slot`; N-02 — guard
+  `if (!tick_original_fn) return;` и отказ от зануления `tick_original_fn`;
+  N-03 частично — `names_ok` переведён на `volatile long`/`atom_load/store`
+  (лог-лок остаётся по фрагментам, признанный остаточный P3). Также исправлен
+  реальный регресс, обнаруженный в Steam-прогоне: Lua-мост в UE4SS получает
+  логический путь `debug.getinfo().source`; теперь абсолютный путь к ядру
+  выводится из `package.searchpath("PDABootstrap", package.cpath)` с проверкой
+  канонической раскладки и отказом без голого имени DLL.
+- **Проверка дельты `a626406..2bf5cd2`** (Muse Ember 1.1, read-only):
+  **PASS WITH CONDITIONS**; N-01/N-02 FIXED, N-03 частично, Lua fallback
+  FIXED; новых P0/P1/P2 нет. Остаточные условия P3: лог-лок по фрагментам,
+  waiver по stack protector, желательно покрыть traversal-ветку Lua fallback.
+  Отчёт: `quality/results/2026-12-23-D04-ai-security-review-2bf5cd2.md`.
+- **Условия/принятие:** отчёт PASS WITH CONDITIONS передан владельцу; 1 балл
+  D04 не начислен до явного принятия отчёта/условий владельцем. Игровые
+  ворота настоящей ревизией не закрываются.
+
+### Артефакты `2bf5cd2` (проверены по SHA256/структуре/PE)
+
+- CI push `51348160694` (success) и `workflow_dispatch` `51348399448` (success).
+- **89 host-проверок** (`test_policy.c`), **61 Lua-проверка** (`run_tests.lua`),
+  `verify_native_build.py` PASS.
+- `PDA-Ready-1.2-Alpha1-UE4SS-stage.zip` — **39 775 байт**, SHA256
+  `99bdb7c03362d69c961f08d3ebc294e3b102931e653839a1c83cd222eacfd90b`;
+- `PDA-Ready-1.2-Alpha1-ASI-stage.zip` — **37 894 байта**, SHA256
+  `0f3e07b4f850e18c30d0d43a922b6e3252e498d6e3444b33379ebec3c4000e6c`;
+- `PDANativeCore.dll` — 76 800 байт, SHA256
+  `d1c74f5f014ce3b3383666c44a2239634d172249b1331bcfb2c1ecf4d896cbee`;
+- `main.lua` (UE4SS) — 3 188 байт, SHA256
+  `2d7290d52d5d395f366810717d14305e4867886b7af272ef6b51df931198278d`;
+- `PDAReadyASI.asi` 3 072 байта `6c29573c…`, `PDABootstrap.dll` 3 584 байта
+  `a9b08dca…`, `PDAShadowConfig.txt` 162 байта `b6469512…`.
+- Локальные копии: `Downloads/PDA-Ready-1.2-Alpha1-a626406/` и
+  `Downloads/PDA-Ready-1.2-Alpha1-2bf5cd2/` (внутренние CI-артефакты, не релиз).
+
+## 2. Чистые игровые циклы GOG 2.1.0 hidden-desktop
+
+- **G-106d (`a626406`, UE4SS, `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`, полный
+  локальный профиль): PASS.** `cycle_done`; 170,2 с (от ready 149,1 с), 9 раундов
+  wake-клавиш; `PDA_PREWARM_OK=1` → `SHADOW_BEGIN_3000MS` → `PDA_SHADOW_ACTIVE`
+  → `SHADOW_RESTORED reason=closed` → `PDA_SHADOW_DONE`; 1 транзиентный
+  `PDA_TICK_SLOT_REJECT` пережит; 0 ошибок Lua/AOB/CrashContext; CSV 32 сэмпла
+  (private 14 675,6 / пик 15 593 МБ; WS 19 359,3 / пик 20 331,7 МБ);
+  окружение восстановлено полностью, `other_stalker_seen=false`.
+- **G-106f (harness preflight, `a626406`):** первый запуск без wake-фазы дошёл до
+  `cycle_timeout` (300 с) на HUD `count=0`; это ограничение harness, не продукт;
+  окружение восстановлено.
+- **G-106e-neg (негативный контроль, `2bf5cd2`, та же конфигурация, старый wake
+  harness с лишними `P,P,Esc,Esc` после `PDA_PREWARM_OK`):** внешний выход из
+  игры во время активного окна корректно обработан fail-closed —
+  `SHADOW_CONFLICT_DURING_WINDOW_EXIT_GAME` / `PDA_CONFLICT_DISABLED`; окно не
+  восстановлено, окружение восстановлено (`*Restored=true`, `RuntimeClean=true`,
+  `Leftovers=[]`, `GameAlive=false`), 0 ошибок Lua/AOB; это не PASS основного
+  цикла, а подтверждение негативной ветки и ограничения старого harness
+  (лишние нажатия после prewarm).
+- **G-106e (`2bf5cd2`, UE4SS, та же конфигурация, wake-only harness без лишних
+  клавиш после prewarm): PASS.**
+  `cycle_done`; 174,3 с (от ready 153,7 с), 9 wake-раундов; `PDA_PREWARM_OK=1` →
+  `SHADOW_BEGIN_3000MS` → `SHADOW_MODE_BACKGROUND` → `PDA_SHADOW_ACTIVE` →
+  `SHADOW_RESTORED reason=closed` → `PDA_SHADOW_DONE`; `tick_slot_reject=0`,
+  `conflict=0`, `timeout=0`, `PDA_DIAG` 30; **в `UE4SS.log` три строки
+  `[PDA] Native console command bridged`** (`PDAShadowTest`, `PDAShadowTest5`,
+  `PDAShadowAbort`) — исправление Lua-пути подтверждено в реальном UE4SS;
+  0 `Ref was not function`/`SNAPSHOT_ERROR`/ошибок `main.lua`/`lua_pcall`/AOB/
+  `ACCESS_VIOLATION`; CSV 33 сэмпла (private 14 646,1 / пик 15 826,2 МБ; WS
+  20 333,0 / пик 20 713,7 МБ); `other_stalker_seen=false`; окружение
+  восстановлено (`*Restored=true`, `RuntimeClean=true`, `Leftovers=[]`,
+  `GameAlive=false`).
+
+## 3. Видимый Steam 2.1.5 / DeskDive (`G-202c`, частичный результат)
+
+- **Первый запуск (15:44, `a626406`):** прямой запуск `Stalker2-Win64-Shipping.exe`
+  с `-UserDir` вызвал Steam `RestartAppIfNecessary` и повторный запуск
+  `Stalker2.exe` без аргументов; harness принял первый PID за игровой и слишком
+  рано начал cleanup (лог `UE4SS.log` был занят). Ошибка harness; после остановки
+  обоих процессов вручную восстановлены `UE4SS.log`, `mods.txt`, `S2AE.cfg/log`,
+  сигнатуры и `Saved`-поддеревья; проверка манифеста: **111/111 файлов Steam-сейвов
+  совпали по размеру/SHA256**, `CampaignsSave.sav` восстановлен из временной копии
+  игры; runtime-файлы удалены. Хвост конфигов/логов сторонних модов обновлён
+  штатным запуском игры (вне сохранений).
+- **Второй запуск (16:00–16:15, `a626406`, через `steam.exe -applaunch 1643320`,
+  видимо):** подпись-фикс 2.1.5 сработал — `ProcessLocalScriptFunction address`
+  найден через Lua Script, 0 `Unable to find AOB`, загружены все Lua-моды,
+  включая `PDALifecycleProbe`; нативное ядро дошло до `PDA_READY`,
+  3 `PDA_REFLECT_FUNCTION`, `PDA_CONTEXT_STABLE` (безопасные `index:serial`),
+  `PDA_PREWARM_OK`. Однако:
+  - аргумент `-UserDir` был передан Steam двумя токенами (`-UserDir=` и путь
+    отдельно) — ошибка harness; игра осталась на титульном экране
+    «Для продолжения нажмите любую клавишу»; S2AE auto-Continue сработал, но
+    HUD не успел появиться в пределах 120 с, ядро корректно записало
+    `PDA_SHADOW_DEFER hud_not_ready` и `PDA_SHADOW_TIMEOUT`;
+  - **на `a626406` обнаружен реальный регресс Lua-моста:** строгий regex не
+    совпал с логическим `debug.getinfo().source`, мост вывел `Native core path
+    unavailable: unexpected script location` и не зарегистрировал три команды
+    (при этом `require("PDABootstrap")` загрузил ядро). В G-106d (`a626406`)
+    поле `ue4ss_bridge_lines` также пустое — регресс затронул и GOG-скрытый
+    прогон, но был замечен по видимому Steam-логу. Исправлено в `2bf5cd2`
+    (`package.searchpath`), подтверждено G-106e (три строки `Native console
+    command bridged` в `UE4SS.log`) и дельта-ревизией;
+  - DeskDive-сессия была остановлена физическим вводом (`paused`, cause
+    `operator`; локальный Confirm не обходился); после возврата управления
+    DeskDive не использовался для принудительного ввода. Игра и harness
+    завершены по таймауту 15 мин; окружение восстановлено (см. ниже).
+- **Окружение после Steam-теста:** `RuntimeClean=true`, тестовых файлов нет;
+  `UE4SS.log` 373 560 Б `626aaae8…`, `mods.txt` 492 Б `ad2a4fd4…`,
+  `S2AE.cfg` 17 049 Б `bb0ec92e…`, `S2AE.log` 1 125 Б `a0b281e1…`, обе
+  сигнатуры восстановлены; манифест `Saved`-поддеревьев (219 файлов:
+  `STEAM`, `SaveGames`, `Config`, `GameSettings`, `CustomizeControls.cfg`) после
+  ручной финализации совпал полностью; DeskDive MCP остановлен, `turn.lock`
+  свободен. Причина незавершённости — видимый ввод/титульный экран и ошибки
+  harness, не подтверждённый дефект ESR-мода. **Полный цикл `AutoShadow=1` на
+  Steam 2.1.5 в видимом режиме остаётся NOT PASS/BLOCKED до повторного прогона
+  с корректным `-UserDir=` (одним аргументом) и локальным Confirm владельца.**
+
+## 4. Ограничения, блокеры и следующий шаг
+
+- **PDAR-001:** OPEN/P1; Steam 2.1.5 полный цикл/исходный 101-модовый профиль/
+  финальный soak не закрыты; GOG 2ч+ soak остаётся на `de3b6ba`, а новый
+  `2bf5cd2` проверен коротким циклом G-106e.
+- **D04:** PASS WITH CONDITIONS (для `2bf5cd2`); ожидается принятие отчёта и
+  условий владельцем (лог-лок P3, waiver stack protector, покрытие traversal-ветки
+  Lua); 1 балл не начислен.
+- **Steam 2.1.5:** частичный положительный результат (фикс сигнатур, загрузка
+  мода, native core, reflection, context, prewarm); полный игровой цикл,
+  видимый UI-ввод и финальная проверка требуют повторного прогона с
+  подтверждённым локальным управлением.
+- **Независимая security-ревизия:** выполнена (Muse Ember 1.1), не заменяет
+  игровые ворота. Релиз/Nexus/prerelease не публиковались; полная
+  16-комбинационная матрица и финальный soak не выполнены.

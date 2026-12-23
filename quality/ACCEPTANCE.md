@@ -120,3 +120,19 @@
   SKIPPED до новых распоряжений владельца, релиз/Nexus/prerelease не
   публиковались. Подробности —
   `quality/results/2026-12-23-iteration-7-long-idle-view-lifecycle.md`.
+
+## Дополнительное обновление (2026-12-23, итерация 8)
+
+| Ворота/пункт | Статус | Основание |
+|---|---|---|
+| Офлайн/CI `a626406`/`2bf5cd2` | **HOST-PASS** | 89 host, 59→61 Lua, `NATIVE BUILD VERIFY: PASS`; CI push 51330940695/dispatch 51331250305 (`a626406`) и push 51348160694/dispatch 51348399448 (`2bf5cd2`) — success; артефакты с корнем `Stalker2/` проверены по SHA256/PE/структуре |
+| Независимая AI security-ревизия D04 (Muse Ember 1.1, read-only) | **ВЫПОЛНЕНА; PASS WITH CONDITIONS; НЕ ПРИНЯТА ВЛАДЕЛЬЦЕМ** | `5f875f3` — FAIL/NEEDS CORRECTION (P2 ×3, P3 ×7; P0/P1 нет); `a626406` — PASS WITH CONDITIONS (N-01…N-03); `2bf5cd2` — дельта PASS WITH CONDITIONS (N-01/02 fixed, N-03 частично, traversal-ветка P3). Отчёты: `quality/results/2026-12-23-D04-ai-security-review*.md`; PDAR-003…016; 1 балл B7 не начислен до принятия отчёта/условий |
+| PDAR-001 (реальный инцидент 1.1 RC1, P1) | **OPEN / P1** | GOG 2ч+ soak (`de3b6ba`, G-106a) и чистые GOG-циклы `a626406`/`2bf5cd2` PASS, но Steam 2.1.5 полный видимый цикл, исходный 101-модовый профиль ESR-076, REPRO на негативном контроле 1.1 и soak на финальном `2bf5cd2` не выполнены; Issue #1 открыт |
+| GOG hidden реальная матрица | **PARTIAL; G-106d/G-106e PASS, G-106e-neg PASS, G-106f harness FAIL** | `a626406` G-106d PASS (170,2 с, 1 транзиентный reject пережит; bridge пуст — PDAR-017); `2bf5cd2` G-106e PASS (174,3 с, 3 строки `Native console command bridged`, 0 ошибок Lua/AOB); G-106e-neg — fail-closed conflict при внешнем выходе; G-106f — `cycle_timeout` из-за harness без wake (не продукт); окружение восстановлено |
+| Steam 2.1.5 + UE4SS (видимый) | **PARTIAL / BLOCKED (не PASS)** | G-202c: фикс сигнатур 2.1.5 временно применён (исходный восстановлен), ядро дошло до `PDA_READY`/reflection/`PDA_CONTEXT_STABLE`/`PDA_PREWARM_OK`, но `-UserDir` передан Steam двумя токенами (ошибка harness), игра осталась на титульном экране, HUD не появился → корректный `PDA_SHADOW_DEFER hud_not_ready`/`PDA_SHADOW_TIMEOUT`; DeskDive переведён оператором в `paused`; PDAR-017 выявлен и исправлен `2bf5cd2`, подтверждён G-106e; окружение полностью восстановлено (`RuntimeClean=true`, `Saved` 219/219, логи/сигнатуры исходные). Нужен чистый видимый повтор |
+| Полная 16-комбинационная матрица, Steam ASI/UE4SS, чистые метрики, финальный soak, пост-простойный контроль G-106c | **NOT RUN / BLOCKED** | Остаются до выполнения; не засчитаны |
+| Стабильный релиз / Nexus / prerelease | **NOT APPROVED / NOT PUBLISHED** | Владелец не одобрял; опубликованы только внутренние CI-артефакты и локальная проверенная копия `Downloads/PDA-Ready-1.2-Alpha1-2bf5cd2/`; D04-отчёт и условия ждут решения владельца |
+
+**Текущий взвешенный прогресс: 74/100 (74%) — без изменения**; стадия 3/7,
+полностью завершены 2/7 этапов. Отчёт итерации 8:
+`quality/results/2026-12-23-iteration-8-d04-review-fixes-and-steam-visible.md`.
