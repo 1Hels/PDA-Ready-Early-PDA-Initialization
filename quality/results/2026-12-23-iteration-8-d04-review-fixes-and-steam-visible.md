@@ -106,7 +106,26 @@
   восстановлено (`*Restored=true`, `RuntimeClean=true`, `Leftovers=[]`,
   `GameAlive=false`).
 
-## 3. Видимый Steam 2.1.5 / DeskDive (`G-202c`, частичный результат)
+- **Прямое выполнение команд в реальном UE4SS (G-106h, `2bf5cd2`,
+  `pda_commands_test_auto_commands_20261223-171057`, `Scenario=auto_commands`,
+  полный изолированный профиль + `PDATestDriver`, GOG hidden-desktop): PASS
+  (PDAR-017 CLOSED).** Первый запуск старого harness `…-170652` дал `timeout`
+  на `wait_auto_prewarm`, потому что harness не отправлял wake-клавиши до
+  prewarm (ошибка harness, не продукт; окружение восстановлено; G-106g).
+  После добавления wake-фазы: `PDA_READY` → 3 `PDA_REFLECT_FUNCTION` →
+  `PDA_CONTEXT_STABLE` → `PDA_PREWARM_OK` → `SHADOW_BEGIN_3000MS` →
+  `SHADOW_MODE_BACKGROUND` → `PDA_SHADOW_ACTIVE` → `SHADOW_RESTORED
+  reason=closed` → `PDA_SHADOW_DONE`; затем драйвер реально вызвал
+  `PDAShadowTest` и `PDAShadowAbort` через зарегистрированный Lua-мост:
+  `PDATestOut.txt` — `DRIVER_LOADED`, `EXEC|PDAShadowTest`/`OK|...`/
+  `DONE|PDAShadowTest|ok=true|err=nil` и `EXEC|PDAShadowAbort`/`OK|...`/
+  `DONE|PDAShadowAbort|ok=true|err=nil`; ядро ответило
+  `SHADOW_REFUSE controller_used` и `SHADOW_ABORT_IDLE`; `UE4SS.log` — три
+  строки `Native console command bridged`, 0 ошибок Lua/AOB; `PDA_DIAG` 27;
+  окружение восстановлено (`*Restored=true`, `Leftovers=[]`,
+  `GameAlive=false`), 0 `CleanupErrors`; `turn.lock` освобождён.
+
+## 3. Видимый Steam 2.1.5 / DeskDive (`G-202c`, `G-202d` — частичный результат)
 
 - **Первый запуск (15:44, `a626406`):** прямой запуск `Stalker2-Win64-Shipping.exe`
   с `-UserDir` вызвал Steam `RestartAppIfNecessary` и повторный запуск
@@ -151,6 +170,40 @@
   Steam 2.1.5 в видимом режиме остаётся NOT PASS/BLOCKED до повторного прогона
   с корректным `-UserDir=` (одним аргументом) и локальным Confirm владельца.**
 
+- **Повторный видимый Steam-прогон G-202d (`2bf5cd2`,
+  `pda_steam_visible2_UE4SS_a1_s3_d1_20261223-171430`) — PARTIAL/BLOCKED (не
+  PASS), но с корректным `-UserDir` и полностью чистым окружением:**
+  - запуск `steam.exe -applaunch 1643320 -UserDir=<path> -windowed ...` теперь
+    передал `-UserDir=<path>` одним аргументом (подтверждено `LaunchCommand`
+    для `Stalker2.exe` и `Stalker2-Win64-Shipping.exe`);
+  - в реальном Steam 2.1.5/UE4SS 2.1.5: `PDA_READY`, 3 `PDA_REFLECT_FUNCTION`,
+    три строки `[PDA] Native console command bridged` (PDAR-017 подтверждённо
+    исправлен и в Steam), `PDA_CONTEXT_STABLE manager=37742:1612` с
+    `controller/pawn/engine`, `AUTO_QUEUED`, `PDA_PREWARM_OK 378326:130950`;
+  - из-за того, что игра оставалась на титульном экране «Для продолжения
+    нажмите любую клавишу» без ввода ~5 минут (окно было скрыто другими
+    окнами рабочего стола), ядро корректно записало `PDA_SHADOW_DEFER
+    hud_not_ready count=0 cap=0 first_id=0xFFFFFFFF fg=0` и затем
+    `PDA_SHADOW_TIMEOUT` — fail-closed без записи в память. После одиночного
+    видимого нажатия `P` через DeskDive игра загрузила сохранение, появился
+    HUD (`live=1`, `PDA_DIAG_OPENVIEWS count=1 ... t_s=226`,
+    `PDA_CONTEXT_STABLE`), но автопопытка уже была израсходована/таймаутнута;
+    полный теневой цикл `AutoShadow=1` в этом прогоне не выполнен. Это
+    ограничение момента ввода/сценария (нужно нажать клавишу сразу после
+    появления титульного экрана), а не подтверждённый дефект ESR-мода;
+  - остановка выполнена через `stop`-файл после `DeskDive session_stop`
+    (сессия `terminated`); собственный DeskDive MCP `4812` остановлен до
+    освобождения `turn.lock`. Итог: `EnvRestored=true`,
+    `SavedOriginalUnchanged=true` (219/219 файлов совпали с исходным
+    манифестом), `RuntimeClean=true`, `Leftovers=[]`, `CleanupErrors=[]`;
+    независимая проверка подтвердила отсутствие runtime/мода,
+    `UE4SS.log` 373 560 Б `626aaae8…`, `mods.txt` `ad2a4fd4…`,
+    `S2AE.cfg` `bb0ec92e…`, `S2AE.log` `a0b281e1…`, исходные сигнатуры.
+  - **Полный `AutoShadow=1` цикл на Steam 2.1.5 в видимом режиме по-прежнему
+    NOT PASS/BLOCKED** — требуется короткий чистый повтор с prompt-нажатием
+    сразу после старта (и, при необходимости, новым turn-слотом после
+    освобождения очереди другим агентом).**
+
 ## 4. Ограничения, блокеры и следующий шаг
 
 - **PDAR-001:** OPEN/P1; Steam 2.1.5 полный цикл/исходный 101-модовый профиль/
@@ -160,9 +213,12 @@
   условий владельцем (лог-лок P3, waiver stack protector, покрытие traversal-ветки
   Lua); 1 балл не начислен.
 - **Steam 2.1.5:** частичный положительный результат (фикс сигнатур, загрузка
-  мода, native core, reflection, context, prewarm); полный игровой цикл,
-  видимый UI-ввод и финальная проверка требуют повторного прогона с
-  подтверждённым локальным управлением.
+  мода, native core, reflection, context, prewarm, три строки моста в G-202d,
+  корректный `-UserDir`); полный игровой цикл `AutoShadow=1` требует повторного
+  чистого видимого прогона с нажатием клавиши сразу после появления титульного
+  экрана. G-202c/G-202d — PARTIAL/BLOCKED, не PASS. Окружение обоих прогонов
+  полностью восстановлено (219/219 файлов манифеста, исходные логи/сигнатуры,
+  runtime удалён). PDAR-017 закрыт после G-106h (Issue #3 закрыт).
 - **Независимая security-ревизия:** выполнена (Muse Ember 1.1), не заменяет
   игровые ворота. Релиз/Nexus/prerelease не публиковались; полная
   16-комбинационная матрица и финальный soak не выполнены.

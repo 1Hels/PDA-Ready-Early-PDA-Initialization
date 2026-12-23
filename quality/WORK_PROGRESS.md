@@ -521,6 +521,28 @@ D04 не начислен до принятия владельцем; 1 балл
   `a0b281e1…`, сигнатуры исходные, `Saved` 219/219 файлов совпали с исходным
   манифестом; DeskDive MCP остановлен, `turn.lock` свободен). Нужен чистый
   видимый повтор с корректным `-UserDir` и локальным управлением.
+- **Прямое выполнение команд в реальном UE4SS (G-106h, `2bf5cd2`):** PASS.
+  G-106g — первый запуск старого harness без wake до prewarm: `timeout`
+  (ошибка harness, не продукт), окружение восстановлено. G-106h
+  (`pda_commands_test_auto_commands_20261223-171057`, изолированный профиль +
+  `PDATestDriver`, GOG hidden): полный авто-цикл PASS; `PDATestOut.txt`:
+  `DRIVER_LOADED`, `EXEC|PDAShadowTest`→`OK|...`→`DONE|...|ok=true|err=nil`,
+  `EXEC|PDAShadowAbort`→`OK|...`→`DONE|...|ok=true|err=nil`; ядро
+  `SHADOW_REFUSE controller_used`→`SHADOW_ABORT_IDLE`; 3 строки
+  `Native console command bridged`, 0 ошибок Lua/AOB; окружение восстановлено,
+  `turn.lock` освобождён. **PDAR-017 CLOSED, Issue #3 закрыт.**
+- **Видимый Steam 2.1.5/DeskDive G-202d (`2bf5cd2`,
+  `pda_steam_visible2_UE4SS_a1_s3_d1_20261223-171430`) — PARTIAL/BLOCKED (не
+  PASS):** `-UserDir` передан одним аргументом; ядро `PDA_READY`, 3
+  `PDA_REFLECT_FUNCTION`, 3 строки `Native console command bridged` (PDAR-017
+  исправлен и в Steam), `PDA_CONTEXT_STABLE`, `AUTO_QUEUED`, `PDA_PREWARM_OK`;
+  из-за ~5 мин на титульном экране без ввода — корректный fail-closed
+  `PDA_SHADOW_DEFER hud_not_ready` → `PDA_SHADOW_TIMEOUT`; после `P` через
+  DeskDive мир/HUD загрузились, но автопопытка уже была израсходована; полный
+  теневой цикл не выполнен. Остановка после `DeskDive session_stop` + `stop`;
+  окружение восстановлено (`EnvRestored=true`, 219/219 файлов манифеста,
+  `RuntimeClean=true`, `Leftovers=[]`, оригинальные логи/сигнатуры). Нужен
+  чистый повтор с prompt-нажатием сразу после старта.
 - **Баллы:** **74/100 без изменения** (+0): D04-ревизия проведена, но отчёт и
   условия ещё не приняты владельцем; игровые ворота не закрыты. Веса не менялись.
 - **Блокеры/следующий шаг:** PDAR-001 OPEN/P1; Steam 2.1.5 полный видимый цикл,
