@@ -543,8 +543,29 @@ D04 не начислен до принятия владельцем; 1 балл
   окружение восстановлено (`EnvRestored=true`, 219/219 файлов манифеста,
   `RuntimeClean=true`, `Leftovers=[]`, оригинальные логи/сигнатуры). Нужен
   чистый повтор с prompt-нажатием сразу после старта.
+- **Видимый Steam 2.1.5 / G-202e (`2bf5cd2`,
+  `pda_steam_visible2_UE4SS_a1_s3_d1_20261223-172538`) — PASS (видимый цикл
+  UE4SS):** `-UserDir` одним аргументом; `PDA_READY`, 3 `PDA_REFLECT_FUNCTION`,
+  3 строки `Native console command bridged`, `PDA_CONTEXT_STABLE`, `AUTO_QUEUED`,
+  `PDA_PREWARM_OK 378327:130988`; во время загрузки `PDA_SHADOW_DEFER
+  hud_not_ready`, после загрузки мира/HUD (`live=1`, `PDA_DIAG_OPENVIEWS count=1
+  cap=2 ids=293293:83164 t_s=151`) — `SHADOW_BEGIN_3000MS` →
+  **`SHADOW_MODE_FOREGROUND`** → `SHADOW_OPEN_MEMBER` → `PDA_SHADOW_ACTIVE` →
+  `SHADOW_RESTORED reason=closed` → `PDA_SHADOW_DONE`; 0 конфликтов/таймаутов;
+  `UE4SS.log`: `ProcessLocalScriptFunction address` найден, 0 AOB/`Ref was not
+  function`/`SNAPSHOT_ERROR`/ошибок `main.lua`/`lua_pcall`/`ACCESS_VIOLATION`;
+  видимое одиночное `P` через DeskDive; `DeskDive session_stop` + остановка
+  своего MCP `4276` до `stop`-файла; `EnvRestored=true`,
+  `SavedOriginalUnchanged=true`, `RuntimeClean=true`, `Leftovers=[]` на момент
+  cleanup; `turn.lock` освобождён 17:30:10. Временный фикс сигнатур 2.1.5
+  восстановлен. Остаются Steam ASI, исходный 101-модовый профиль ESR-076,
+  полная 16-комбинационная матрица и финальный soak. Примечание: после нашего
+  cleanup (17:30:25) другой агент запустил Steam `Stalker2.exe` без `-UserDir`
+  вне нашего слота — нужна последующая сверка/восстановление оригиналов из
+  `workdir\backup` после его завершения.
 - **Баллы:** **74/100 без изменения** (+0): D04-ревизия проведена, но отчёт и
-  условия ещё не приняты владельцем; игровые ворота не закрыты. Веса не менялись.
+  условия ещё не приняты владельцем; Steam ASI/101-профиль/полная матрица/
+  финальный soak не закрыты; веса не менялись.
 - **Блокеры/следующий шаг:** PDAR-001 OPEN/P1; Steam 2.1.5 полный видимый цикл,
   исходный 101-модовый профиль, полная 16-комбинационная матрица, финальный soak
   на `2bf5cd2`; D04 — принятие отчёта/условий владельцем (N-03 лог-лок,
@@ -576,15 +597,17 @@ D04 не начислен до принятия владельцем; 1 балл
   и `2bf5cd2` (PASS WITH CONDITIONS; P0/P1/P2 нет), отчёты сохранены. Балл B7
   **не начислен**: требуется явное принятие отчёта/условий владельцем (N-03
   лог-лок P3, stack-protector waiver, traversal-ветка Lua fallback P3).
-- **PDAR-001:** остаётся OPEN/P1; выполнены GOG 2ч+ soak (`de3b6ba`, G-106a) и
-  короткие чистые GOG-циклы `a626406`/`2bf5cd2` (G-106d/e), но не выполнены
-  Steam 2.1.5 полный цикл, исходный 101-модовый профиль ESR-076, REPRO на
-  негативном контроле 1.1 и soak на финальном `2bf5cd2`.
-- **Steam 2.1.5:** G-202b — BLOCKED hidden-desktop; G-202c — PARTIAL/BLOCKED:
-  видимый прогон дошёл до ядра/prewarm, но `-UserDir` передан неверно, HUD не
-  появился, DeskDive был переведён оператором в `paused`; нужен чистый повтор с
-  корректным аргументом и локальным управлением. G-202c не PASS.
-- **Остальные ворота:** полная 16-комбинационная матрица, Steam ASI/UE4SS,
+- **PDAR-001:** остаётся OPEN/P1; выполнены GOG 2ч+ soak (`de3b6ba`, G-106a),
+  короткие чистые GOG-циклы `a626406`/`2bf5cd2` (G-106d/e) и видимый цикл Steam
+  2.1.5/UE4SS `AutoShadow=1` (`2bf5cd2`, G-202e), но не выполнены Steam ASI,
+  исходный 101-модовый профиль ESR-076, REPRO на негативном контроле 1.1 и
+  soak на финальном `2bf5cd2`.
+- **Steam 2.1.5:** G-202b — BLOCKED hidden-desktop; G-202c/G-202d — PARTIAL;
+  **G-202e — видимый цикл AutoShadow=1 (UE4SS) PASS** с временным фиксом
+  сигнатур 2.1.5 (исходный восстановлен), 0 ошибок Lua/AOB; остаются Steam ASI,
+  исходный 101-модовый профиль, финальный soak и сверка/восстановление
+  Steam-оригиналов после чужого запуска 17:30:25.
+- **Остальные ворота:** полная 16-комбинационная матрица, Steam ASI/UE4SS soak,
   чистые метрики производительности, пост-простойное закрытие/смена контекста
   G-106c и финальный soak на `2bf5cd2` — NOT RUN/BLOCKED.
 - **Релиз/Nexus/prerelease:** не публиковались; только внутренние CI-артефакты и

@@ -125,7 +125,7 @@
   окружение восстановлено (`*Restored=true`, `Leftovers=[]`,
   `GameAlive=false`), 0 `CleanupErrors`; `turn.lock` освобождён.
 
-## 3. Видимый Steam 2.1.5 / DeskDive (`G-202c`, `G-202d` — частичный результат)
+## 3. Видимый Steam 2.1.5 / DeskDive (`G-202c`, `G-202d`, `G-202e`)
 
 - **Первый запуск (15:44, `a626406`):** прямой запуск `Stalker2-Win64-Shipping.exe`
   с `-UserDir` вызвал Steam `RestartAppIfNecessary` и повторный запуск
@@ -199,10 +199,47 @@
     независимая проверка подтвердила отсутствие runtime/мода,
     `UE4SS.log` 373 560 Б `626aaae8…`, `mods.txt` `ad2a4fd4…`,
     `S2AE.cfg` `bb0ec92e…`, `S2AE.log` `a0b281e1…`, исходные сигнатуры.
-  - **Полный `AutoShadow=1` цикл на Steam 2.1.5 в видимом режиме по-прежнему
-    NOT PASS/BLOCKED** — требуется короткий чистый повтор с prompt-нажатием
-    сразу после старта (и, при необходимости, новым turn-слотом после
-    освобождения очереди другим агентом).**
+  - **На момент G-202d полный `AutoShadow=1` цикл на Steam 2.1.5 не был
+    выполнен; он подтверждён следующим видимым прогоном G-202e (см. ниже).**
+
+- **Повторный видимый Steam-прогон G-202e (`2bf5cd2`,
+  `pda_steam_visible2_UE4SS_a1_s3_d1_20261223-172538`) — PASS для видимого
+  цикла `AutoShadow=1` (UE4SS, Steam 2.1.5 с временным фиксом сигнатур,
+  восстановленным после теста):**
+  - `-UserDir=<path>` передан одним аргументом; ядро `PDA_READY`, 3
+    `PDA_REFLECT_FUNCTION`, 3 строки `[PDA] Native console command bridged`,
+    `PDA_CONTEXT_STABLE manager=37765:1616`, `AUTO_QUEUED controller=284835:82248
+    stable=4`, `PDA_PREWARM_OK 378327:130988`; во время загрузки сохранения
+    `PDA_SHADOW_DEFER hud_not_ready count=0 cap=0 first_id=0x00000000FFFFFFFF
+    fg=1` (корректное ожидание HUD);
+  - после загрузки мира и появления HUD (`live=1`, `PDA_DIAG_OPENVIEWS count=1
+    cap=2 ids=293293:83164 t_s=151`): `SHADOW_BEGIN_3000MS` →
+    **`SHADOW_MODE_FOREGROUND`** → `SHADOW_OPEN_MEMBER 378327:130988` →
+    `PDA_SHADOW_ACTIVE` → `SHADOW_RESTORED reason=closed` → `PDA_SHADOW_DONE`
+    (видимый передний план, не background); 0 `PDA_CONFLICT`/`PDA_SHADOW_TIMEOUT`;
+  - `UE4SS.log` (121 523 Б): `ProcessLocalScriptFunction address` найден
+    (17:25:44), 0 `Unable to find AOB`, 0 `Ref was not function`/`SNAPSHOT_ERROR`/
+    ошибок `main.lua`/`lua_pcall`/`ACCESS_VIOLATION`; три строки моста команд;
+  - одиночное видимое нажатие `P` через DeskDive перевело титульный экран в
+    загрузку сохранения; видимая игровая сцена и HUD присутствовали
+    (скриншот DeskDive);
+  - остановка выполнена после успешного цикла: `DeskDive session_stop`
+    (`terminated`), затем остановлен собственный MCP-процесс `4276`, только
+    после этого создан `stop`-файл; скрипт остановил игру, скопировал evidence
+    и восстановил окружение; `turn.lock` освобождён в 17:30:10;
+  - `EnvRestored=true`, `SavedOriginalUnchanged=true`, `RuntimeClean=true`,
+    `Leftovers=[]`, `CleanupErrors=[]`, `Errors=[]`; на момент завершения
+    скрипта runtime/мод отсутствовали, логи/конфиги/сигнатуры восстановлены из
+    backup. **Примечание:** в 17:30:25, уже после освобождения нашего
+    `turn.lock`, другой агент (`OpenCode-ESR-Bridge`, `D:\ESR-ZBR-Test\...`)
+    запустил `Stalker2.exe` из Steam-установки без `-UserDir`; это уже вне
+    нашего слота и могло снова изменить Steam-логи/`Saved` — наш backup
+    оригиналов сохранён в `workdir\backup`, проверка/восстановление должны быть
+    выполнены после завершения чужого слота (не вмешиваясь в его процессы).
+  - **Итог G-202e: видимый полный теневой цикл `AutoShadow=1` в Steam 2.1.5
+    (UE4SS) подтверждён.** Остаются отдельные ворота: Steam ASI, исходный
+    101-модовый профиль ESR-076, полная 16-комбинационная матрица и финальный
+    soak на `2bf5cd2`.**
 
 ## 4. Ограничения, блокеры и следующий шаг
 
@@ -212,13 +249,15 @@
 - **D04:** PASS WITH CONDITIONS (для `2bf5cd2`); ожидается принятие отчёта и
   условий владельцем (лог-лок P3, waiver stack protector, покрытие traversal-ветки
   Lua); 1 балл не начислен.
-- **Steam 2.1.5:** частичный положительный результат (фикс сигнатур, загрузка
-  мода, native core, reflection, context, prewarm, три строки моста в G-202d,
-  корректный `-UserDir`); полный игровой цикл `AutoShadow=1` требует повторного
-  чистого видимого прогона с нажатием клавиши сразу после появления титульного
-  экрана. G-202c/G-202d — PARTIAL/BLOCKED, не PASS. Окружение обоих прогонов
-  полностью восстановлено (219/219 файлов манифеста, исходные логи/сигнатуры,
-  runtime удалён). PDAR-017 закрыт после G-106h (Issue #3 закрыт).
+- **Steam 2.1.5:** **G-202e — PASS для видимого цикла `AutoShadow=1` (UE4SS,
+  `SHADOW_MODE_FOREGROUND`, 0 ошибок Lua/AOB, временный фикс сигнатур 2.1.5
+  восстановлен)**; `-UserDir` одним аргументом, мост команд ×3, полный
+  `PDA_PREWARM_OK`→`PDA_SHADOW_DONE`. G-202c/G-202d остаются PARTIAL/BLOCKED
+  историческими прогонами; Steam ASI, исходный 101-модовый профиль, полная
+  матрица и финальный soak — впереди. `turn.lock` освобождён; после нашего
+  восстановления другой агент запустил Steam-игру вне нашего слота — требуется
+  последующая сверка/восстановление оригиналов из `workdir\backup` после его
+  завершения. PDAR-017 закрыт после G-106h (Issue #3 закрыт).
 - **Независимая security-ревизия:** выполнена (Muse Ember 1.1), не заменяет
   игровые ворота. Релиз/Nexus/prerelease не публиковались; полная
   16-комбинационная матрица и финальный soak не выполнены.
