@@ -7,12 +7,17 @@ local function core_dll_path()
     if src:sub(1, 1) == "@" then src = src:sub(2) end
     local prefix = src:match("^(.*)[/\\][Uu][Ee]4[Ss][Ss][/\\][Mm][Oo][Dd][Ss][/\\][^/\\]+[/\\][Ss][Cc][Rr][Ii][Pp][Tt][Ss][/\\][^/\\]+$")
     if prefix and prefix ~= "" then return prefix .. "\\PDANativeCore.dll" end
-    return "PDANativeCore.dll"
+    return nil
 end
 
 local function bind_native_command(symbol)
     if type(package) ~= "table" or type(package.loadlib) ~= "function" then return nil end
-    local ok, fn = pcall(package.loadlib, core_dll_path(), symbol)
+    local path = core_dll_path()
+    if not path then
+        print("[PDA] Native core path unavailable: unexpected script location\n")
+        return nil
+    end
+    local ok, fn = pcall(package.loadlib, path, symbol)
     if ok and type(fn) == "function" then return fn end
     return nil
 end

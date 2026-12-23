@@ -19,6 +19,16 @@ typedef struct {
     int present;              /* 1 = file found, 0 = defaults */
 } PdaConfig;
 
+/* Bounded path join check: dir_len + tail_len must fit with terminating NUL. */
+int pda_path_join_fits(unsigned dir_len, unsigned tail_len, unsigned cap);
+
+/* Active shadow window scheduler failure deadline (bounded retry). */
+#define PDA_ACTIVE_SCHED_GIVEUP_MS 15000u
+int pda_active_sched_should_abort(pda_u64 now_ms, pda_u64 first_fail_ms, unsigned failures);
+
+/* After a scheduler timeout wait: 1 only when wrapper can no longer use job_*. */
+int pda_schedule_timeout_can_clear(int state, int cancel_attempted, int cancel_ok);
+
 void pda_config_defaults(PdaConfig* out);
 /* Parses data-only config; never executes content. Returns 1 when accepted. */
 int pda_parse_config(const char* text, unsigned len, PdaConfig* out);

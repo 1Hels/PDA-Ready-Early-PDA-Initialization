@@ -4,6 +4,24 @@
 static int pda_is_space(char c) { return c == ' ' || c == '\t'; }
 static int pda_is_digit(char c) { return c >= '0' && c <= '9'; }
 
+int pda_path_join_fits(unsigned dir_len, unsigned tail_len, unsigned cap) {
+    if (cap == 0) return 0;
+    if (dir_len >= cap || tail_len >= cap) return 0;
+    return (dir_len + tail_len) < cap;
+}
+
+int pda_active_sched_should_abort(pda_u64 now_ms, pda_u64 first_fail_ms, unsigned failures) {
+    if (failures < 3u) return 0;
+    if (now_ms < first_fail_ms) return 0;
+    return (now_ms - first_fail_ms) >= (pda_u64)PDA_ACTIVE_SCHED_GIVEUP_MS;
+}
+
+int pda_schedule_timeout_can_clear(int state, int cancel_attempted, int cancel_ok) {
+    if (state == 3) return 1;
+    if (state == 1 && cancel_attempted && cancel_ok) return 1;
+    return 0;
+}
+
 void pda_config_defaults(PdaConfig* out) {
     if (!out) return;
     out->auto_shadow = 0;

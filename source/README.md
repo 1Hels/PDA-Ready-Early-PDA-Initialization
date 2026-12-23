@@ -53,8 +53,8 @@ private; `/user/repos?affiliation=owner,collaborator,organization_member`):
   только как исторический baseline; его профиль-гейт по SHA256 EXE (GOG 2.1.0 и
   Steam 2.1.1) не поддерживает Steam 2.1.5 и не используется в 1.2.
 - Декомпозиция поведения 1.1 задокументирована в `docs/ARCHITECTURE.md` и
-  учтена в `pda_core.c` (CAS-вставка в OpenViews, слот 1, счётчик 1→2→1,
-  проверки контекста/ввода, fail-closed конфликты).
+  учтена в `pda_core.c` (проверенная запись на game-thread в OpenViews, слот 1,
+  счётчик 1→2→1, проверки контекста/ввода, fail-closed конфликты).
 
 ## План дальнейших этапов
 

@@ -186,6 +186,25 @@ static void test_commands(void) {
     CHECK(pda_plan_command_abort(NULL, &r) == PDA_CMD_ACTION_REFUSE);
 }
 
+static void test_scheduler_helpers(void) {
+    CHECK(pda_path_join_fits(970u, 53u, 1024u) == 1);
+    CHECK(pda_path_join_fits(971u, 53u, 1024u) == 0);
+    CHECK(pda_path_join_fits(0u, 0u, 1u) == 1);
+    CHECK(pda_path_join_fits(0u, 0u, 0u) == 0);
+    CHECK(pda_path_join_fits(1024u, 0u, 1024u) == 0);
+    CHECK(pda_active_sched_should_abort(100000ULL, 90000ULL, 2u) == 0);
+    CHECK(pda_active_sched_should_abort(104999ULL, 90000ULL, 3u) == 0);
+    CHECK(pda_active_sched_should_abort(105000ULL, 90000ULL, 3u) == 1);
+    CHECK(pda_active_sched_should_abort(100000ULL, 100001ULL, 5u) == 0);
+    CHECK(pda_active_sched_should_abort(200000ULL, 100000ULL, 0u) == 0);
+    CHECK(pda_schedule_timeout_can_clear(3, 0, 0) == 1);
+    CHECK(pda_schedule_timeout_can_clear(1, 1, 1) == 1);
+    CHECK(pda_schedule_timeout_can_clear(1, 1, 0) == 0);
+    CHECK(pda_schedule_timeout_can_clear(1, 0, 0) == 0);
+    CHECK(pda_schedule_timeout_can_clear(2, 1, 0) == 0);
+    CHECK(pda_schedule_timeout_can_clear(2, 1, 1) == 0);
+}
+
 int main(void) {
     test_config();
     test_shadow_plan();
@@ -193,6 +212,7 @@ int main(void) {
     test_restore_plan();
     test_commands();
     test_patterns();
+    test_scheduler_helpers();
     printf("HOST POLICY TESTS: %d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;
 }

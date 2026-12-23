@@ -88,11 +88,19 @@ static H logf = (H)-1;
 static H core_module = 0;
 static H self_process = 0;
 
+static volatile long log_lock = 0;
 static void log_raw(const char* s, D n) {
-    if (logf != (H)-1) {
+    int spins = 0;
+    if (logf == (H)-1 || !s || !n) return;
+    while (!atom_cas_long(&log_lock, 0, 1)) {
+        if (++spins >= 200000) return;
+        Sleep(0);
+    }
+    {
         D w = 0;
         (void)WriteFile(logf, s, n, &w, 0);
     }
+    atom_store_long(&log_lock, 0);
 }
 static void str(const char* s) {
     D n = 0;
@@ -150,6 +158,12 @@ static int code_page(u64 a) {
     if (VirtualQuery((const void*)a, &m, sizeof(m)) != sizeof(m)) return 0;
     return m.state == 0x1000 && !(m.protect & 0x101) && (m.protect & 0xF0) != 0;
 }
+static int protect_same(u64 a, D expected) {
+    MemInfo m;
+    if (!a) return 0;
+    if (VirtualQuery((const void*)a, &m, sizeof(m)) != sizeof(m)) return 0;
+    return m.protect == expected;
+}
 
 /* ---------- discovery ---------- */
 static const char PAT_TICK[] =
@@ -201,7 +215,7 @@ static int scan_one_section(const PdaPattern* p, u64 base, u32 sec_rva, u32 sec_
         u32 i;
         if (read > sec_size - pos) read = sec_size - pos;
         if (!rd(base + sec_rva + pos, local, read)) return 0;
-        for (i = 0; i + p->len <= read; i++) {
+        for (i = 0; i < step && i + p->len <= read; i++) {
             u32 at;
             if (local[i + p->anchor] != p->bytes[p->anchor]) continue;
             if (!pda_pattern_match_at(p, local + i)) continue;
@@ -408,6 +422,16 @@ static int valid_binding(const Binding* b) {
     return 1;
 }
 
+static void field_binding(const char* name, const Binding* b) {
+    str(name);
+    if (!b || !b->obj) {
+        str("-");
+    } else {
+        dec_u((u64)b->index); str(":"); dec_u((u64)b->serial);
+    }
+    str("\r\n");
+}
+
 /* Identity check for template/CDO objects (ClassDefaultObject carries
    RF_ClassDefaultObject, which valid_binding intentionally rejects). */
 static int object_identity_ok(u64 o) {
@@ -539,7 +563,7 @@ static int read_ascii_file(const W* path, char* out, D max_len, D* got_out) {
 }
 static void load_config_from_dir(void) {
     W base[1024], path[1024];
-    D n = GetModuleFileNameW(core_module, base, 1024), i, j, len;
+    D n = GetModuleFileNameW(core_module, base, 1024), i, j, len, clen;
     char buf[4098];
     D got = 0;
     int have = 0, ci;
@@ -554,9 +578,16 @@ static void load_config_from_dir(void) {
     if (!n) { cfg.valid = 0; return; }
     base[n] = 0;
     for (ci = 0; ci < 2 && !have; ci++) {
+        clen = 0;
+        while (candidates[ci][clen]) clen++;
+        if (!pda_path_join_fits((unsigned)n, (unsigned)clen, 1024u)) {
+            str("PDA_CONFIG_PATH_REJECT\r\n");
+            cfg.valid = 0;
+            return;
+        }
         len = n;
         for (i = 0; i < n; i++) path[i] = base[i];
-        for (j = 0; candidates[ci][j]; j++) path[len++] = (W)(unsigned char)candidates[ci][j];
+        for (j = 0; j < clen; j++) path[len++] = (W)(unsigned char)candidates[ci][j];
         path[len] = 0;
         if (read_ascii_file(path, buf, sizeof(buf) - 1, &got)) {
             have = 1;
@@ -991,10 +1022,10 @@ static void scan_finish_pass(void) {
             if (!live_valid || !snapshot_same(&s, &live_snap)) {
                 live_snap = s; live_valid = 1;
                 log_raw("PDA_CONTEXT_STABLE ", 19);
-                field("manager=", s.manager.obj);
-                field("controller=", s.controller.obj);
-                field("pawn=", s.pawn.obj);
-                field("engine=", s.engine.obj);
+                field_binding("manager=", &s.manager);
+                field_binding("controller=", &s.controller);
+                field_binding("pawn=", &s.pawn);
+                field_binding("engine=", &s.engine);
             }
         }
     } else {
@@ -1111,6 +1142,8 @@ typedef struct {
     int prewarm_attempts;
     int sched_defer_logged;
     int abort_requested;
+    u64 active_fail_since;
+    unsigned active_fail_count;
     char reason[64];
     int conflict_logged;
 } Shadow;
@@ -1189,12 +1222,32 @@ static int find_tick_slot(u64 engine_obj, u64* slot_out, int* count_out, int* la
 static u64 tick_fn_to_u64(TickFn f) { u64 v = 0; mem_copy_p(&v, &f, sizeof(v)); return v; }
 static TickFn u64_to_tick_fn(u64 v) { TickFn f = 0; mem_copy_p(&f, &v, sizeof(f)); return f; }
 
+static int restore_tick_slot(u64 slot, u64 original, u64 wrapper, D old_prot) {
+    D tmp = 0;
+    if (!VirtualProtect((void*)slot, 8, 4, &tmp)) { str("PDA_TICK_RESTORE_PROTECT_FAIL\r\n"); return 0; }
+    if (qv(slot) == wrapper) {
+        *(volatile u64*)slot = original;
+    } else if (qv(slot) != original) {
+        str("PDA_TICK_RESTORE_REJECT\r\n");
+        return 0;
+    }
+    if (!VirtualProtect((void*)slot, 8, old_prot, &tmp)) { str("PDA_TICK_RESTORE_PROTECT_FAIL\r\n"); return 0; }
+    if (!protect_same(slot, old_prot) || qv(slot) != original) {
+        str("PDA_TICK_RESTORE_REJECT\r\n");
+        return 0;
+    }
+    return 1;
+}
+
 static int schedule_job(void (*fn)(void), const Binding* engine_b, int timeout_ms) {
     u64 slot = 0, now = 0, deadline, wrapper = 0;
     D prot = 0;
     int i, waited_run = 0, attempt, count = 0, last = -1;
+    int cancel_attempted = 0, cancel_ok = 0;
+    long st;
     if (atom_load_long(&hook_quarantined)) return -1;
     if (!engine_b || !valid_binding(engine_b)) return -1;
+    if (atom_load_long(&job_state) != 0) return -1;
     for (attempt = 0; attempt < 5; attempt++) {
         count = 0; last = -1;
         if (find_tick_slot(engine_b->obj, &slot, &count, &last)) break;
@@ -1210,39 +1263,76 @@ static int schedule_job(void (*fn)(void), const Binding* engine_b, int timeout_m
     tick_original_fn = u64_to_tick_fn(tick_original);
     wrapper = tick_fn_to_u64(pda_tick_wrapper);
     job_fn = fn; job_result = -1;
-    atom_store_long(&job_state, 1);
-    if (!VirtualProtect((void*)slot, 8, 4, &prot)) { str("PDA_TICK_PROTECT_FAIL\r\n"); atom_store_long(&job_state, 0); return -1; }
+    if (!VirtualProtect((void*)slot, 8, 4, &prot)) {
+        str("PDA_TICK_PROTECT_FAIL\r\n");
+        job_fn = 0; tick_original_fn = 0;
+        return -1;
+    }
     if (qv(slot) != tick_original) {
-        D tmp = 0; (void)VirtualProtect((void*)slot, 8, prot, &tmp);
-        str("PDA_TICK_SLOT_CHANGED\r\n"); atom_store_long(&job_state, 0); return -1;
+        D tmp = 0;
+        if (!VirtualProtect((void*)slot, 8, prot, &tmp) || !protect_same(slot, prot)) {
+            str("PDA_TICK_RESTORE_PROTECT_FAIL\r\n");
+            atom_store_long(&hook_quarantined, 1);
+        }
+        str("PDA_TICK_SLOT_CHANGED\r\n");
+        job_fn = 0; tick_original_fn = 0;
+        return -1;
     }
     *(volatile u64*)slot = wrapper;
-    { D tmp = 0; (void)VirtualProtect((void*)slot, 8, prot, &tmp); }
+    {
+        D tmp = 0;
+        if (!VirtualProtect((void*)slot, 8, prot, &tmp) || !protect_same(slot, prot)) {
+            str("PDA_TICK_RESTORE_PROTECT_FAIL\r\n");
+            if (qv(slot) == wrapper) *(volatile u64*)slot = tick_original;
+            atom_store_long(&hook_quarantined, 1);
+            job_fn = 0; tick_original_fn = 0;
+            return -1;
+        }
+    }
+    atom_store_long(&job_state, 1);
     deadline = GetTickCount64() + (u64)(timeout_ms > 0 ? timeout_ms : 3000);
     for (i = 0; i < 200000; i++) {
-        long st = atom_load_long(&job_state);
+        st = atom_load_long(&job_state);
         now = GetTickCount64();
         if (st == 3) break;
-        if (st == 1 && now >= deadline) { (void)atom_cas_long(&job_state, 1, 3); break; }
+        if (st == 1 && now >= deadline) {
+            cancel_attempted = 1;
+            cancel_ok = atom_cas_long(&job_state, 1, 3);
+            if (cancel_ok) { st = 3; break; }
+            st = atom_load_long(&job_state);
+            if (st == 3) break;
+        }
         if (st == 2 && now >= deadline && !waited_run) { waited_run = 1; deadline = now + 5000ULL; }
         if (st == 2 && now >= deadline) break;
         Sleep(1);
     }
-    if (atom_load_long(&job_state) == 1) (void)atom_cas_long(&job_state, 1, 3);
-    if (!VirtualProtect((void*)slot, 8, 4, &prot)) {
-        atom_store_long(&hook_quarantined, 1); str("PDA_TICK_RESTORE_PROTECT_FAIL\r\n");
-    } else {
-        if (qv(slot) == wrapper) *(volatile u64*)slot = tick_original;
-        {
-            D tmp = 0;
-            if (!VirtualProtect((void*)slot, 8, prot, &tmp) || qv(slot) != tick_original) {
-                atom_store_long(&hook_quarantined, 1); str("PDA_TICK_RESTORE_REJECT\r\n");
-            }
-        }
+    st = atom_load_long(&job_state);
+    if (st == 1) {
+        cancel_attempted = 1;
+        cancel_ok = atom_cas_long(&job_state, 1, 3);
+        st = atom_load_long(&job_state);
+        if (cancel_ok) st = 3;
     }
-    atom_store_long(&job_state, 0);
-    job_fn = 0; tick_original_fn = 0;
-    return job_result;
+    if (!pda_schedule_timeout_can_clear((int)st, cancel_attempted, cancel_ok)) {
+        /* Wrapper may still be using job_fn/tick_original_fn: never rewrite
+           those globals or reuse the scheduler; restore slot and quarantine. */
+        str("PDA_TICK_TIMEOUT_INFLIGHT\r\n");
+        atom_store_long(&hook_quarantined, 1);
+        (void)restore_tick_slot(slot, tick_original, wrapper, prot);
+        return -1;
+    }
+    if (!restore_tick_slot(slot, tick_original, wrapper, prot)) {
+        atom_store_long(&hook_quarantined, 1);
+        atom_store_long(&job_state, 0);
+        job_fn = 0; tick_original_fn = 0;
+        return -1;
+    }
+    {
+        int result = job_result;
+        atom_store_long(&job_state, 0);
+        job_fn = 0; tick_original_fn = 0;
+        return result;
+    }
 }
 
 /* ---------- OpenViews reader ---------- */
@@ -1404,14 +1494,17 @@ static void diagnostics_update(void) {
     }
 }
 
-static int cas_u64(u64 addr, u64 expect, u64 desired) {
+/* Verified target writes (read-check-write-readback) executed inside the
+   game-thread job; not hardware-atomic CAS, callers must hold game-thread
+   exclusivity via the validated Tick job. */
+static int write_verified_u64(u64 addr, u64 expect, u64 desired) {
     u64 cur = 0, back = 0;
     if (!rd(addr, &cur, 8) || cur != expect) return 0;
     if (!wr(addr, &desired, 8)) return 0;
     if (!rd(addr, &back, 8) || back != desired) return 0;
     return 1;
 }
-static int cas_u32(u64 addr, u32 expect, u32 desired) {
+static int write_verified_u32(u64 addr, u32 expect, u32 desired) {
     u32 cur = 0, back = 0;
     if (!rd(addr, &cur, 4) || cur != expect) return 0;
     if (!wr(addr, &desired, 4)) return 0;
@@ -1419,7 +1512,9 @@ static int cas_u32(u64 addr, u32 expect, u32 desired) {
     return 1;
 }
 static int binding_is_pda_view(const Binding* b) {
-    return classify_class(b->cls) == CT_PDAVIEW || derives(b->cls, "W_PDABookView_C");
+    /* Game-thread job path uses uncached class-name traversal, keeping the
+       worker-only class cache free of cross-thread writes. */
+    return b && derives(b->cls, "W_PDABookView_C");
 }
 static int query_foreground(void) {
     H w = GetForegroundWindow();
@@ -1441,7 +1536,27 @@ static int query_input_idle(u32* dwtime_out, u32* idle_out) {
 static void set_conflict(const char* msg) {
     str(msg); str("\r\n");
     sh.state = SH_CONFLICT;
+    sh.abort_requested = 0;
+    sh.active_fail_since = 0;
+    sh.active_fail_count = 0;
     job_result = 0;
+}
+
+static void active_sched_fail(u64 now) {
+    if (!sh.active_fail_since) sh.active_fail_since = now;
+    sh.active_fail_count++;
+    if (pda_active_sched_should_abort(now, sh.active_fail_since, sh.active_fail_count)) {
+        sh.state = SH_CONFLICT;
+        sh.abort_requested = 0;
+        sh_run_seconds = 0;
+        manual_pending_seconds = 0;
+        if (!sh.conflict_logged) {
+            sh.conflict_logged = 1;
+            str("SHADOW_CONFLICT_SCHEDULE_TIMEOUT_EXIT_GAME\r\n");
+            str("PDA_CONFLICT_DISABLED\r\n");
+        }
+    }
+    if (sh.state == SH_ACTIVE) sh.next_tick_at = now + 100ULL;
 }
 
 /* job actions */
@@ -1461,7 +1576,16 @@ static void job_prewarm(void) {
     __try {
         result = ((u64 (*)(u64, int))(image_base + eng.fn_rva))(sh.ctx.manager.obj, (int)PDA_VIEW_ID_PDA);
     } __except (1) { exc = 1; result = 0; }
-    str("CALL_RETURN "); hex_u(result); str("\r\n");
+    str("CALL_RETURN ");
+    {
+        Binding cb;
+        if (result && capture_binding(result, &cb)) {
+            dec_u((u64)cb.index); str(":"); dec_u((u64)cb.serial);
+        } else {
+            str("-");
+        }
+    }
+    str("\r\n");
     if (exc || !result) {
         if (!exc && sh.prewarm_attempts < 20) {
             str("PDA_PREWARM_CLASS_PENDING attempt="); dec_u((u64)sh.prewarm_attempts); str("\r\n");
@@ -1478,7 +1602,7 @@ static void job_prewarm(void) {
         }
     }
     sh.target = tb; sh.target_obj = tb.obj;
-    str("PDA_PREWARM_OK "); hex_u(result); str("\r\n");
+    str("PDA_PREWARM_OK "); dec_u((u64)tb.index); str(":"); dec_u((u64)tb.serial); str("\r\n");
     job_result = 1;
 }
 
@@ -1502,8 +1626,8 @@ static int do_restore(const char* reason) {
         }
     }
     /* count back 2 -> 1 first, then spare slot target -> old */
-    if (!cas_u32(sh.ctx.manager.obj + off + 8, 2, 1)) { set_conflict("SHADOW_CONFLICT_COUNT_RESTORE_EXIT_GAME"); return 0; }
-    if (!cas_u64(sh.data_ptr + 8, sh.target_obj, sh.spare_old)) { set_conflict("SHADOW_CONFLICT_SLOT_RESTORE_EXIT_GAME"); return 0; }
+    if (!write_verified_u32(sh.ctx.manager.obj + off + 8, 2, 1)) { set_conflict("SHADOW_CONFLICT_COUNT_RESTORE_EXIT_GAME"); return 0; }
+    if (!write_verified_u64(sh.data_ptr + 8, sh.target_obj, sh.spare_old)) { set_conflict("SHADOW_CONFLICT_SLOT_RESTORE_EXIT_GAME"); return 0; }
     {
         OvSnap post;
         if (!read_openviews(&sh.ctx.manager, &off, &post, 0) || !post.header_ok || !post.entries_ok ||
@@ -1584,9 +1708,9 @@ static void job_start(void) {
     sh.fg_mode = fg;
     sh.data_ptr = ov.data_ptr; sh.hud_obj = ov.hud_obj; sh.spare_old = ov.spare_old; sh.capacity = ov.capacity;
     sh.openviews_prop_off = off; sh.ov_cls = sh.ctx.manager.cls; sh.ov_prop_known = 1;
-    if (!cas_u64(sh.data_ptr + 8, sh.spare_old, sh.target_obj)) { set_conflict("SHADOW_CONFLICT_INSERT_SLOT_EXIT_GAME"); return; }
-    if (!cas_u32(sh.ctx.manager.obj + off + 8, 1, 2)) {
-        (void)cas_u64(sh.data_ptr + 8, sh.target_obj, sh.spare_old);
+    if (!write_verified_u64(sh.data_ptr + 8, sh.spare_old, sh.target_obj)) { set_conflict("SHADOW_CONFLICT_INSERT_SLOT_EXIT_GAME"); return; }
+    if (!write_verified_u32(sh.ctx.manager.obj + off + 8, 1, 2)) {
+        (void)write_verified_u64(sh.data_ptr + 8, sh.target_obj, sh.spare_old);
         set_conflict("SHADOW_CONFLICT_INSERT_COUNT_EXIT_GAME"); return;
     }
     {
@@ -1604,7 +1728,7 @@ static void job_start(void) {
         str(secs == 5u ? "SHADOW_BEGIN_5000MS\r\n" : "SHADOW_BEGIN_3000MS\r\n");
     }
     str("SHADOW_MODE_"); str(fg == 1 ? "FOREGROUND\r\n" : "BACKGROUND\r\n");
-    str("SHADOW_OPEN_MEMBER "); hex_u(sh.target_obj); str("\r\n");
+    str("SHADOW_OPEN_MEMBER "); dec_u((u64)sh.target.index); str(":"); dec_u((u64)sh.target.serial); str("\r\n");
     job_result = 1;
 }
 
@@ -1737,7 +1861,7 @@ static void shadow_worker_step(u64 now) {
             sh.prewarm_asset_attempted = 0; sh.prewarm_attempts = 0;
             sh.sched_defer_logged = 0;
             sh.delay_until = 0; sh.retry_deadline = now + 30000ULL; sh.next_tick_at = 0;
-            str("AUTO_QUEUED controller="); hex_u(sh.ctx.controller.obj);
+            str("AUTO_QUEUED controller="); dec_u((u64)sh.ctx.controller.index); str(":"); dec_u((u64)sh.ctx.controller.serial);
             str(" stable="); dec_u(stable_passes);
             if (sh_run_seconds) { str(" manual_seconds="); dec_u((u64)sh_run_seconds); }
             str("\r\n");
@@ -1786,6 +1910,8 @@ static void shadow_worker_step(u64 now) {
             if (r == 1) {
                 sh.state = SH_ACTIVE;
                 sh.next_tick_at = now + 100ULL;
+                sh.active_fail_since = 0;
+                sh.active_fail_count = 0;
                 str("PDA_SHADOW_ACTIVE\r\n");
             } else if (sh.state == SH_CONFLICT) {
                 sh_run_seconds = 0; manual_pending_seconds = 0;
@@ -1805,12 +1931,12 @@ static void shadow_worker_step(u64 now) {
                 if (r == 1) {
                     str("PDA_SHADOW_ABORTED\r\n");
                     sh.abort_requested = 0; sh_run_seconds = 0; manual_pending_seconds = 0;
-                    sh.state = SH_IDLE; scan_restart();
+                    sh.state = SH_IDLE; sh.active_fail_since = 0; sh.active_fail_count = 0; scan_restart();
                 } else if (sh.state == SH_CONFLICT) {
                     sh.abort_requested = 0; sh_run_seconds = 0; manual_pending_seconds = 0;
                     if (!sh.conflict_logged) { sh.conflict_logged = 1; str("PDA_CONFLICT_DISABLED\r\n"); }
                 } else {
-                    sh.next_tick_at = now + 100ULL;
+                    active_sched_fail(now);
                 }
             }
             return;
@@ -1822,15 +1948,17 @@ static void shadow_worker_step(u64 now) {
             if (r == 1) {
                 str("PDA_SHADOW_DONE\r\n");
                 sh.state = SH_IDLE; sh_run_seconds = 0; manual_pending_seconds = 0; sh.abort_requested = 0;
+                sh.active_fail_since = 0; sh.active_fail_count = 0;
                 scan_restart();
             } else if (r == 2) {
+                sh.active_fail_since = 0; sh.active_fail_count = 0;
                 sh.next_tick_at = now + 100ULL;
             } else if (sh.state == SH_CONFLICT) {
                 sh_run_seconds = 0; manual_pending_seconds = 0;
                 if (!sh.conflict_logged) { sh.conflict_logged = 1; str("PDA_CONFLICT_DISABLED\r\n"); }
             } else {
-                /* job queue/timeout without conflict: retry tick shortly */
-                sh.next_tick_at = now + 100ULL;
+                /* bounded retry on scheduler/job failure */
+                active_sched_fail(now);
             }
         }
         return;
@@ -1894,7 +2022,6 @@ static int worker_init(void) {
     str("PDA_ADAPTER="); str(atom_load_long(&core_adapter) == 1 ? "ASI" : "UE4SS"); str("\r\n");
     str("PDA_LOG_FILE=PDAReady.log\r\n");
     if (!image_base) { str("PDA_REJECT executable image\r\n"); return 0; }
-    field("base=", image_base);
     if (!discover_engine()) return 0;
     {
         int layout = wait_layout();

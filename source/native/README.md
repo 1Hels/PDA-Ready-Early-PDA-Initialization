@@ -36,8 +36,9 @@
   `ShadowSeconds=3`, `Diagnostics=0`).
 - `*.def`, `win_support.s`, `build.sh` — кросс-сборка Clang/LLD под Windows x64
   (Ubuntu CI); допускается сборка MSVC вручную.
-- `tests/test_policy.c`, `tests/run_host_tests.sh` — 73 host-проверки
-  (включая политику ручных команд).
+- `tests/test_policy.c`, `tests/run_host_tests.sh` — 89 host-проверок
+  (политика конфига/команд/плана вставки-восстановления, паттернов, границ
+  путей и дедлайнов планировщика).
 
 ## Динамическое разрешение (без привязки к версии игры)
 
@@ -113,12 +114,16 @@ target. После разрешения ядро проверяет layout GUObj
    целевой вид валиден и не открыт реально. Ожидание готовности HUD ограничено
    (120 с, повтор каждые 250 мс); при отсутствии HUD — таймаут без записи в
    память.
-4. Вставка: CAS слота 1 (`old spare -> target`), затем CAS count (`1 -> 2`);
-   при ошибке/несовпадении — `SHADOW_CONFLICT_*` и запрет дальнейших записей.
+4. Вставка: проверенная запись на game-thread (read-check-write-readback)
+   слота 1 (`old spare -> target`), затем count (`1 -> 2`); это не аппаратный
+   CAS, эксклюзивность обеспечивается game-thread job. При ошибке/расхождении —
+   `SHADOW_CONFLICT_*` и запрет дальнейших записей.
 5. Окно 3/5 с: проверка контекста, `OpenViews`, foreground/ввода; при
-   контексте/вводе/завершении — восстановление: CAS count (`2 -> 1`), затем
-   CAS слота 1 (`target -> old spare`), проверка структуры; любое расхождение —
-   конфликт/отказ.
+   контексте/вводе/завершении — восстановление: проверенная запись count
+   (`2 -> 1`), затем слота 1 (`target -> old spare`), проверка структуры;
+   любое расхождение — конфликт/отказ. Постоянный отказ планировщика/abort
+   ограничен дедлайном (≥3 попыток и ≥15 с) и переводит состояние в
+   `SHADOW_CONFLICT_SCHEDULE_TIMEOUT_EXIT_GAME`/`PDA_CONFLICT_DISABLED`.
 6. `AutoShadow=0` — автоматическое окно не запускается, `fn(manager,10)` не
    вызывается и `OpenViews` не изменяется; ядро продолжает только чтение
    реестра для готовности контекста/reflection и ручных команд.
@@ -160,6 +165,20 @@ target. После разрешения ядро проверяет layout GUObj
   (включая HUD/КПК). Это позволяет проверить, пересоздаёт ли игра экземпляр
   КПК при повторных открытиях и после длительного времени; логика теневого
   окна и проверки безопасности не меняется.
+- Строки контекста/цели/возвращённого вида (`PDA_CONTEXT_STABLE`,
+  `CALL_RETURN`, `PDA_PREWARM_OK`, `SHADOW_OPEN_MEMBER`, `AUTO_QUEUED`) пишут
+  `index:serial`, а не абсолютные адреса памяти; `base=` не логируется.
+- Дедлайн активного окна: при постоянном отказе планировщика/abort (≥3 попыток
+  и ≥15 с) состояние переходит в терминальный
+  `SHADOW_CONFLICT_SCHEDULE_TIMEOUT_EXIT_GAME`/`PDA_CONFLICT_DISABLED`.
+- При таймауте задачи в полёте (`job_state==2` или гонка с враппером)
+  планировщик не очищает `job_*`/`tick_original_fn` и уходит в quarantine
+  (`PDA_TICK_TIMEOUT_INFLIGHT`), исключая параллельное переиспользование
+  глобальных слотов; защита страницы проверяется после восстановления.
+- Путь конфига проверяется на вместимость с NUL до копирования
+  (`PDA_CONFIG_PATH_REJECT` при переполнении).
+- `ue4ss_main.lua` загружает ядро только по абсолютному script-relative пути;
+  при неожиданном расположении мост отказывается от загрузки голого имени DLL.
 - Все ответы команд и диагностика пишутся в `PDAReady.log` (не в игровую
   консоль); факт регистрации/ошибки моста видны в `UE4SS.log` как
   `[PDA] Native console command bridged: ...`.
@@ -177,22 +196,26 @@ target. После разрешения ядро проверяет layout GUObj
 ## Сборка и проверки
 
 ```bash
-bash source/native/tests/run_host_tests.sh   # 73 host-проверки
+bash source/native/tests/run_host_tests.sh   # 89 host-проверок
 bash source/native/build.sh            # выход: dist/native/{win64,stage-asi,stage-ue4ss}
 python3 tools/verify_native_build.py dist/native
 ```
 
 `build.sh` требует `clang`, `lld-link` (LLVM) и собирает PE32+ x64 без CRT
-(`/nodefaultlib`). `verify_native_build.py` проверяет PE, экспорты
-`PDA_StartWithEdition`/`PDA_Status`/`PDA_Start` и Lua-мост
+(`/nodefaultlib`). Stack protector намеренно отключён (`-fno-stack-protector`),
+т.к. freestanding-бинарники без CRT не имеют runtime stack-cookie; это
+компенсируется явными проверками границ (включая путь конфига) и будет
+пересмотрено вместе с self-contained canary при развитии ядра. GitHub Actions
+в `ci.yml` закреплены по полным commit SHA. `verify_native_build.py` проверяет
+PE, экспорты `PDA_StartWithEdition`/`PDA_Status`/`PDA_Start` и Lua-мост
 `PDA_LuaShadowTest3/5`/`PDA_LuaShadowAbort`, импорт `PDANativeCore.dll` в
 ASI, `luaopen_PDABootstrap` в bootstrap, отсутствие хеш-гейта/BCrypt,
-версионный маркер, маркеры команд/диагностики, совпадение ядра в двух
-редакциях и точные layout стадий с корнем `Stalker2/`.
+версионный маркер, маркеры команд/диагностики/безопасности, совпадение ядра
+в двух редакциях и точные layout стадий с корнем `Stalker2/`.
 
 ## Статус
 
-- **Сделано:** исходники, сборка в CI (clang/lld), 73 host-проверки,
+- **Сделано:** исходники, сборка в CI (clang/lld), 89 host-проверок,
   верификация артефактов, обе редакции (ASI/UE4SS) с общим ядром; нативная
   предзагрузка `W_PDABookView_C` и полный теневой цикл `AutoShadow=1` на
   GOG 2.1.0 hidden-desktop (CI-артефакт `e650438`): UE4SS 3 с и 5 с, ASI 3 с —
@@ -201,6 +224,9 @@ ASI, `luaopen_PDABootstrap` в bootstrap, отсутствие хеш-гейта
 - **Проверено в CI (`17a37bf`/`de3b6ba`):** 73 host-проверки, 56 Lua-проверок,
   `verify_native_build.py` PASS (6 экспортов ядра, маркеры команд/диагностики/
   планировщика), CI 51166987695/51167222477 и 51172263600/51172492123 success.
+  После исправлений D04 (PDAR-003…012) — 89 host-проверок, 59 Lua-проверок,
+  новые маркеры безопасности/диагностики; точный SHA/CI фиксируются в
+  `quality/`.
 - **Проверено в игре (GOG 2.1.0 hidden-desktop, UE4SS 3.0.1 Beta #0):**
   `17a37bf` (G-104a–c) — `PDAShadowTest` 3 с при `AutoShadow=0`, `PDAShadowTest5`
   + `PDAShadowAbort` (восстановление `manual_abort`), `AutoShadow=1` +

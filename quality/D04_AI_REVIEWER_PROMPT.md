@@ -8,8 +8,9 @@ AI-агента на модели **Muse Ember 1.1** (не участвовав�
 
 **Замороженный SHA runtime-кода:** `5f875f3cbcdf7eb380d610fb667d8df7da76de60`
 **Документация на момент назначения:** `1c4753091cf06249b8e6c0e01c977b4a92305f99`
-(коммиты после `5f875f3` меняют только `quality/`-документы; `source/`,
-`tools/`, `.github/` не изменяются — проверь это сам).
+(после `5f875f3` runtime-файлы `source/`, `tools/`, `.github/`, `tests/` не
+меняются; могут обновляться `quality/`, `AGENTS.md`, `docs/TESTING.md` —
+проверь это сам по diff).
 **Репозиторий:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization
 **Ветка:** `dev/1.2`
 **CI проверяемого кода (`5f875f3`):**
@@ -38,7 +39,7 @@ AI-агента на модели **Muse Ember 1.1** (не участвовав�
 Ветка: dev/1.2
 Проверяемый замороженный SHA runtime-кода: 5f875f3cbcdf7eb380d610fb667d8df7da76de60
 CI: push 51294565844 и workflow_dispatch 51294821482 (success; 73 host, 56 Lua, native verify PASS).
-Документация на момент назначения: 1c4753091cf06249b8e6c0e01c977b4a92305f99 (после 5f875f3 менялись только quality-документы).
+Документация на момент назначения: 1c4753091cf06249b8e6c0e01c977b4a92305f99 (после 5f875f3 runtime-файлы source/, tools/, .github/, tests/ не менялись; могли меняться quality/, AGENTS.md, docs/TESTING.md — проверь diff сам).
 
 Основание полномочий: решение владельца от 2026-12-23 (AGENTS.md, quality/ACCEPTANCE.md):
 независимая AI-ревизия D04 поручена отдельному агенту/модели Muse Ember 1.1, не

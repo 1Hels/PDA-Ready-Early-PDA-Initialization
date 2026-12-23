@@ -256,8 +256,11 @@ do
     local env, logs = new_env(false, nil)
     env.require = function(name) calls[#calls + 1] = name; return true end
     local invokes = {}
+    local loaded_paths = {}
+    env.debug = { getinfo = function() return { source = "@C:/Game/Stalker2/Binaries/Win64/ue4ss/Mods/PDALifecycleProbe/Scripts/main.lua" } end }
     env.package = {
         loadlib = function(path, symbol)
+            loaded_paths[#loaded_paths + 1] = path
             if symbol:match("^PDA_LuaShadow") then
                 return function()
                     invokes[symbol] = (invokes[symbol] or 0) + 1
@@ -274,6 +277,8 @@ do
         local ok, err = pcall(chunk)
         check(ok, "thin main.lua runs without Lua error (" .. tostring(err) .. ")")
         check(#calls == 1 and calls[1] == "PDABootstrap", "thin main.lua requires PDABootstrap once")
+        check(#loaded_paths == 3 and loaded_paths[1] == "C:/Game/Stalker2/Binaries/Win64\\PDANativeCore.dll",
+            "thin main.lua loads core only from absolute script-relative Win64 path")
         check(contains_line(logs, "Native bootstrap invoked (not a readiness check)"),
             "thin main.lua logs bootstrap invocation without claiming readiness")
         check(not contains_line(logs, "LoopAsync"), "thin main.lua has no Lua loop logic")
@@ -293,6 +298,21 @@ do
             "thin main.lua logs bridged command name")
     end
 
+    -- Unexpected script location: never fall back to bare DLL name search.
+    local env_badpath, logs_badpath = new_env(false, nil)
+    env_badpath.require = function() return true end
+    env_badpath.debug = { getinfo = function() return { source = "@unexpected.lua" } end }
+    local badpath_loads = 0
+    env_badpath.package = { loadlib = function() badpath_loads = badpath_loads + 1; return function() end end }
+    local reg_badpath = {}
+    env_badpath.RegisterConsoleCommandHandler = function(name, cb) reg_badpath[name] = cb; return true end
+    local chunk_badpath = assert(loadfile(thin, "t", env_badpath))
+    local ok_badpath = pcall(chunk_badpath)
+    check(ok_badpath and badpath_loads == 0 and next(reg_badpath) == nil,
+        "thin main.lua refuses unexpected path and never loads bare DLL name")
+    check(contains_line(logs_badpath, "Native core path unavailable"),
+        "thin main.lua reports unavailable native core path")
+
     -- Missing console API: load succeeds and nothing is registered.
     local env_noapi, logs_noapi = new_env(false, nil)
     env_noapi.require = function() return true end
@@ -306,6 +326,7 @@ do
     -- Missing native symbol: only remaining commands are registered, no error.
     local env_nosym, logs_nosym = new_env(false, nil)
     env_nosym.require = function() return true end
+    env_nosym.debug = { getinfo = function() return { source = "@C:/Game/Stalker2/Binaries/Win64/ue4ss/Mods/PDALifecycleProbe/Scripts/main.lua" } end }
     env_nosym.package = {
         loadlib = function(path, symbol)
             if symbol == "PDA_LuaShadowTest5" then return nil, "missing" end
