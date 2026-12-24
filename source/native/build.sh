@@ -8,10 +8,11 @@ mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-CFLAGS="-target x86_64-pc-windows-msvc -O2 -ffreestanding -fno-stack-protector -fno-builtin -funwind-tables -fms-extensions -DPDA_NO_CRT -Wall -Wextra -Werror"
+CFLAGS="-target x86_64-pc-windows-msvc -O2 -ffreestanding -fstack-protector-strong -fno-builtin -funwind-tables -fms-extensions -DPDA_NO_CRT -Wall -Wextra -Werror"
 # Freestanding system-less DLLs (/nodefaultlib) have no CRT stack-cookie runtime;
-# stack-protector is intentionally disabled until a self-contained canary check exists.
-# Explicit bounds validation is required in all native code (see security notes in README).
+# win_support.s provides a self-contained __security_cookie and
+# __security_check_cookie (fail-fast on mismatch) for clang's MSVC SSP ABI.
+# Explicit bounds validation remains required in all native code (see README).
 
 for name in kernel32 user32 ntdll PDANativeCore; do
     lld-link /lib "/def:$name.def" /machine:x64 "/out:$WORK/$name.lib"
