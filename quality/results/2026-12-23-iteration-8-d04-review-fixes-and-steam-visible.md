@@ -426,3 +426,30 @@
 - **Хранение:** проверенные артефакты и source-snapshot находятся в
   `D:\Mods for stalker\ESR-Mods\ExpSystemRanks\releases\PDA-Ready-1.2-Alpha1-2bf5cd2\`;
   старые версии — в `archives\PDA-Development-History\`.
+
+## 8. Видимый Steam 2.1.5 / ASI — PASS для цикла `AutoShadow=1` (G-202h, 2026-12-24)
+
+- **Workdir:** `pda_steam_visible2_ASI_a1_s3_d1_20261224-034729`; артефакт
+  `D:\Mods for stalker\ESR-Mods\ExpSystemRanks\releases\PDA-Ready-1.2-Alpha1-2bf5cd2\PDA-Ready-1.2-Alpha1-ASI-stage.zip`
+  (`0f3e07b4…`), Steam 2.1.5, штатный профиль Steam + `PDALifecycleProbe`,
+  приватный DeskDive `mcp --headless` с изолированным HOME, `-UserDir` одним аргументом.
+- **Ход:** зарегистрированы Steam-лончер/обёртка `Stalker2.exe`/`Stalker2-Win64-Shipping.exe`
+  и приватный `deskdive.exe` (`role=deskdive`); `AUTO_FOCUS_GAME ok=True`; S2AE
+  автоматически дошёл до загрузки; после `P` через приватный DeskDive (control
+  file, 03:50:21) ядро выполнило видимый цикл в переднем плане:
+  `PDA_READY` → 3 `PDA_REFLECT_FUNCTION` → `PDA_CONTEXT_STABLE manager=37760:1616`
+  → `AUTO_QUEUED controller=284827:82245` → `PDA_PREWARM_OK 377240:130029` →
+  `PDA_SHADOW_DEFER hud_not_ready count=0 fg=1` → `PDA_SHADOW_DEFER
+  recent_or_invalid_input_stamp` → `SHADOW_BEGIN_3000MS` →
+  **`SHADOW_MODE_FOREGROUND`** → `SHADOW_OPEN_MEMBER 377240:130029` →
+  `PDA_SHADOW_ACTIVE` → `SHADOW_RESTORED reason=closed` → `PDA_SHADOW_DONE`.
+- **Итог:** `Phase=success`, `EnvRestored=true`, `SavedOriginalUnchanged=true`,
+  `RuntimeClean=true`, `Leftovers=[]`, `Errors=[]`, `CleanupErrors=[]`; DeskDive
+  и игра остановлены, очередь освобождена. `G-202f/g` (ошибки фокуса/ввода,
+  DeskDive pause) остаются историческими PARTIAL/BLOCKED; новый прогон G-202h —
+  **PASS** для видимого цикла Steam ASI. Вместе с G-202e (UE4SS) оба загрузчика
+  Steam 2.1.5 подтверждены видимыми циклами `AutoShadow=1`.
+- **Баллы:** +1 B6 (`PDA-WI-008b` 13→14/16; B6 17→18/20): **76/100 (76%)**.
+  Остаются: исходный 101-модовый профиль ESR-076, финальный soak/чистые
+  метрики на `2bf5cd2`, G-106c пост-простойный контроль/смена контекста,
+  принятие D04 владельцем, закрытие PDAR-001 (OPEN/P1).

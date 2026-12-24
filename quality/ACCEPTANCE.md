@@ -149,6 +149,13 @@
   контроль/смена контекста, исходный 101-модовый профиль ESR-076, финальный
   2ч+ soak на `2bf5cd2`, закрытие PDAR-001 (OPEN/P1). Релиз/Nexus/prerelease не
   публиковались; артефакты — в `D:\Mods for stalker\ESR-Mods\ExpSystemRanks\releases\PDA-Ready-1.2-Alpha1-2bf5cd2\`.
+- **Обновление 2026-12-24 (03:51, G-202h):** видимый Steam 2.1.5 ASI cycle
+  `AutoShadow=1` — **PASS** (`Phase=success`, `EnvRestored=true`,
+  `SavedOriginalUnchanged=true`, `RuntimeClean=true`, `SHADOW_MODE_FOREGROUND` →
+  `PDA_SHADOW_DONE`; приватный DeskDive с изолированным HOME, `-AutoFocus`,
+  `key p` после S2AE auto-load). Вместе с G-202e (UE4SS) оба загрузчика Steam
+  подтверждены. **Взвешенный прогресс: 76/100 (76%)** (+1 B6, `PDA-WI-008b`
+  14/16); остаются 101-профиль, финальный soak/метрики, G-106c, D04 и PDAR-001.
 
 **Внешний блокер (17:30–17:40):** после освобождения нашего слота в Steam-установке
 остался чужой `Stalker2.exe` PID 35500 / Shipping PID 11796 (запуск 17:30:25,
