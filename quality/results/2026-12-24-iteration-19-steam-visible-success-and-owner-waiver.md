@@ -3,7 +3,8 @@
 **Дата:** 2026-12-24
 **Репозиторий:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization
 **Ветка:** `dev/1.2`
-**Проверенный runtime-SHA:** `3aca70ddd99ad750b351f345b2ef7dad11cdd492`
+**Проверенный runtime-SHA:** `3aca70ddd99ad750b351f345b2ef7dad11cdd492` (CI push [51551636305](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51551636305) / dispatch [51551851855](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51551851855) success: 89 host, 71 Lua, native verify PASS; ASI ZIP `6ff0a343…`, UE4SS ZIP `dac89e2e…`, core `790a64ab…`)
+**Основной docs-коммит:** `002242ea312842c2d198168d76b2dbcc1a4e7798`, CI [51582469295](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51582469295) success (offline-verify + native-build)
 **Стадия:** 3/7 (полностью завершены 2/7)
 **Взвешенный прогресс:** **79/100 (79%)** (+1 B6: `PDA-WI-008b` 15→16/16; веса не менялись)
 **Рекомендуемый уровень размышлений:** high
@@ -87,7 +88,8 @@
     ACCESS, 15 минут стабильно. **Ограничение/остаточный риск:** исходный
     GOG 2.1.0 101-модовый профиль ESR-076 и собственный негативный REPRO 1.1
     /root cause не воспроизводились; владелец принял это как достаточное
-    основание для закрытия.
+    основание для закрытия. Issue #1 закрыт 2026-12-24
+    ([comment](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/issues/1#issuecomment-8032512425)).
   - **Полная 16-комбинационная матрица и производительность/память вне
     hidden-idle:** отдельно не измерялись; по решению владельца заменены
     успешным 15-минутным видимым Steam-прогоном (owner waiver). Формально
