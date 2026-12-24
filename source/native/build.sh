@@ -21,9 +21,16 @@ done
 clang $CFLAGS -c pda_policy.c -o "$WORK/pda_policy.obj"
 clang $CFLAGS -c pda_core.c -o "$WORK/pda_core.obj"
 clang $CFLAGS -fno-stack-protector -c pda_security.c -o "$WORK/pda_security.obj"
-clang $CFLAGS -S pda_core.c -o "$WORK/pda_core.s"
-grep -q '__security_cookie' "$WORK/pda_core.s"
-grep -q '__security_check_cookie' "$WORK/pda_core.s"
+for ssp_src in pda_core pda_asi_loader pda_ue4ss_loader; do
+    clang $CFLAGS -S "$ssp_src.c" -o "$WORK/$ssp_src.s"
+    grep -q '__security_cookie' "$WORK/$ssp_src.s"
+    grep -q '__security_check_cookie' "$WORK/$ssp_src.s"
+done
+clang $CFLAGS -fno-stack-protector -S pda_security.c -o "$WORK/pda_security.s"
+if grep -q '__security_check_cookie' "$WORK/pda_security.s"; then
+    echo "pda_security.c must not be stack-protected" >&2
+    exit 1
+fi
 clang -target x86_64-pc-windows-msvc -c win_support.s -o "$WORK/win_support.obj"
 
 mkdir -p "$OUT/win64"

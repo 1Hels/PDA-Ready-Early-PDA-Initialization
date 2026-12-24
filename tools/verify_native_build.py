@@ -88,6 +88,45 @@ def parse_pe(path: Path) -> dict:
     }
 
 
+def ssp_guard_call_count(pe: dict) -> int:
+    """Count direct calls to the self-contained __security_check_cookie body
+    (expected byte signature: load cookie, cmp RCX, fail-fast int 0x29)."""
+    data = pe["data"]
+    pe_off = struct.unpack_from("<I", data, 0x3C)[0]
+    nsec = struct.unpack_from("<H", data, pe_off + 6)[0]
+    opt_size = struct.unpack_from("<H", data, pe_off + 20)[0]
+    sec_off = pe_off + 24 + opt_size
+    text = None
+    for i in range(nsec):
+        off = sec_off + i * 40
+        name = data[off:off + 8].rstrip(b"\x00")
+        if name != b".text":
+            continue
+        _vs, va, rs, rp = struct.unpack_from("<IIII", data, off + 8)
+        text = (va, data[rp:rp + rs])
+        break
+    if text is None:
+        return 0
+    va, t = text
+    guard_rvas = []
+    for i in range(max(0, len(t) - 20)):
+        if (t[i:i + 3] == b"\x48\x8b\x05"
+                and t[i + 7:i + 17] == b"\x48\x39\xc1\x74\x08\xb9\x02\x00\x00\x00"
+                and t[i + 17:i + 21] == b"\xcd\x29\xcc\xc3"):
+            guard_rvas.append(va + i)
+    if not guard_rvas:
+        return 0
+    guard = set(guard_rvas)
+    calls = 0
+    for i in range(max(0, len(t) - 5)):
+        if t[i] != 0xE8:
+            continue
+        rel = struct.unpack_from("<i", t, i + 1)[0]
+        if va + i + 5 + rel in guard:
+            calls += 1
+    return calls
+
+
 def main() -> int:
     root = Path(sys.argv[1] if len(sys.argv) > 1 else "dist/native")
     errors: list[str] = []
@@ -116,6 +155,10 @@ def main() -> int:
     need(boot["machine"] == 0x8664, "PDABootstrap is x64")
     need(core["exports"] == sorted(REQUIRED_CORE_EXPORTS),
          f"core exports exact: {core['exports']}")
+    for label, pe_obj in (("PDANativeCore.dll", core), ("PDAReadyASI.asi", asi), ("PDABootstrap.dll", boot)):
+        ssp_calls = ssp_guard_call_count(pe_obj)
+        need(ssp_calls >= 1,
+             f"{label} has SSP guard routine and {ssp_calls} direct check call(s)")
     need("luaopen_PDABootstrap" in boot["exports"], "PDABootstrap exports luaopen_PDABootstrap")
     need("PDANativeCore.dll" in asi["imports"], "PDAReadyASI imports PDANativeCore.dll")
     blob = core["data"]

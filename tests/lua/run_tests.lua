@@ -387,6 +387,88 @@ do
     check(contains_line(logs_trav, "Native core path unavailable"),
         "thin main.lua reports unavailable native core for traversal path")
 
+    -- Dot component in the <mod> segment of an otherwise canonical path.
+    local env_moddot, logs_moddot = new_env(false, nil)
+    env_moddot.require = function() return true end
+    env_moddot.debug = { getinfo = function() return { source = "@PDALifecycleProbe/Scripts/main.lua" } end }
+    local moddot_loaded = 0
+    env_moddot.package = {
+        cpath = ";C:/Game/Stalker2/Binaries/Win64/ue4ss/Mods/../Scripts/?.dll",
+        searchpath = function(name, path)
+            if name == "PDABootstrap" then
+                return "C:/Game/Stalker2/Binaries/Win64/ue4ss/Mods/../Scripts/PDABootstrap.dll"
+            end
+            return nil
+        end,
+        loadlib = function(path, symbol)
+            moddot_loaded = moddot_loaded + 1
+            return nil, "must not be called"
+        end,
+    }
+    local reg_moddot = {}
+    env_moddot.RegisterConsoleCommandHandler = function(name, cb) reg_moddot[name] = cb; return true end
+    local chunk_moddot = assert(loadfile(thin, "t", env_moddot))
+    local ok_moddot = pcall(chunk_moddot)
+    check(ok_moddot and moddot_loaded == 0 and next(reg_moddot) == nil,
+        "thin main.lua rejects '..' in <mod> segment of bootstrap path")
+    check(contains_line(logs_moddot, "Native core path unavailable"),
+        "thin main.lua reports unavailable native core for <mod>='..' path")
+
+    -- Drive-relative path (C:foo without slash) is not an absolute Windows path.
+    local env_drive, logs_drive = new_env(false, nil)
+    env_drive.require = function() return true end
+    env_drive.debug = { getinfo = function() return { source = "@PDALifecycleProbe/Scripts/main.lua" } end }
+    local drive_loaded = 0
+    env_drive.package = {
+        cpath = ";C:Game/ue4ss/Mods/PDALifecycleProbe/Scripts/?.dll",
+        searchpath = function(name, path)
+            if name == "PDABootstrap" then
+                return "C:Game/ue4ss/Mods/PDALifecycleProbe/Scripts/PDABootstrap.dll"
+            end
+            return nil
+        end,
+        loadlib = function(path, symbol)
+            drive_loaded = drive_loaded + 1
+            return nil, "must not be called"
+        end,
+    }
+    local reg_drive = {}
+    env_drive.RegisterConsoleCommandHandler = function(name, cb) reg_drive[name] = cb; return true end
+    local chunk_drive = assert(loadfile(thin, "t", env_drive))
+    local ok_drive = pcall(chunk_drive)
+    check(ok_drive and drive_loaded == 0 and next(reg_drive) == nil,
+        "thin main.lua rejects drive-relative bootstrap path")
+    check(contains_line(logs_drive, "Native core path unavailable"),
+        "thin main.lua reports unavailable native core for drive-relative path")
+
+    -- Absolute direct source with a dot component is rejected even if cpath
+    -- could resolve a canonical bootstrap (no fallback after absolute path).
+    local env_directdot, logs_directdot = new_env(false, nil)
+    env_directdot.require = function() return true end
+    env_directdot.debug = { getinfo = function() return { source = "@C:/Game/Stalker2/Binaries/Win64/ue4ss/Mods/PDALifecycleProbe/Scripts/./main.lua" } end }
+    local directdot_loaded = 0
+    env_directdot.package = {
+        cpath = ";C:/Game/Stalker2/Binaries/Win64/ue4ss/Mods/PDALifecycleProbe/Scripts/?.dll",
+        searchpath = function(name, path)
+            if name == "PDABootstrap" then
+                return "C:/Game/Stalker2/Binaries/Win64/ue4ss/Mods/PDALifecycleProbe/Scripts/PDABootstrap.dll"
+            end
+            return nil
+        end,
+        loadlib = function(path, symbol)
+            directdot_loaded = directdot_loaded + 1
+            return nil, "must not be called"
+        end,
+    }
+    local reg_directdot = {}
+    env_directdot.RegisterConsoleCommandHandler = function(name, cb) reg_directdot[name] = cb; return true end
+    local chunk_directdot = assert(loadfile(thin, "t", env_directdot))
+    local ok_directdot = pcall(chunk_directdot)
+    check(ok_directdot and directdot_loaded == 0 and next(reg_directdot) == nil,
+        "thin main.lua rejects dot-component absolute script source without fallback")
+    check(contains_line(logs_directdot, "Native core path unavailable"),
+        "thin main.lua reports unavailable native core for dot-component script source")
+
     -- Unexpected script location: never fall back to bare DLL name search.
     local env_badpath, logs_badpath = new_env(false, nil)
     env_badpath.require = function() return true end

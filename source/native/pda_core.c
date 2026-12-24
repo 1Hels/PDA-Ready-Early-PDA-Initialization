@@ -88,11 +88,13 @@ static H logf = (H)-1;
 static H core_module = 0;
 static H self_process = 0;
 
-/* Whole-line log buffering: each logging thread owns a line buffer slot and
-   fragments are assembled off-lock; a complete line is written with one
-   WriteFile call while holding log_lock. This prevents fragment interleaving
-   between the worker, game and loader threads without holding a lock across
-   call sites. Actual log lines are far below LOG_LINE_CAP. */
+/* Whole-line log buffering: each logging thread owns or reuses a line buffer
+   slot; fragments are assembled under log_slot_lock and a complete line is
+   written with one WriteFile call under log_lock. This prevents fragment
+   interleaving between worker, game and loader threads without holding a lock
+   across call sites. Slots with len==0 are idle and reused by other threads,
+   so more than LOG_LINE_SLOTS distinct TIDs over time are supported. Every
+   logging sequence completes its line synchronously before returning. */
 #define LOG_LINE_CAP 1024u
 #define LOG_LINE_SLOTS 16
 typedef struct { D tid; D len; char buf[LOG_LINE_CAP]; } LogLine;
@@ -112,33 +114,26 @@ static void log_write_line(const char* s, D n) {
     atom_store_long(&log_lock, 0);
 }
 
-static LogLine* log_line_for_current_thread(void) {
-    D tid = GetCurrentThreadId();
-    int i, free_idx = -1, spins = 0;
-    LogLine* out = 0;
+static void log_raw(const char* s, D n) {
+    LogLine* line = 0;
+    D tid, i;
+    int k, idle_idx = -1, spins = 0;
+    if (!s || !n) return;
+    tid = GetCurrentThreadId();
     while (!atom_cas_long(&log_slot_lock, 0, 1)) {
-        if (++spins >= 200000) return 0;
+        if (++spins >= 200000) return;
         Sleep(0);
     }
-    for (i = 0; i < LOG_LINE_SLOTS; i++) {
-        if (log_lines[i].tid == tid) { out = &log_lines[i]; break; }
-        if (free_idx < 0 && log_lines[i].tid == 0) free_idx = i;
+    for (k = 0; k < LOG_LINE_SLOTS; k++) {
+        if (log_lines[k].tid == tid) { line = &log_lines[k]; break; }
+        if (idle_idx < 0 && log_lines[k].len == 0) idle_idx = k;
     }
-    if (!out && free_idx >= 0) {
-        log_lines[free_idx].tid = tid;
-        log_lines[free_idx].len = 0;
-        out = &log_lines[free_idx];
+    if (!line && idle_idx >= 0) {
+        line = &log_lines[idle_idx];
+        line->tid = tid;
+        line->len = 0;
     }
-    atom_store_long(&log_slot_lock, 0);
-    return out;
-}
-
-static void log_raw(const char* s, D n) {
-    LogLine* line;
-    D i;
-    if (!s || !n) return;
-    line = log_line_for_current_thread();
-    if (!line) return;
+    if (!line) { atom_store_long(&log_slot_lock, 0); return; }
     for (i = 0; i < n; i++) {
         char c = s[i];
         if (c == '\n') {
@@ -150,6 +145,7 @@ static void log_raw(const char* s, D n) {
         }
         /* Bounded line: excess bytes are dropped, never flushed mid-line. */
     }
+    atom_store_long(&log_slot_lock, 0);
 }
 static void str(const char* s) {
     D n = 0;
