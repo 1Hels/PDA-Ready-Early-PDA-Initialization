@@ -331,6 +331,41 @@ do
     check(cok_cpath and cres_cpath == true and cpath_invokes.PDA_LuaShadowTest3 == 1,
         "thin main.lua cpath-resolved bridge invokes native export")
 
+    -- Non-canonical resolved bootstrap path: fallback stays anchored to the
+    -- already resolved PDABootstrap location and never uses a bare DLL name.
+    local env_fb, logs_fb = new_env(false, nil)
+    env_fb.require = function() return true end
+    env_fb.debug = { getinfo = function() return { source = "@PDALifecycleProbe/Scripts/main.lua" } end }
+    local fb_loaded = {}
+    local fb_invokes = {}
+    env_fb.package = {
+        cpath = ";D:/CustomLayout/Anything/?.dll",
+        searchpath = function(name, path)
+            if name == "PDABootstrap" then
+                return "D:/CustomLayout/Anything/PDABootstrap.dll"
+            end
+            return nil
+        end,
+        loadlib = function(path, symbol)
+            fb_loaded[#fb_loaded + 1] = path
+            if symbol:match("^PDA_LuaShadow") then
+                return function() fb_invokes[symbol] = (fb_invokes[symbol] or 0) + 1; return 0 end
+            end
+            return nil, "missing symbol"
+        end,
+    }
+    local reg_fb = {}
+    env_fb.RegisterConsoleCommandHandler = function(name, cb) reg_fb[name] = cb; return true end
+    local chunk_fb = assert(loadfile(thin, "t", env_fb))
+    local ok_fb = pcall(chunk_fb)
+    local expected_fb = "D:/CustomLayout/Anything\\..\\..\\..\\..\\PDANativeCore.dll"
+    check(ok_fb and #fb_loaded == 3 and fb_loaded[1] == expected_fb
+        and fb_loaded[2] == expected_fb and fb_loaded[3] == expected_fb,
+        "thin main.lua non-canonical bootstrap fallback stays anchored to resolved PDABootstrap path")
+    local cok_fb, cres_fb = pcall(reg_fb.PDAShadowTest)
+    check(cok_fb and cres_fb == true and fb_invokes.PDA_LuaShadowTest3 == 1,
+        "thin main.lua fallback bridge invokes native export without bare DLL lookup")
+
     -- Unexpected script location: never fall back to bare DLL name search.
     local env_badpath, logs_badpath = new_env(false, nil)
     env_badpath.require = function() return true end
