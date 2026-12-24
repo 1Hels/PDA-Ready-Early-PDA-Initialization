@@ -356,8 +356,70 @@ D04-дельта-ревизия нового SHA и реальная игров�
 
 ---
 
+## Решение владельца по D04-дельта-ревизии `173ef9f` (2026-12-24)
+
+- Владелец **принял отчёт** Muse Ember 1.1 по дельте `2bf5cd2..173ef9f`
+  (`PASS WITH CONDITIONS`) и согласованный план (ответ «ок, согласен» на
+  рекомендацию принять отчёт, закрыть `PDAR-011/015/016` и исправить
+  остаточные P3 в следующей сборке).
+- **`PDAR-011`, `PDAR-015`, `PDAR-016` — CLOSED (2026-12-24):**
+  FIXED-SOURCE + HOST-PASS (CI 51541357061/51541657978: 89 host, 65 Lua,
+  `NATIVE BUILD VERIFY: PASS`) + Windows host-load smoke OFF-024 + GOG 2.1.0
+  hidden G-107a/G-107b (UE4SS/ASI PASS) + независимая D04-дельта-ревизия
+  Muse Ember 1.1 `PASS WITH CONDITIONS` (принята владельцем). Остаточные
+  наблюдения R-04/R-05/R-06 выделены в отдельные `PDAR-018/019/020` и
+  закрываются отдельно (см. ниже).
+- Закрытие этих P3-пунктов **не является разрешением на релиз** и не
+  отменяет внешние ворота (Steam 2.1.5, 2ч+ soak/полная матрица на целевом
+  SHA, производительность/память, `PDAR-001` OPEN/P1).
+
+---
+
+## D04-финальная дельта-ревизия `3aca70d` (Muse Ember 1.1, 2026-12-24)
+
+- **Отчёт:** `quality/results/2026-12-24-D04-ai-security-review-3aca70d-delta.md`.
+- **Ревизор:** Muse Ember 1.1 (отдельная модель/агент, read-only; дельта
+  `173ef9f..3aca70d`, замороженный runtime-SHA
+  `3aca70ddd99ad750b351f345b2ef7dad11cdd492`; HEAD `3aca70d`). Ревизор не
+  менял файлы, не собирал/не запускал игру; сверил артефакты CI
+  (`6ff0a343…` ASI, `dac89e2e…` UE4SS, core 60 928 Б `790a64ab…`,
+  `main.lua` == HEAD, SSP-счётчики 33/1/2).
+- **Вердикт: PASS WITH CONDITIONS**; новых P0/P1/P2 и блокирующих P3 нет;
+  `PDAR-018` (R-04 слоты лога), `PDAR-019` (R-05 строгость Lua-пути),
+  `PDAR-020` (R-06 SSP-проверка всех трёх PE) — **FIXED в объёме дельты**;
+  прежние исправления `PDAR-011/015/016` и ограничения не ослаблены.
+- **Условия/закрытие:** закрытие `PDAR-018/019/020` — только принятием
+  настоящего отчёта владельцем; игровое подтверждение `3aca70d` (GOG hidden
+  циклы UE4SS/ASI) требовалось до допуска дельты как игрово проверенной —
+  выполнено в G-108a/G-108b (см. `quality/TEST_MATRIX.md`; оба PASS:
+  UE4SS 125,5 с, 62 строки лога все CRLF, transient `PDA_TICK_SLOT_REJECT`
+  + `PDA_PREWARM_DEFER` пережит; ASI 138,5 с, 64/65 строк все CRLF, 0
+  ошибок; окружение восстановлено).
+- **Остаточные документированные усиления (не блокируют дельту, решение
+  владельца до стабильного релиза):** CSPRNG-энтропия cookie и ручная
+  MSVC-сборка вне канонической clang/LLD CI; per-TU (а не per-PE)
+  гранулярность SSP-проверки `pda_policy.c`; junction/symlink и trailing
+  dot/space вне лексической Lua-проверки при доверенной локальной раскладке;
+  специализированный конкурентный стресс-тест лога.
+- **Внешние обязательные ворота не заменены:** Steam 2.1.5 на `3aca70d`
+  (UE4SS и ASI), 2ч+ soak и полная матрица на новом SHA (доказательства
+  `173ef9f`/`2bf5cd2` не переносятся), контроль памяти/производительности
+  вне hidden-idle; `PDAR-001` остаётся **OPEN/P1**. Ревизия не является
+  разрешением на релиз; баллы не менялись (**78/100 (78%)**).
+
+### Статусы PDAR-018/019/020 после финальной ревизии и GOG G-108a/G-108b
+
+| ID | Reviewer ID | Severity | Статус | Доказательство |
+|---|---|---|---|---|
+| PDAR-018 | R-04 | P3 | **FIXED-SOURCE; HOST-PASS (CI); GOG hidden G-108a/b PASS; независимая ревизия PASS WITH CONDITIONS; ожидает принятия отчёта владельцем (не CLOSED)** | `3aca70d`: `log_raw` под `log_slot_lock`, переиспользование idle-слотов (`len==0`) со сбросом `tid`/`len`, порядок локов `log_slot_lock → log_lock`, атомарный `WriteFile`; CI 51551636305 (89 host, 71 Lua, verify PASS); хвостовые окна (16 mid-line потоков / TID reuse после аварийного завершения / конкурентный стресс-тест) задокументированы как остаточные усиления |
+| PDAR-019 | R-05 | P3 | **FIXED-SOURCE; HOST-PASS (CI); GOG hidden G-108a/b PASS; независимая ревизия PASS WITH CONDITIONS; ожидает принятия отчёта владельцем (не CLOSED)** | `3aca70d`: `is_absolute_windows_path`, `has_dot_component` по полному пути, проверка `dll`/`src` до regex, запрет fallback для абсолютного некорректного source; +6 negative Lua-тестов (71 Lua PASS); junction/symlink вне лексической проверки задокументированы |
+| PDAR-020 | R-06 | P3 | **FIXED-SOURCE (основной критерий); HOST-PASS (CI); GOG hidden G-108a/b PASS; независимая ревизия PASS WITH CONDITIONS; ожидает принятия отчёта владельцем (не CLOSED)** | `3aca70d`: ASM-проверки cookie/check для `pda_core.c`/`pda_asi_loader.c`/`pda_ue4ss_loader.c`, негативная проверка `pda_security.c`; `verify_native_build.py` находит guard-рутину и считает прямые `call` в `.text` всех трёх PE (33/1/2); CSPRNG/MSVC/per-TU `pda_policy.c` — необязательные остаточные усиления |
+
+---
+
 ## История изменений реестра
 
+- 2026-12-24 (итерация 16): финальная D04-дельта-ревизия **Muse Ember 1.1** (`173ef9f..3aca70d`) — **PASS WITH CONDITIONS**, новых P0/P1/P2 нет; `PDAR-018/019/020` исправлены в объёме дельты (source+CI+host+GOG hidden G-108a/b), ожидают принятия отчёта владельцем. Ранее владелец принял отчёт по `173ef9f` — `PDAR-011/015/016` переведены в **CLOSED** (решение 2026-12-24). CI `51551636305` на `3aca70d`: 89 host, 71 Lua, verify PASS (SSP 33/1/2); GOG hidden G-108a UE4SS (125,5 с; 62 строки лога CRLF; transient `PDA_TICK_SLOT_REJECT`/`PDA_PREWARM_DEFER` пережит) и G-108b ASI (138,5 с; 64/65 строк CRLF) PASS, окружение восстановлено. Внешние ворота: Steam 2.1.5/2ч+ soak/полная матрица/производительность на `3aca70d`, `PDAR-001` OPEN/P1; баллы 78/100 без изменений; релиз не одобрен.
 - 2026-12-24 (итерация 15): получена независимая D04-дельта-ревизия **Muse Ember 1.1** (`2bf5cd2..173ef9f`) — **PASS WITH CONDITIONS**, новых P0/P1/P2 нет; `PDAR-015/016/011` исправлены в объёме дельты (source+CI+host+GOG hidden G-107a/b), **не CLOSED** до принятия отчёта владельцем; зарегистрированы остаточные P3-наблюдения PDAR-018 (R-04 слоты лога), PDAR-019 (R-05 строгость Lua-пути), PDAR-020 (R-06 покрытие SSP/энтропия cookie). Внешние ворота: Steam 2.1.5/soak/полная матрица на `173ef9f`, PDAR-001 OPEN/P1, релиз не одобрен; баллы 78/100 без изменений. Отчёт: `quality/results/2026-12-24-D04-ai-security-review-173ef9f-delta.md`.
 - 2026-12-24 (итерация 13): в исходниках нового dev-SHA `173ef9f` исправлены остаточные P3 D04 — `PDAR-015` (построчная атомарная запись лога через per-thread буфер и один `WriteFile` под `log_lock`), `PDAR-016` (канонический Lua-путь, удаление traversal-fallback, 4 negative Lua-проверки, 65 Lua CI PASS), `PDAR-011` (`-fstack-protector-strong`, self-contained canary, случайная cookie на модуль, проверка SSP в сборке). CI push 51541357061 и dispatch 51541657978 success; Windows host-load smoke `173ef9f` без падений. Статусы — FIXED-SOURCE/HOST-PASS, **не CLOSED** до независимой D04-дельта-ревизии и игровой проверки нового SHA; `2bf5cd2` и его доказательства не менялись, баллы прежние (78/100).
 - 2026-12-23 (итерация 8): PDAR-017 переведён в **CLOSED** после G-106h: в реальном UE4SS 3.0.1 на `2bf5cd2` через мост выполнены `PDAShadowTest` и `PDAShadowAbort` (`PDATestOut.txt`: `DONE ... ok=true|err=nil`), ядро зафиксировало `SHADOW_REFUSE controller_used`/`SHADOW_ABORT_IDLE`; fail-before (`a626406`) и pass-after (`2bf5cd2`) сохранены, Issue #3 закрыт. Добавлены наблюдения G-106g (ошибка старого harness без wake до prewarm, не продукт) и G-202d (видимый Steam с корректным `-UserDir`: ядро/reflection/context/prewarm и мост подтверждены, но `AutoShadow` сработал на титульном экране до ввода и корректно завершился `PDA_SHADOW_DEFER hud_not_ready`→`PDA_SHADOW_TIMEOUT`; после нажатия клавиши мир/HUD загрузились, но автопопытка уже была израсходована; окружение восстановлено 219/219). Баллы D04 не начислены (74/100 без изменения).

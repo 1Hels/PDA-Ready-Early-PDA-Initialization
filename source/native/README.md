@@ -177,18 +177,23 @@ target. После разрешения ядро проверяет layout GUObj
   глобальных слотов; защита страницы проверяется после восстановления.
 - Путь конфига проверяется на вместимость с NUL до копирования
   (`PDA_CONFIG_PATH_REJECT` при переполнении).
-- Логирование атомарно по строкам: каждый пишущий поток собирает фрагменты
-  строки в собственном слоте буфера, а завершённая строка пишется одним
-  `WriteFile` под `log_lock`; фрагменты worker/game/loader-потоков не могут
-  перемешиваться между строками. Буфер ограничен; переполнение не приводит к
+- Логирование атомарно по строкам: фрагменты собираются в слоте потока под
+  `log_slot_lock`; idle-слоты (`len==0`) переиспользуются другими потоками со
+  сбросом `tid`/`len`, mid-line слоты не крадутся; завершённая строка пишется
+  одним `WriteFile` под `log_lock`. Фрагменты worker/game/loader-потоков не
+  могут перемешиваться между строками; буфер ограничен, переполнение не даёт
   частичной записи строки под локом.
-- `ue4ss_main.lua` загружает ядро только из канонической раскладки
-  `...\ue4ss\Mods\<mod>\Scripts\main.lua` → `Win64\PDANativeCore.dll`; если
-  UE4SS передаёт логический путь, путь выводится из
-  `package.searchpath("PDABootstrap", package.cpath)` и принимается только
-  каноническая раскладка `...\ue4ss\Mods\<mod>\Scripts\PDABootstrap.dll`.
-  Нерегулярные пути и любые компоненты `..` отклоняются без загрузки; к голому
-  имени DLL мост не откатывается.
+- `ue4ss_main.lua` загружает ядро только из абсолютного пути канонической
+  раскладки `...\ue4ss\Mods\<mod>\Scripts\main.lua` →
+  `Win64\PDANativeCore.dll`; если UE4SS передаёт логический путь, путь
+  выводится из `package.searchpath("PDABootstrap", package.cpath)` и
+  принимается только каноническая absolute-раскладка
+  `...\ue4ss\Mods\<mod>\Scripts\PDABootstrap.dll`. Неканонические пути,
+  drive-relative формы и любые компоненты `.`/`..` (включая `<mod>`)
+  отклоняются без загрузки; абсолютный некорректный `debug.getinfo().source`
+  не откатывается к bootstrap; к голому имени DLL мост не откатывается.
+  Junction/symlink и trailing dot/space остаются вне лексической проверки
+  при доверенной локальной раскладке.
 - Все ответы команд и диагностика пишутся в `PDAReady.log` (не в игровую
   консоль); факт регистрации/ошибки моста видны в `UE4SS.log` как
   `[PDA] Native console command bridged: ...`.
@@ -218,15 +223,21 @@ freestanding-сборки `win_support.s` предоставляет `__security
 несовпадении), а `pda_security.c` при `DLL_PROCESS_ATTACH` инициализирует
 отдельную случайную cookie каждого модуля до выполнения защищённых функций
 (`DllMain` помечен `no_stack_protector`; файл инициализации собирается с
-`-fno-stack-protector`). `build.sh` также проверяет по ассемблеру `pda_core.c`,
-что clang действительно вставил обращения к `__security_cookie` и
-`__security_check_cookie`. GitHub Actions в `ci.yml` закреплены по полным
-commit SHA, версии apt-пакетов — точные. `verify_native_build.py` проверяет
-PE, экспорты `PDA_StartWithEdition`/`PDA_Status`/`PDA_Start` и Lua-мост
-`PDA_LuaShadowTest3/5`/`PDA_LuaShadowAbort`, импорт `PDANativeCore.dll` в
-ASI, `luaopen_PDABootstrap` в bootstrap, отсутствие хеш-гейта/BCrypt,
-версионный маркер, маркеры команд/диагностики/безопасности, совпадение ядра
-в двух редакциях и точные layout стадий с корнем `Stalker2/`.
+`-fno-stack-protector`). `build.sh` проверяет по ассемблеру
+`pda_core.c`, `pda_asi_loader.c`, `pda_ue4ss_loader.c`, что clang вставил
+обращения к `__security_cookie` и `__security_check_cookie`, и что
+`pda_security.c` не инструментирован. GitHub Actions в `ci.yml` закреплены
+по полным commit SHA, версии apt-пакетов — точные. `verify_native_build.py`
+проверяет PE, экспорты `PDA_StartWithEdition`/`PDA_Status`/`PDA_Start` и
+Lua-мост `PDA_LuaShadowTest3/5`/`PDA_LuaShadowAbort`, импорт
+`PDANativeCore.dll` в ASI, `luaopen_PDABootstrap` в bootstrap, отсутствие
+хеш-гейта/BCrypt, версионный маркер, маркеры команд/диагностики/безопасности,
+совпадение ядра в двух редакциях, точные layout стадий с корнем `Stalker2/`,
+а также наличие guard-рутины `__security_check_cookie` и прямых `call` к ней
+в `.text` всех трёх финальных PE (core/ASI/bootstrap; на `3aca70d` — 33/1/2).
+Остаточные усиления (CSPRNG-энтропия cookie, ручная MSVC-сборка, per-TU
+проверка `pda_policy.c`, стресс-тест конкурентного лога) — отдельное
+решение владельца до стабильного релиза.
 
 ## Статус
 
@@ -259,6 +270,15 @@ ASI, `luaopen_PDABootstrap` в bootstrap, отсутствие хеш-гейта
   релиза); закрытие PDAR-011/015/016 — после принятия отчёта владельцем;
   Steam/soak/полная матрица нового SHA и PDAR-001 остаются внешними
   воротами. Отчёт: `quality/results/2026-12-24-D04-ai-security-review-173ef9f-delta.md`.
+  Владелец 2026-12-24 принял отчёт по `173ef9f` — `PDAR-011/015/016`
+  **CLOSED**. Финальная дельта `173ef9f..3aca70d` (слоты лога, строгий
+  Lua-путь +6 тестов, SSP-верификация трёх PE 33/1/2) — **PASS WITH
+  CONDITIONS** Muse Ember 1.1, новых P0/P1/P2 нет; `PDAR-018/019/020`
+  исправлены в объёме дельты и ожидают принятия отчёта владельцем.
+  GOG hidden G-108a/G-108b (UE4SS/ASI) на `3aca70d` — PASS; внешние ворота
+  Steam 2.1.5/2ч+ soak/полная матрица/производительность и `PDAR-001`
+  OPEN/P1 остаются; релиз не одобрен. Отчёт:
+  `quality/results/2026-12-24-D04-ai-security-review-3aca70d-delta.md`.
 - **Проверено в CI (`17a37bf`/`de3b6ba`):** 73 host-проверки, 56 Lua-проверок,
   `verify_native_build.py` PASS (6 экспортов ядра, маркеры команд/диагностики/
   планировщика), CI 51166987695/51167222477 и 51172263600/51172492123 success.

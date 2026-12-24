@@ -5,7 +5,7 @@
 `BLOCKED`/`NOT RUN`/`SKIPPED` не засчитываются как `PASS`. Зелёный повтор без
 нового результата не повышает процент.
 
-**Дата:** 2026-12-24 (итерация 13)
+**Дата:** 2026-12-24 (итерация 16)
 **Репозиторий:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization
 **Ветки:** `main` — базовая фиксация/отчётность (`b12c729`); `dev/1.2` — рабочая
 ветка, проверенный runtime-код **`2bf5cd2b0abbbd0d8ce8e51f9be71eb4ded95d1d`**
@@ -954,3 +954,51 @@ D04 не начислен до принятия владельцем; 1 балл
   одобрялись и не выпускались.
 - **Доказательства:** `quality/DEFECT_REGISTER.md` (D04-дельта + история),
   `quality/TEST_MATRIX.md` OFF-025, `quality/results/2026-12-24-D04-ai-security-review-173ef9f-delta.md`.
+
+### 2026-12-24 — Итерация 16: `PDAR-018/019/020`, финальная ревизия Muse Ember 1.1 и GOG G-108a/G-108b
+
+- **ID задач:** `PDA-WI-009` (B7; без новых баллов), `PDA-WI-008b`
+  (дополнительное игровое доказательство `3aca70d`; без баллов).
+- **Решение владельца 2026-12-24:** отчёт Muse Ember 1.1 по `173ef9f`
+  принят; `PDAR-011/015/016` переведены в **CLOSED**; согласован план
+  исправить `PDAR-018/019/020`, провести финальную ревизию и игровые
+  проверки.
+- **Исправления `3aca70d`:** слоты лога под `log_slot_lock` с
+  переиспользованием idle-слотов (`len==0`, сброс `tid`/`len`); Lua —
+  абсолютный drive/UNC-путь, запрет `.`/`..` по полному пути, отказ
+  абсолютного некорректного source без fallback, +6 Lua negative-тестов
+  (71 Lua в CI); SSP — ASM-проверки для `pda_core.c`/`pda_asi_loader.c`/
+  `pda_ue4ss_loader.c` + негативная проверка `pda_security.c`, верификатор
+  находит guard и считает прямые `call` в `.text` всех трёх PE (core=33,
+  ASI=1, bootstrap=2).
+- **CI:** push run 51551636305 (`3aca70d`) — success: 89 host, 71 Lua,
+  `NATIVE BUILD VERIFY: PASS`; dispatch 51551851855 — success, artifacts ASI
+  32 788 Б `6ff0a343…`, UE4SS 35 005 Б `dac89e2e…`, core 60 928 Б
+  `790a64ab…` (одинаков). Windows host-load smoke `3aca70d` — PASS
+  (core/ASI/bootstrap без fastfail; не игра).
+- **Финальная ревизия Muse Ember 1.1 (`173ef9f..3aca70d`, read-only):**
+  **PASS WITH CONDITIONS**; новых P0/P1/P2/блокирующих P3 нет;
+  `PDAR-018/019/020` FIXED в объёме дельты; ревизор сверил артефакты,
+  `main.lua == HEAD`, SSP 33/1/2; закрытие `PDAR-018/019/020` — после
+  принятия отчёта владельцем. Отчёт:
+  `quality/results/2026-12-24-D04-ai-security-review-3aca70d-delta.md`.
+- **GOG hidden G-108a (UE4SS) — PASS:** 125,5 с (ready 34,5 с, fromReady
+  91,0 с, 5 wake-раундов), `PDAReady.log` 62 строки все CRLF, полный цикл
+  через 1 транзиентный `PDA_TICK_SLOT_REJECT`/`PDA_PREWARM_DEFER` пережит;
+  `PDA_DIAG` 18, `OPENVIEWS` 2, 3 строки моста, 0 ошибок; сохранения и
+  окружение восстановлены; workdir
+  `pda_matrix_UE4SS_a1_s3_d1_20261224-121041`.
+- **GOG hidden G-108b (ASI) — PASS:** 138,5 с (ready 24,0 с, fromReady
+  114,6 с, 7 wake-раундов), `PDAReady.log` 65 строк (harness `lines=64`)
+  все CRLF, `PDA_ADAPTER=ASI`, `PDA_DIAG` 22, `OPENVIEWS` 2, 0 ошибок;
+  сохранения и окружение восстановлены; workdir
+  `pda_matrix_ASI_a1_s3_d1_20261224-122121`.
+- **Баллы:** без изменений — **78/100 (78%)**; веса прежние; стадия 3/7,
+  полностью завершены 2/7; B7 1/5. `PDAR-018/019/020` ожидают принятия
+  финального отчёта владельцем; `PDAR-001` остаётся **OPEN/P1**; внешние
+  ворота `3aca70d`: Steam 2.1.5 (UE4SS/ASI), 2ч+ soak/полная матрица,
+  память/производительность вне hidden-idle; релиз не одобрен.
+- **Доказательства:** `quality/TEST_MATRIX.md` OFF-026/G-108a/G-108b,
+  `quality/DEFECT_REGISTER.md` (решение владельца + финальная дельта),
+  `quality/results/2026-12-24-D04-ai-security-review-3aca70d-delta.md`,
+  `quality/results/2026-12-24-iteration-16-final-p3-and-gog-cycles.md`.
