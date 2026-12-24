@@ -29,7 +29,15 @@
   не публиковался. **PDAR-030** остаётся OPEN: hidden A/B 1.1 vs Alpha 2
   (G-204a/a2: 1.1 prewarm 25,1–27,0 с, shadow `SHADOW_DEFER_HUD_NOT_READY`)
   не показал преимущества 1.1; видимая попытка G-204v заблокирована DeskDive
-  host conflict/paused (не продукт). Баллы: 81/100 без изменений.
+  host conflict/paused (не продукт). **D04 Alpha 3** (`cc53fc7..643ab12`,
+  Qwen4 Max) — **PASS WITH CONDITIONS**, новых P0/P1/P2 нет; N-01/N-02 →
+  PDAR-031/032 исправлены `64b5c01` (верификатор принимает опциональный
+  пустой combo-маркер; CI добавляет маркер до verify; push 51684649073
+  success, dispatch 51684704207 success), addendum подтвердил FIXED и выявил
+  N-03 → PDAR-033 (незакоммиченные статусы), исправлен `82a2027`; runtime
+  `643ab12` не менялся. Отчёты:
+  `quality/results/2026-12-25-D04-ai-security-review-alpha3-643ab12.md` и
+  `...-addendum.md`. Баллы: 81/100 без изменений.
 
 ## 1.2 Alpha 2 (dev, НЕ опубликован как релиз) — 2026-12-24
 
