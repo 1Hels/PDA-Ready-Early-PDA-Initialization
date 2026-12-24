@@ -6,17 +6,25 @@
   при `Diagnostics=0` полный скан `GUObjectArray` останавливается; worker раз
   в ~500 мс проверяет bindings и при изменении пишет `PDA_CONTEXT_LOST`,
   перезапуская скан для нового мира/контроллера. При `Diagnostics=1`
-  сохраняется медленный диагностический монитор (50 мс/шаг) для
-  `PDA_DIAG_VIEW`/`PDA_DIAG_OPENVIEWS`.
+  сохраняется медленный диагностический монитор (20 мс/шаг) для
+  `PDA_DIAG_VIEW`/`PDA_DIAG_OPENVIEWS`. Скан допускает append-only рост
+  `GUObjectArray` при неизменных chunks (`pda_scan_registry_compatible`,
+  PDAR-026); уменьшение/смена chunks — fail-closed сброс прохода.
 - **PDAR-023 (паритет `shadowSeenRealOpen`):** auto-shadow пропускает
   контроллер при уже существующем реальном КПК (`AUTO_SKIP existing_pda`) и
   отменяет попытку в prewindow/job_start при `PDA_PLAN_REAL_PDA_OPEN`
   (`PDA_SHADOW_SKIP real_open`, job result 3); ручные команды
   `PDAShadowTest*` не меняют контракт.
-- **Темп worker/диагностика:** `pda_worker_sleep_ms` (5/25/50/20/50 мс),
+- **Темп worker/диагностика:** `pda_worker_sleep_ms` (5/25/20/20/50 мс),
   `PDA_PERF event=context_stable|prewarm|shadow_start|shadow_end` только при
-  `Diagnostics=1`; маркер версии `1.2 Alpha 2`; host-проверок 101; обновлены
+  `Diagnostics=1`; маркер версии `1.2 Alpha 2`; host-проверок 108; обновлены
   `verify_native_build.py`, CI-имена стадий и документация.
+- **PDAR-026 (по GOG hidden-прогону Alpha 2):** `pda_scan_registry_compatible`
+  допускает append-only рост `num` при неизменных chunks; уменьшение/смена
+  chunks — fail-closed; предфикс `30c0a61` не стабилизировал контекст за 338 с
+  на ~100-модовом профиле (62/68 `PDA_DIAG` с `scan=1`, `live=0 stable=0`,
+  `cycle_timeout`, без ошибок/крашей, окружение восстановлено); исправление
+  `cc53fc7`, CI 51611611562 и dispatch 51611757583 success.
 - **Открытые вопросы:** PDAR-024 (сторонние вкладки FMTX/FJStart/ZoneRanking
   строятся только при реальном открытии — вне универсального контроля ядра),
   PDAR-025 (наблюдение снижения FPS, причина не подтверждена); PDAR-021

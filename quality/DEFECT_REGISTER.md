@@ -653,7 +653,7 @@ D04-дельта-ревизия нового SHA и реальная игров�
 | Поле | Значение |
 |---|---|
 | **ID** | PDAR-026 |
-| **Статус** | **OPEN / REPRO** (зарегистрирован 2026-12-24 по GOG hidden-прогону Alpha 2 до исправления) |
+| **Статус** | **FIXED-SOURCE + HOST-PASS/CI + GAME-PARTIAL** (`cc53fc742aa80017a68f3f98fc503bbba4311280`, CI 51611611562 success, 108 host; G-202n: `PDA_CONTEXT_STABLE`/`PDA_PREWARM_OK` подтверждены на ~100-модовом профиле; полный shadow-цикл ждёт повтора); **не CLOSED** — нужен `cycle_done` и D04-ревизия |
 | **Приоритет** | P1 для функциональности раннего прогрева: на рабочем ~100-модовом профиле ядро не стабилизирует контекст и не запускает prewarm/shadow (падений/порчи нет) |
 | **Дата регистрации** | 2026-12-24 |
 | **Источник** | Собственный GOG 2.1.0 hidden-прогон Alpha 2 dev (`30c0a61`, UE4SS stage zip `fd8b3757…`), workdir `pda_matrix_UE4SS_a1_s3_d1_20261224-175833`; сырые логи только локально |
@@ -663,15 +663,23 @@ D04-дельта-ревизия нового SHA и реальная игров�
 | **Ожидаемое поведение** | После загрузки мира контекст стабилизируется (4 одинаковых прохода с учётом растущего массива объектов), выполняется `PDA_PREWARM_OK` и теневой цикл; как в hidden-прогоне локального 13-модового профиля (`3aca70d`, 91 с от ready) |
 | **Фактическое поведение** | Полный проход скана сбрасывается при любом изменении `num`/`chunks` между шагами/в конце; при медленном проходе на ~100 модах churn не даёт завершить 4 подряд одинаковых прохода |
 | **Причина и уверенность** | **Подтверждена по исходникам (высокая):** `pda_core.c` `scan_step()`/`scan_finish_pass()` требуют `chunks == scan.chunks && num == scan.num`; `scan_step` при несовпадении делает `scan_restart()` (cursor=0). Append-only рост числа объектов — штатное поведение `GUObjectArray`; сброс всего прохода не требуется для безопасности чтения, а удаления/смена chunks должны и далее сбрасывать fail-closed |
-| **Исправление (план)** | Ввести `pda_scan_registry_compatible(start_num, start_chunks, cur_num, cur_chunks)` = `cur_chunks == start_chunks && cur_num >= start_num`; использовать в `scan_step`/`scan_finish_pass`; при росте `num` завершать проход по исходному диапазону/новому? проход сканирует до `scan.num`, новые объекты попадут в следующий проход; при `cur_num < start_num` или смене chunks — прежний сброс/fail-closed; для `Diagnostics=1` монитор после settle ускорить до 20 мс/шаг; host-тесты; пересборка/CI |
-| **Регрессионный тест** | Host-тесты `pda_scan_registry_compatible` (рост/chunks/уменьшение); CI/verify/dispatch; **GOG hidden Alpha 2** на том же ~100-модовом профиле: `PDA_CONTEXT_STABLE`, `PDA_PREWARM_OK`, `SHADOW_*`, `cycle_done`, окружение восстановлено; негативный/pre-fix сохранён в workdir 20261224-175833 |
+| **Исправление (выполнено 2026-12-24)** | Коммит `cc53fc7`: `pda_scan_registry_compatible(start_num,start_chunks,cur_num,cur_chunks)` в `pda_policy` — разрешён append-only рост `num` при неизменных chunks; уменьшение `num`/смена chunks по-прежнему сбрасывают проход fail-closed; используется в `scan_step`/`scan_finish_pass`. `PDA_WORKER_SLEEP_DIAG_MS` снижен с 50 до 20 мс для диагностического монитора. Host-проверок 108 (+7); CI push 51611611562 success; dispatch 51611757583 success: ASI stage 33 886 Б `56a8c364…`, UE4SS stage 36 103 Б `f8ec5118…`, core 63 488 Б `6aeaf91f…`, SSP 35/1/2, verify PASS. Повторный GOG hidden Alpha 2 на том же ~100-модовом профиле — см. отчёт/Matrix |
+| **Регрессионный тест** | Host/CI-тесты `pda_scan_registry_compatible` (рост/chunks/уменьшение; PASS); **GOG hidden Alpha 2** на том же ~100-модовом профиле: `PDA_CONTEXT_STABLE`, `PDA_PREWARM_OK`, `SHADOW_*`, `cycle_done`, окружение восстановлено; негативный/pre-fix сохранён в workdir 20261224-175833 — **ожидает повторного прогона** |
 | **Критерий закрытия** | Исправление в точном SHA + CI + успешный GOG hidden (и Steam при необходимости) прогон на профиле, где дефект воспроизведён; закрытие после принятия/ревизии; баллы/релиз без отдельного одобрения не меняются |
 | **GitHub Issue** | [#9](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/issues/9) |
+| **Попытки/история** | • 2026-12-24: GOG hidden Alpha 2 (`30c0a61`, ~100 модов, D1) — `cycle_timeout` 360,4 с (337,9 с от ready), `live=0 stable=0` во всех 68 `PDA_DIAG`, мир/HUD работали, 0 ошибок/крашей, окружение восстановлено; Issue #9 создан до исправления. • CI 51611611562 и dispatch 51611757583 на `cc53fc7` — success; core `6aeaf91f…`. • G-202n (повторный GOG hidden, `cc53fc7`, ~100 модов): **PDAR-026 fix подтверждён** — `PDA_CONTEXT_STABLE since_ready_ms=58219`, `PDA_PREWARM_OK`, `PDA_PERF prewarm ms=187`; полный цикл не завершён из-за `PDA_SHADOW_TIMEOUT` (harness остановил WakeEnter Space после prewarm до готовности HUD; `OpenViews count=0`, 23× `PDA_TICK_SLOT_REJECT`); 0 ошибок, окружение восстановлено. Повторный прогон с исправленным wake-loop — в очереди/дополнении |
 
 ---
 
 ## История изменений реестра
 
+- 2026-12-24 (итерация 23, PDAR-026 fix): `cc53fc7` — сканер допускает
+  append-only рост `GUObjectArray` (`pda_scan_registry_compatible`; уменьшение
+  `num`/смена chunks — fail-closed), `PDA_WORKER_SLEEP_DIAG_MS` 20 мс;
+  host-проверок 108. CI push 51611611562 success; dispatch 51611757583 success
+  (ASI stage 33 886 Б `56a8c364…`, UE4SS 36 103 Б `f8ec5118…`, core 63 488 Б
+  `6aeaf91f…`, SSP 35/1/2). PDAR-026 — FIXED-SOURCE + HOST-PASS/CI, не CLOSED;
+  ожидается повторный GOG hidden-прогон на ~100-модовом профиле.
 - 2026-12-24 (итерация 23, GOG hidden Alpha 2): **PDAR-026 OPEN/REPRO** —
   GOG 2.1.0 hidden, ~100-модовый профиль, Alpha 2 `30c0a61`
   (`PDA-Ready-1.2-Alpha2-UE4SS-stage.zip` `fd8b3757…`): мир загрузился, но за

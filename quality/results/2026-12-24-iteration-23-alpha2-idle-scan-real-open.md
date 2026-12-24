@@ -1,4 +1,4 @@
-# Итерация 23 — 1.2 Alpha 2 (dev): остановка idle-скана, отмена auto-shadow после реального КПК, PDAR-022..025
+# Итерация 23 — 1.2 Alpha 2 (dev): остановка idle-скана, отмена auto-shadow после реального КПК, PDAR-022..026
 
 Дата: 2026-12-24
 Стадия: 3/7 (разработка runtime-кандидата; завершены 2/7 этапов)
@@ -13,7 +13,9 @@ B7 1/5 (2 балла B7 за упаковку/prerelease test3 остаются 
 - `PDA-WI-009` (B7, prerelease/документация) и `PDA-WI-007b` (B5, тесты
   политики/негативные проверки) — развитие следующей dev-версии **1.2 Alpha 2**.
 - Зарегистрированы до изменения runtime: **PDAR-022** (Issue #5), **PDAR-023**
-  (Issue #6), **PDAR-024** (Issue #7), **PDAR-025** (Issue #8).
+  (Issue #6), **PDAR-024** (Issue #7), **PDAR-025** (Issue #8); по результату
+  первого GOG hidden-прогона Alpha 2 до исправления зарегистрирован
+  **PDAR-026** (Issue #9, P1: сброс скана при росте `GUObjectArray`).
 - Изменения только в исходниках ядра/политики/тестов/доков; релиз, тег,
   prerelease и Nexus не публиковались, существующие test1/test2/test3 и
   локальные копии не изменялись.
@@ -27,9 +29,9 @@ B7 1/5 (2 балла B7 за упаковку/prerelease test3 остаются 
      пишет `PDA_CONTEXT_LOST`, перезапуская скан для нового мира/контроллера.
    - При `Diagnostics=1` сохранён медленный диагностический монитор
      (`PDA_DIAG`/`PDA_DIAG_VIEW`/`PDA_DIAG_OPENVIEWS`): шаг 1024 объекта +
-     пауза 50 мс; это не влияет на штатный `Diagnostics=0`.
+     пауза 20 мс; это не влияет на штатный `Diagnostics=0`.
    - Добавлена `pda_worker_sleep_ms` (5 мс — активная подготовка; 25 мс —
-     неудачный старт скана; 50 мс — диагностический монитор; 20 мс — активное
+     неудачный старт скана; 20 мс — диагностический монитор; 20 мс — активное
      shadow-состояние без скана; 50 мс — idle/`SH_CONFLICT`).
 2. **PDAR-023 — паритет `shadowSeenRealOpen` 1.1.**
    - В `SH_IDLE` auto-режим проверяет существующий `W_PDABookView_C`
@@ -51,10 +53,24 @@ B7 1/5 (2 балла B7 за упаковку/prerelease test3 остаются 
      `PDA_SHADOW_SKIP real_open`, `AUTO_SKIP existing_pda`),
      `tools/package_native_vortex.py` (default `1.2-Alpha2`).
    - Host-тесты: `source/native/tests/test_policy.c` +12 проверок (итого
-     **101 check**): `pda_worker_sleep_ms` (включая `SH_CONFLICT` → 50 мс),
-     `pda_auto_skip_for_real_open`.
-5. **GitHub Issues:** созданы #5 (PDAR-022), #6 (PDAR-023), #7 (PDAR-024),
-   #8 (PDAR-025) после проверки отсутствия дублей.
+     101 на `30c0a61`): `pda_worker_sleep_ms` (включая `SH_CONFLICT` → 50 мс),
+     `pda_auto_skip_for_real_open`; после PDAR-026 добавлено ещё 7 проверок
+     `pda_scan_registry_compatible` (итого **108 check** на `cc53fc7`).
+5. **PDAR-026 — устойчивость скана к росту `GUObjectArray`.**
+   - Первый GOG hidden-прогон Alpha 2 (`30c0a61`, ~100-модовый профиль) не
+     стабилизировал контекст за 337,9 с: 68× `PDA_DIAG state=0 scan=1 live=0
+     stable=0`, мир/HUD работали, 0 ошибок/крашей, окружение/test3
+     восстановлены (`PreExistingRestored=true`); `cycle_timeout`.
+   - Причина: `scan_step`/`scan_finish_pass` требовали строгого равенства
+     `num == scan.num`; любое добавление объекта во время прохода сбрасывало
+     проход в cursor=0.
+   - Исправление `cc53fc7`: `pda_scan_registry_compatible(start_num,
+     start_chunks, cur_num, cur_chunks)` разрешает append-only рост `num` при
+     неизменных chunks; уменьшение `num` или смена chunks по-прежнему
+     fail-closed сбрасывают проход; используется в `scan_step`/
+     `scan_finish_pass`; `PDA_WORKER_SLEEP_DIAG_MS` = 20 мс.
+6. **GitHub Issues:** созданы #5 (PDAR-022), #6 (PDAR-023), #7 (PDAR-024),
+   #8 (PDAR-025), #9 (PDAR-026) после проверки отсутствия дублей.
 
 ## Коммиты и CI
 
@@ -100,13 +116,45 @@ B7 1/5 (2 балла B7 за упаковку/prerelease test3 остаются 
   executable-образа игры, без падения), лог `PDA Native Core 1.2 Alpha 2`,
   `PDA_ADAPTER=UE4SS`; `PDAReadyASI.asi` загружена, `alive=1`, лог
   `PDA_ADAPTER=ASI`. Это host smoke, не игровая проверка.
+- **PDAR-026 fix (`cc53fc7`):** push CI run
+  [51611611562](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51611611562)
+  — **success** (108 host, 71 Lua, native verify PASS); workflow_dispatch run
+  [51611757583](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51611757583)
+  — **success**: ASI stage 33 886 Б `56a8c36491c5645eabfc463312d8107346f9115b58efeaf29460847ca9e73a27`,
+  UE4SS stage 36 103 Б `f8ec5118c79fe8daa7c5a70244b00648cbec261fa946db9cc6eb827573e987bb`;
+  `PDANativeCore.dll` 63 488 Б `6aeaf91fae80c32a024feb1bddb0def9b9ee825bf35f40eea0ae303430ff3831`
+  (ASI/bootstrap без изменений: `f2aa6ea0…`/`f1f1ea84…`), `verify_native_build.py`
+  PASS (SSP 35/1/2, маркеры/layout/exports).
 
 ## Игровая проверка Alpha 2
 
-- **GOG 2.1.0 hidden-desktop** — запускается отдельно через TurnQueue v2
-  (изолированный слот `OpenCode-PDA`, с предварительным бэкапом и
-  восстановлением развёрнутого test3 в GOG, сохранений и runtime); результат
-  и доказательства фиксируются отдельным дополнением/после завершения слота.
+- **GOG 2.1.0 hidden-desktop, попытка 1 (`30c0a61`, ~100-модовый профиль
+  владельца, `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`, `-Cycle
+  -WakeEnter`, TurnQueue v2): FAIL — `Phase=cycle_timeout` (360,4 с, 337,9 с
+  после `PDA_READY`).** Мир загрузился, моды/HUD работали, но ядро не
+  стабилизировало контекст: 68× `PDA_DIAG state=0 scan=1 live=0 stable=0`
+  (66 из 68 `scan=1`), `PDA_CONTEXT_STABLE`/`PDA_PREWARM_OK`/`SHADOW_*`
+  отсутствуют; `PDA_DIAG_OPENVIEWS count=1 cap=2 ... t_s=281`; 0 ошибок
+  Lua/AOB/ACCESS, игра жива, сохранения/S2AE/mods/UE4SS.log и развёрнутый
+  test3 восстановлены (`PreExistingRestored=true`, `Leftovers=[]`).
+  Зарегистрирован **PDAR-026** (Issue #9): `scan_step()`/`scan_finish_pass()`
+  сбрасывают проход при любом росте `GUObjectArray` (`num != scan.num`);
+  на ~100-модовом профиле с churn проход не успевает завершиться 4 раза.
+  Исправление — коммит `cc53fc7` (`pda_scan_registry_compatible`: допускается
+  append-only рост при неизменных chunks; уменьшение/смена chunks —
+  fail-closed сброс), host-проверок 108. Повторный GOG hidden на `cc53fc7`
+  (workdir `...20261224-181301`): **PDAR-026 fix подтверждён** —
+  `PDA_CONTEXT_STABLE since_ready_ms=58219`, `PDA_PREWARM_OK 377154:123823`,
+  `PDA_PERF event=prewarm ms=187 since_ready_ms=58531`; но полный цикл не
+  завершён из-за `PDA_SHADOW_TIMEOUT` (120 с): harness прекращал WakeEnter
+  Space при `PDA_PREWARM_OK`, поэтому загрузочный экран не закрылся,
+  `OpenViews count=0`, HUD не готов, 23× `PDA_TICK_SLOT_REJECT`; 0 ошибок
+  Lua/AOB/ACCESS/Crash, окружение/test3 восстановлены. Harness wake-loop
+  исправлен (Space до `SHADOW_BEGIN`/`DONE`/timeout), повторный прогон — в
+  очереди/дополнении. Зарегистрирован **PDAR-026** (Issue #9, P1):
+  `scan_step()`/`scan_finish_pass()` сбрасывают проход при любом росте
+  `GUObjectArray` (`num != scan.num`); на ~100-модовом профиле с churn проход
+  не успевает завершиться 4 раза.
 - **Steam 2.1.5 visible** — NOT RUN для Alpha 2; Visual/DeskDive-проверки не
   выполнялись.
 - Независимая D04-дельта-ревизия `3aca70d..Alpha2` — **NOT RUN**; применимость
@@ -115,9 +163,10 @@ B7 1/5 (2 балла B7 за упаковку/prerelease test3 остаются 
 
 ## Отрицательные/положительные результаты и что осталось
 
-- **Подтверждено офлайн:** исправления компилируются, host-проверки 101/101,
+- **Подтверждено офлайн:** исправления компилируются, host-проверки 108/108,
   PE/маркеры/стадии PASS; baseline/Lua-пакет проверок не сломан; первый
-  провал CI сохранён и исправлен.
+  провал CI сохранён и исправлен; артефакты `cc53fc7` подтверждены
+  `verify_native_build.py` PASS.
 - **Не подтверждено игрой:** реальное поведение idle-скана, `AUTO_SKIP`/
   `PDA_SHADOW_SKIP`, `PDA_PERF` и отсутствие регрессий на GOG/Steam для Alpha 2
   ещё не проверены; закрывать PDAR-022/023 до игровой проверки и ревизии

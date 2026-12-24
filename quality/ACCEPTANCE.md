@@ -664,7 +664,7 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
   стабильный релиз/Nexus не публиковались. Подробности —
   `quality/results/2026-12-24-iteration-22-unique-combo-marker-test3.md`.
 
-## Дополнительное обновление (2026-12-24, итерация 23: 1.2 Alpha 2 dev — PDAR-022/023 fix, PDAR-024/025)
+## Дополнительное обновление (2026-12-24, итерация 23: 1.2 Alpha 2 dev — PDAR-022/023/026 fix, PDAR-024/025)
 
 - **Основание/регистрация:** после замеров памяти/GC и анализа GOG-логов
   владелец поручил разработку следующей версии; до изменения runtime
@@ -673,24 +673,40 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
   реального КПК/late shadow/конфликт), **PDAR-024** (Issue #7, сторонние
   вкладки FMTX/FJStart/ZoneRanking строятся при реальном открытии — OPEN/
   BLOCKED), **PDAR-025** (Issue #8, наблюдение снижения FPS, причина не
-  подтверждена — OPEN).
+  подтверждена — OPEN). По GOG hidden прогону Alpha 2 дополнительно
+  зарегистрирован **PDAR-026** (Issue #9, P1: скан сбрасывался при росте
+  `GUObjectArray`, контекст не стабилизировался на ~100-модовом профиле).
 - **Изменения Alpha 2 (dev, не опубликован):** полный скан останавливается
   после стабилизации контекста при `Diagnostics=0`; лёгкая проверка bindings
   раз в ~500 мс и `PDA_CONTEXT_LOST`/перезапуск скана при новом мире/
-  контроллере; при `Diagnostics=1` медленный диагностический монитор +
-  `PDA_PERF event=...`; `AUTO_SKIP existing_pda`/`PDA_SHADOW_SKIP real_open`
-  (паритет `shadowSeenRealOpen` 1.1, job result 3); `pda_worker_sleep_ms`
-  5/25/50/20/50 мс; версия `1.2 Alpha 2`; host-проверок 101.
+  контроллере; при `Diagnostics=1` медленный диагностический монитор
+  (20 мс/шаг) + `PDA_PERF event=...`; `AUTO_SKIP existing_pda`/
+  `PDA_SHADOW_SKIP real_open` (паритет `shadowSeenRealOpen` 1.1, job result 3);
+  `pda_worker_sleep_ms` 5/25/20/20/50 мс; `pda_scan_registry_compatible` —
+  append-only рост `num` при неизменных chunks (уменьшение/смена chunks —
+  fail-closed); версия `1.2 Alpha 2`; host-проверок 108.
 - **CI/артефакты:** первый CI run 51607739252 на `6626732` — FAIL pacing-теста
   `SH_CONFLICT` (1/101, сохранён); после `30c0a61` CI run 51607913163 —
   success (101 host, 71 Lua, native verify PASS); dispatch run 51608200459 —
   success (ASI stage `66f3ced6…`, UE4SS stage `fd8b3757…`, core 63 488 Б
-  `28cdb51b…`, SSP 35/1/2); Windows host-load smoke PASS без игры.
-- **Статусы/баллы:** PDAR-022/023 — FIXED-SOURCE + HOST-PASS/CI, **не
-  CLOSED** (нужны GOG/Steam-проверка и D04-дельта-ревизия); PDAR-024 OPEN/
-  BLOCKED; PDAR-025 OPEN; PDAR-021 не CLOSED (логи test3 подтверждают работу
-  ядра, нужно подтверждение владельцем); **79/100 (79%)** без изменений,
-  B7 1/5, стадия 3/7 (2/7 завершены); Alpha 2 не опубликован, стабильный
-  релиз/Nexus не одобрены. GOG hidden-прогон Alpha 2 поставлен в очередь
-  TurnQueue v2; Steam/D04 Alpha 2 — NOT RUN. Подробности —
+  `28cdb51b…`, SSP 35/1/2); Windows host-load smoke PASS без игры. GOG hidden
+  прогон `30c0a61` (~100 модов, D1) — **FAIL/REPRO PDAR-026**: `cycle_timeout`
+  360,4 с, `PDA_DIAG state=0 scan=1 live=0 stable=0` 68 сэмплов, мир/HUD
+  работали, 0 ошибок/крашей, окружение/test3 восстановлены. После `cc53fc7`
+  (PDAR-026 fix): CI run 51611611562 success (108 host), dispatch 51611757583
+  success (ASI stage 33 886 Б `56a8c364…`, UE4SS 36 103 Б `f8ec5118…`, core
+  63 488 Б `6aeaf91f…`, SSP 35/1/2). Повторный GOG hidden (`cc53fc7`, G-202n) —
+  **PARTIAL**: `PDA_CONTEXT_STABLE since_ready_ms=58219`, `PDA_PREWARM_OK`,
+  `PDA_PERF prewarm ms=187` (PDAR-026 fix подтверждён), но shadow-цикл не
+  завершён из-за `PDA_SHADOW_TIMEOUT` (harness остановил WakeEnter Space после
+  `PDA_PREWARM_OK`, HUD/`OpenViews` не готовы, 23× `PDA_TICK_SLOT_REJECT`);
+  0 ошибок/крашей, окружение/test3 восстановлены. Wake-loop harness исправлен
+  (Space до `SHADOW_BEGIN`/`DONE`/timeout); третий прогон в очереди.
+- **Статусы/баллы:** PDAR-022/023/026 — FIXED-SOURCE + HOST-PASS/CI (+
+  GAME-PARTIAL для PDAR-026), **не CLOSED** (нужны успешный GOG/Steam-прогон
+  на профиле и D04-дельта-ревизия); PDAR-024 OPEN/BLOCKED; PDAR-025 OPEN;
+  PDAR-021 не CLOSED (логи test3 подтверждают работу ядра, нужно
+  подтверждение владельцем); **79/100 (79%)** без изменений, B7 1/5, стадия
+  3/7 (2/7 завершены); Alpha 2 не опубликован, стабильный релиз/Nexus не
+  одобрены; Steam/D04 Alpha 2 — NOT RUN. Подробности —
   `quality/results/2026-12-24-iteration-23-alpha2-idle-scan-real-open.md`.

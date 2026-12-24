@@ -49,13 +49,17 @@
     при `Diagnostics=0`; worker проверяет bindings раз в ~500 мс и
     перезапускает скан при `PDA_CONTEXT_LOST` (новый мир/контроллер);
   - при `Diagnostics=1` сохраняется медленный диагностический монитор
-    (`PDA_DIAG`/`PDA_DIAG_VIEW`/`PDA_DIAG_OPENVIEWS`) и добавляются
-    `PDA_PERF event=... ms=...` для замера стабилизации/prewarm/shadow;
+    (`PDA_DIAG`/`PDA_DIAG_VIEW`/`PDA_DIAG_OPENVIEWS`, пауза 20 мс/шаг) и
+    добавляются `PDA_PERF event=... ms=...` для замера стабилизации/prewarm/
+    shadow;
   - auto-shadow не запускается и не повторяется после реального открытия КПК:
     `AUTO_SKIP existing_pda` в `SH_IDLE` или `PDA_SHADOW_SKIP real_open` в
     prewindow/job_start; ручные команды `PDAShadowTest*` сохраняют контракт;
-  - темп worker: 5/25 мс на подготовке, 50 мс для диагностического монитора,
-    20 мс в активном shadow, 50 мс в idle/`SH_CONFLICT`.
+  - темп worker: 5/25 мс на подготовке, 20 мс для диагностического монитора,
+    20 мс в активном shadow, 50 мс в idle/`SH_CONFLICT`;
+  - скан допускает append-only рост `GUObjectArray` при неизменных chunks
+    (PDAR-026); уменьшение `num`/смена chunks по-прежнему сбрасывают проход
+    fail-closed.
 - **Ограничения/статус:** игровые проверки Alpha 2, D04-дельта-ревизия и
   публикация нового prerelease не выполнены; `PDAR-024` требует кооперации с
   авторами сторонних модов или waiver владельца; `PDAR-025` требует чистого
@@ -251,13 +255,16 @@ first open, reducing cold PDA page-load lag.
     `Diagnostics=0`; the worker validates cached bindings every ~500 ms and
     restarts scanning on `PDA_CONTEXT_LOST` (new world/controller);
   - `Diagnostics=1` keeps the slow diagnostic monitor (`PDA_DIAG`/
-    `PDA_DIAG_VIEW`/`PDA_DIAG_OPENVIEWS`) and adds `PDA_PERF event=... ms=...`
-    timings for context stabilisation/prewarm/shadow;
+    `PDA_DIAG_VIEW`/`PDA_DIAG_OPENVIEWS`, 20 ms/step) and adds `PDA_PERF
+    event=... ms=...` timings for context stabilisation/prewarm/shadow;
   - auto-shadow does not start or retry after a real PDA open: `AUTO_SKIP
     existing_pda` in `SH_IDLE` or `PDA_SHADOW_SKIP real_open` in prewindow/
     job_start; manual `PDAShadowTest*` commands keep their contract;
-  - worker sleep: 5/25 ms during preparation, 50 ms for diagnostic monitor,
-    20 ms in active shadow, 50 ms in idle/`SH_CONFLICT`.
+  - worker sleep: 5/25 ms during preparation, 20 ms for diagnostic monitor,
+    20 ms in active shadow, 50 ms in idle/`SH_CONFLICT`;
+  - scans tolerate append-only `GUObjectArray` growth with unchanged chunks
+    (PDAR-026); `num` decrease or chunk relocation still fail-closed resets the
+    pass.
 - **Limitations/status:** Alpha 2 game tests, D04 delta review and a new
   prerelease publication have not been performed; `PDAR-024` needs cooperation
   with third-party mod authors or an owner waiver; `PDAR-025` needs a clean A/B

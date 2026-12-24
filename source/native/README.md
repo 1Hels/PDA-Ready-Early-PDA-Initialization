@@ -36,9 +36,10 @@
   `ShadowSeconds=3`, `Diagnostics=0`).
 - `*.def`, `win_support.s`, `build.sh` — кросс-сборка Clang/LLD под Windows x64
   (Ubuntu CI); допускается сборка MSVC вручную.
-- `tests/test_policy.c`, `tests/run_host_tests.sh` — 101 host-проверка
+- `tests/test_policy.c`, `tests/run_host_tests.sh` — 108 host-проверок
   (политика конфига/команд/плана вставки-восстановления, темпа worker/скана,
-  auto-skip реального КПК, паттернов, границ путей и дедлайнов планировщика).
+  append-only роста `GUObjectArray`, auto-skip реального КПК, паттернов,
+  границ путей и дедлайнов планировщика).
 
 ## Динамическое разрешение (без привязки к версии игры)
 
@@ -138,9 +139,16 @@ target. После разрешения ядро проверяет layout GUObj
   Это возвращает lightweight-idle-поведение, аналогичное `IDLE_LIGHTWEIGHT`
   1.1, и исключает непрерывные `ReadProcessMemory` в idle/`SH_CONFLICT`.
   При `Diagnostics=1` сохраняется медленный мониторинговый скан (шаг 1024
-  объекта + пауза 50 мс) для `PDA_DIAG_VIEW`/`PDA_DIAG_OPENVIEWS`.
+  объекта + пауза 20 мс) для `PDA_DIAG_VIEW`/`PDA_DIAG_OPENVIEWS`.
+- **Устойчивость скана к росту реестра (PDAR-026):**
+  `pda_scan_registry_compatible(start_num, start_chunks, cur_num, cur_chunks)`
+  допускает append-only рост `num` при неизменном указателе chunks (новые
+  объекты попадут в следующий проход); уменьшение `num` или смена chunks
+  по-прежнему сбрасывают проход и сбрасывают `live_valid`/`stable_passes`
+  (fail-closed). Это устраняет голодание скана на ~100-модовом профиле, когда
+  любое добавление объекта во время длинного прохода обнуляло прогресс.
 - **Темп worker:** `pda_worker_sleep_ms` — 5 мс при активной подготовке
-  контекста, 25 мс при неудачном старте скана, 50 мс для медленного
+  контекста, 25 мс при неудачном старте скана, 20 мс для медленного
   диагностического монитора, 20 мс в активных состояниях shadow без скана,
   50 мс в idle/`SH_CONFLICT`.
 - **Пропуск auto-shadow при реальном КПК (PDAR-023, паритет 1.1):**
@@ -255,7 +263,7 @@ combo-модами (например, ESR-ZoneRanking-Bridge). Без `.pak`-м�
 (маркер 0 байт, игрой не используется; runtime-файлы/хэши не меняются).
 
 ```bash
-bash source/native/tests/run_host_tests.sh   # 101 host-проверка
+bash source/native/tests/run_host_tests.sh   # 108 host-проверок
 bash source/native/build.sh            # выход: dist/native/{win64,stage-asi,stage-ue4ss}
 python3 tools/verify_native_build.py dist/native
 ```
@@ -289,9 +297,10 @@ guard-рутины `__security_check_cookie` и прямых `call` к ней в
 ## Статус
 
 - **Текущий статус (2026-12-24, итерация 23, dev 1.2 Alpha 2):**
-  исправляются **PDAR-022** (остановка полного скана в idle/conflict) и
-  **PDAR-023** (auto-skip после реального открытия КПК, паритет 1.1); runtime
-  переведён на маркер `1.2 Alpha 2`, host-проверок 101. **PDAR-024** (сторонние
+  исправляются **PDAR-022** (остановка полного скана в idle/conflict),
+  **PDAR-023** (auto-skip после реального открытия КПК, паритет 1.1) и
+  **PDAR-026** (скан допускает append-only рост `GUObjectArray`); runtime
+  переведён на маркер `1.2 Alpha 2`, host-проверок 108. **PDAR-024** (сторонние
   вкладки FMTX/FJStart/ZoneRanking строятся при реальном открытии — вне
   универсального контроля ядра) и **PDAR-025** (наблюдение снижения FPS,
   причина не подтверждена) остаются открытыми; **PDAR-021** (упаковка Vortex)
