@@ -25,7 +25,12 @@ PASS без баллов. Инженерная оценка по `quality/WORK_P
   UE4SS 3.0.1 Beta #0, hidden-desktop слот TurnQueue v2 (`OpenCode-PDA`),
   полный локальный 13-модовый профиль + `PDALifecycleProbe`.
 - **Документация:** docs-коммит `e6db4df1fa32eecf3d6159ba7eacc0f83adee2f4`
-  (G-106n), CI push [51500380518](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51500380518) — success.
+  (G-106n), CI push [51500380518](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51500380518) — success;
+  docs-коммит `9ca663d41f13d78ba14e197236adde209f4e6aaa` (G-106o),
+  CI push [51518135130](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51518135130) — success;
+  повторное наблюдение PDAR-001 добавлено в Issue #1:
+  https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/issues/1#issuecomment-8022093528
+  (статус OPEN/P1 не изменён).
 - **Хранение:** проверенные артефакты и `source-snapshot` находятся в
   `D:\Mods for stalker\ESR-Mods\ExpSystemRanks\releases\PDA-Ready-1.2-Alpha1-2bf5cd2\`;
   старые версии — в `archives\PDA-Development-History\`.
