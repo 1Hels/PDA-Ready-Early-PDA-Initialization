@@ -208,6 +208,15 @@
   S2AE/mods/UE4SS.log/test3 восстановлены (`PreExistingRestored=true`,
   `RuntimeClean=true`, `GameAlive=false`). Workdir:
   `pda_matrix_ASI_a1_s3_d1_20261224-190449`.
+- **Попытка hidden-сценария `PDA_SHADOW_SKIP real_open` в prewindow (`cc53fc7`,
+  G-202s, `-OpenPdaOnPrewarm`): INVALID (harness timing miss).** P отправлен
+  через 30-мс polling после `PDA_PREWARM_OK`, но игра обработала его уже после
+  `SHADOW_BEGIN_3000MS`/`PDA_SHADOW_ACTIVE`; harness остановился по
+  `prewindow_missed` до завершения окна. `PDA_SHADOW_SKIP` не появился,
+  conflict=0, 0 ошибок, окружение/test3 восстановлены (`PreExistingRestored=true`);
+  ветка остаётся не упражнённой игрой (host/CI покрытие), окно ~180–250 мс
+  слишком узко для hidden PostMessage+чтения лога; нужен видимый/ручной сценарий.
+  Workdir: `pda_matrix_UE4SS_a1_s3_d1_20261224-191901`.
 - **Steam 2.1.5 visible** — NOT RUN для Alpha 2; Visual/DeskDive-проверки не
   выполнялись.
 - Независимая D04-дельта-ревизия `3aca70d..cc53fc7` — **выполняется отдельной
@@ -308,10 +317,12 @@
   и P3 PDAR-027..029 остаются условиями до стабильного релиза; Alpha 2 не
   публиковался.
 - **Не выполнено/открыто:** ветка `PDA_SHADOW_SKIP real_open` в prewindow
-  отдельно не упражнялась; D0-лог не содержит `scan=0`, отдельный CPU worker
+  отдельно не упражнялась (G-202s — INVALID/harness timing miss, нужен
+  видимый/ручной сценарий); D0-лог не содержит `scan=0`, отдельный CPU worker
   не измерялся; D0+смена мира, respawn/смена контроллера, Steam Alpha 2 не
-  запускались; D04-дельта-ревизия Alpha 2 выполнена (PASS WITH CONDITIONS,
-  OFF-034), но **не принята владельцем**; PDAR-024 OPEN/BLOCKED; PDAR-025
-  OPEN; PDAR-027/028/029 (P3 D04) OPEN; PDAR-021 не закрыт; PDAR-022/023/026
-  не CLOSED; релиз/тег/prerelease Alpha 2 не публиковались; баллы 79/100 без
-  изменений.
+  запускались; PDAR-024 OPEN/BLOCKED; PDAR-025 OPEN; PDAR-027/028/029 (P3 D04)
+  OPEN как условия до stable; PDAR-022/023/026 не CLOSED; тестовый prerelease
+  Alpha 2 готовится/публикуется отдельно; стабильный релиз/Nexus не одобрены.
+- **Решение владельца:** D04-отчёт принят для внутреннего тестирования с
+  условиями; **PDAR-021 CLOSED** (Issue #4); восстановлены 2 балла B7 —
+  **81/100 (81%)**, B7 3/5, стадия 3/7 (2/7); баллы больше не менялись.
