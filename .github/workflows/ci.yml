@@ -125,11 +125,16 @@ jobs:
             --out dist/PDA-Ready-Early-PDA-Initialization-1.1-verify.zip \
             --stage-dir stage
 
-      - name: Build and verify native 1.2 Alpha 2 (ASI + UE4SS)
+      - name: Build and verify native 1.2 Alpha 3 (ASI + UE4SS)
         run: |
           bash source/native/tests/run_host_tests.sh
           bash source/native/build.sh
           python3 tools/verify_native_build.py dist/native
+
+      - name: Add unique Vortex combo marker to CI stage mirrors (PDAR-029)
+        run: |
+          : > dist/native/stage-asi/Stalker2/Binaries/Win64/PDAReadyComboMarker.pak
+          : > dist/native/stage-ue4ss/Stalker2/Binaries/Win64/PDAReadyComboMarker.pak
 
       - name: Upload staged contents (artifact ZIP has Stalker2/ at root)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -139,18 +144,18 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload 1.2 Alpha 2 ASI stage (internal CI mirror, not a release)
+      - name: Upload 1.2 Alpha 3 ASI stage (internal CI mirror, not a release)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: PDA-Ready-1.2-Alpha2-ASI-stage
+          name: PDA-Ready-1.2-Alpha3-ASI-stage
           path: dist/native/stage-asi/
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload 1.2 Alpha 2 UE4SS stage (internal CI mirror, not a release)
+      - name: Upload 1.2 Alpha 3 UE4SS stage (internal CI mirror, not a release)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: PDA-Ready-1.2-Alpha2-UE4SS-stage
+          name: PDA-Ready-1.2-Alpha3-UE4SS-stage
           path: dist/native/stage-ue4ss/
           if-no-files-found: error
           retention-days: 30

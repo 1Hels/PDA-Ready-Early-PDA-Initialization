@@ -1,5 +1,5 @@
 /* PDA Ready - Early PDA Initialization
-   PDA Native Core 1.2 Alpha 2 (clean-room unified native core)
+   PDA Native Core 1.2 Alpha 3 (clean-room unified native core)
 
    One native core shared by the ASI loader (PDAReadyASI.asi) and the UE4SS
    thin Lua loader (PDABootstrap.dll). No Lua polling/UI logic: discovery,
@@ -1013,7 +1013,6 @@ typedef struct {
     u64 pda_id[32];
     u32 pda_seen;
     int pda_overflow;
-    int pda_any_seen;
 } ScanState;
 static ScanState scan;
 static int scan_settled = 0;
@@ -1041,7 +1040,7 @@ static int scan_start(void) {
     scan.mcount = 0; scan.ecount = 0; scan.pccount = 0;
     scan.manager.obj = scan.engine.obj = scan.pc.obj = scan.pawn.obj = 0;
     scan.pawn_off = 0; scan.pc_off_known = 0; scan.pc_cls = 0; scan.pc_off = 0;
-    scan.pda_seen = 0; scan.pda_overflow = 0; scan.pda_any_seen = 0;
+    scan.pda_seen = 0; scan.pda_overflow = 0;
     return 1;
 }
 
@@ -1122,7 +1121,6 @@ static void scan_step(void) {
             if (!cls || (flags & 0x30u)) continue;
             type = classify_class(cls);
             if (type == CT_PDAVIEW) {
-                scan.pda_any_seen = 1;
                 if (config_loaded && cfg.diagnostics && !scan.pda_overflow) {
                     Binding pb;
                     if (scan.pda_seen < 32u) {
@@ -1205,9 +1203,6 @@ typedef struct {
     u64 retry_deadline, delay_until, next_tick_at, window_end;
     int fg_mode;
     u32 input_base;
-    u64 openviews_prop_off;
-    int ov_prop_known;
-    u64 ov_cls;
     int prewarm_asset_attempted;
     int prewarm_attempts;
     int sched_defer_logged;
@@ -1417,23 +1412,31 @@ typedef struct {
     u64 entries[PDA_OPENVIEWS_MAX];
 } OvSnap;
 
-static int resolve_openviews_prop(u64 manager_cls, u64 manager_size, u64* off_out) {
+typedef struct { int known; u64 cls, off; } OvPropCache;
+/* Per-thread caches (PDAR-028): worker and game-thread jobs never share the
+   OpenViews property offset. Each cache is read/written by exactly one thread
+   owned by this core; no cross-thread fields or atomics are required. */
+static OvPropCache ovprop_game_cache;
+static OvPropCache ovprop_worker_cache;
+
+static int resolve_openviews_prop(u64 manager_cls, u64 manager_size, u64* off_out, OvPropCache* cache) {
     u64 off = 0, size = 0, dim = 0;
-    if (sh.ov_prop_known && sh.ov_cls == manager_cls) { *off_out = sh.openviews_prop_off; return 1; }
+    if (cache->known && cache->cls == manager_cls) { *off_out = cache->off; return 1; }
     if (!findprop_off(manager_cls, "OpenViews", &off, &size, &dim)) return 0;
     if (size != 16 || dim != 1 || off >= manager_size || manager_size - off < 16) return 0;
-    sh.openviews_prop_off = off; sh.ov_cls = manager_cls; sh.ov_prop_known = 1;
+    cache->off = off; cache->cls = manager_cls; cache->known = 1;
     *off_out = off;
     return 1;
 }
 
-static int read_openviews(const Binding* manager, u64* off_out, OvSnap* s, u64 target_obj_for_check) {
+static int read_openviews_ex(const Binding* manager, u64* off_out, OvSnap* s,
+                             u64 target_obj_for_check, OvPropCache* cache) {
     u64 off = 0;
     u8 h[16], h2[16], buf[512], buf2[512];
     u32 i;
     (void)target_obj_for_check;
     if (!valid_binding(manager)) return 0;
-    if (!resolve_openviews_prop(manager->cls, manager->size, &off)) return 0;
+    if (!resolve_openviews_prop(manager->cls, manager->size, &off, cache)) return 0;
     *off_out = off;
     if (!rd(manager->obj + off, h, 16)) return 0;
     s->data_ptr = from8(h);
@@ -1467,6 +1470,15 @@ static int read_openviews(const Binding* manager, u64* off_out, OvSnap* s, u64 t
     return 1;
 }
 
+/* Game-thread readers (jobs) use the game cache; worker readers use the worker
+   cache below, so the two threads never share mutable cache state (PDAR-028). */
+static int read_openviews(const Binding* manager, u64* off_out, OvSnap* s, u64 target_obj_for_check) {
+    return read_openviews_ex(manager, off_out, s, target_obj_for_check, &ovprop_game_cache);
+}
+static int worker_read_openviews(const Binding* manager, u64* off_out, OvSnap* s, u64 target_obj_for_check) {
+    return read_openviews_ex(manager, off_out, s, target_obj_for_check, &ovprop_worker_cache);
+}
+
 /* Worker-thread only (uses worker-owned class cache). Checks whether a real
    W_PDABookView_C is currently listed in UIManagerEx.OpenViews; called before
    shadow insertion, never during our own active window. */
@@ -1475,7 +1487,7 @@ static int worker_real_pda_open(const Binding* manager) {
     u64 off = 0;
     u32 i;
     if (!manager || !valid_binding(manager)) return 0;
-    if (!read_openviews(manager, &off, &ov, 0) || !ov.entries_ok) return 0;
+    if (!worker_read_openviews(manager, &off, &ov, 0) || !ov.entries_ok) return 0;
     for (i = 0; i < ov.count && i < PDA_OPENVIEWS_MAX; i++) {
         Binding eb;
         u64 e = ov.entries[i];
@@ -1524,7 +1536,7 @@ static void diagnostics_update(void) {
     u64 off = 0;
     if (!config_loaded || !cfg.diagnostics) return;
     if (diag_scan_has_manager && valid_binding(&diag_scan_manager)) {
-        if (read_openviews(&diag_scan_manager, &off, &ov, 0)) {
+        if (worker_read_openviews(&diag_scan_manager, &off, &ov, 0)) {
             ov_ok = 1;
             ov_count = ov.count > 64u ? 64u : ov.count;
             ov_cap = ov.capacity;
@@ -1817,7 +1829,6 @@ static void job_start(void) {
     }
     sh.fg_mode = fg;
     sh.data_ptr = ov.data_ptr; sh.hud_obj = ov.hud_obj; sh.spare_old = ov.spare_old; sh.capacity = ov.capacity;
-    sh.openviews_prop_off = off; sh.ov_cls = sh.ctx.manager.cls; sh.ov_prop_known = 1;
     if (!write_verified_u64(sh.data_ptr + 8, sh.spare_old, sh.target_obj)) { set_conflict("SHADOW_CONFLICT_INSERT_SLOT_EXIT_GAME"); return; }
     if (!write_verified_u32(sh.ctx.manager.obj + off + 8, 1, 2)) {
         (void)write_verified_u64(sh.data_ptr + 8, sh.target_obj, sh.spare_old);
@@ -1954,9 +1965,11 @@ static void shadow_worker_step(u64 now) {
         if (!want_auto && !want_manual) return;
         if (live_valid && stable_passes >= 4) {
             if (consumed_has(&live_snap.controller)) { manual_pending_seconds = 0; return; }
+            /* PDAR-027: only an actually open real PDA (OpenViews) may consume
+               the automatic attempt; a prewarmed-but-closed view (our target)
+               must not suppress prewarm for a new controller in the same world. */
             if (want_auto && !want_manual &&
-                (pda_auto_skip_for_real_open(scan.pda_any_seen, PDA_PLAN_OK) ||
-                 worker_real_pda_open(&live_snap.manager))) {
+                worker_real_pda_open(&live_snap.manager)) {
                 if (!consumed_add(&live_snap.controller)) {
                     str("REFUSE_CONTROLLER_LIMIT\r\n"); sh.state = SH_CONFLICT; return;
                 }
@@ -2177,7 +2190,7 @@ static int worker_init(void) {
         f = CreateFileW(path, 4, 3, 0, 4, 0x80, 0);
         if (f != (H)-1) logf = f;
     }
-    str("PDA Native Core 1.2 Alpha 2\r\n");
+    str("PDA Native Core 1.2 Alpha 3\r\n");
     str("PDA_ADAPTER="); str(atom_load_long(&core_adapter) == 1 ? "ASI" : "UE4SS"); str("\r\n");
     str("PDA_LOG_FILE=PDAReady.log\r\n");
     if (!image_base) { str("PDA_REJECT executable image\r\n"); return 0; }

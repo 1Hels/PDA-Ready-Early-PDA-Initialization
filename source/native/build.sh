@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cross-build PDA Native Core 1.2 Alpha 2 and both thin loader editions.
+# Cross-build PDA Native Core 1.2 Alpha 3 and both thin loader editions.
 # Requires: clang + lld-link (LLVM), runs on Linux CI and Git Bash.
 set -euo pipefail
 cd "$(dirname "$0")"

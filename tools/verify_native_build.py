@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify a built PDA Native Core 1.2 Alpha 2 stage (PE x64, exports, imports,
+"""Verify a built PDA Native Core 1.2 Alpha 3 stage (PE x64, exports, imports,
 version marker, dynamic-only strings, Vortex-compatible stage layouts)."""
 from __future__ import annotations
 
@@ -162,7 +162,7 @@ def main() -> int:
     need("luaopen_PDABootstrap" in boot["exports"], "PDABootstrap exports luaopen_PDABootstrap")
     need("PDANativeCore.dll" in asi["imports"], "PDAReadyASI imports PDANativeCore.dll")
     blob = core["data"]
-    for token in [b"PDA Native Core 1.2 Alpha 2", b"PDA_DISCOVERY_OK", b"PDA_ADAPTER=",
+    for token in [b"PDA Native Core 1.2 Alpha 3", b"PDA_DISCOVERY_OK", b"PDA_ADAPTER=",
                   b"PDA_READY; unified native core", b"PDA_REFLECTION_NAMES_OK",
                   b"PDA_REFLECT_FUNCTION", b"PDA_ASSET_REGISTRY_OK", b"PDA_ASSET_LOADED",
                   b"SHADOW_QUEUED seconds=", b"SHADOW_REFUSE ", b"PDA_SHADOW_ABORTED",
