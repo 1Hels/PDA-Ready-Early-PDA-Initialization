@@ -721,7 +721,13 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
   после `PDA_SHADOW_DONE`; процесс жив, `PDA_CONTEXT_LOST`=0,
   `PDA_DIAG`=0/`PDA_PERF`=0, 0 ошибок/конфликтов/timeout, окружение/test3
   восстановлены; D0-лог не содержит `scan=0`, CPU worker отдельно не
-  измерялся. Steam/ASI Alpha 2 — NOT RUN. **D04-дельта-ревизия
+  измерялся. **G-202r PASS** (`cc53fc7`, GOG hidden ASI, `AutoShadow=1/3/D1`,
+  ~100-модовый профиль): `cycle_done` 104,4 с (80,4 от ready),
+  `PDA_ADAPTER=ASI`, `PDA_CONTEXT_STABLE since_ready_ms=74734`, prewarm
+  235 мс, shadow 3000 мс, tick reject=0, 0 ошибок/конфликтов/timeout,
+  `PDA_DIAG` 16, metrics 20 (WS max 20 872 МБ, private max 14 928 МБ),
+  окружение/test3 восстановлены (`PreExistingRestored=true`, `GameAlive=false`).
+  Steam Alpha 2 — NOT RUN. **D04-дельта-ревизия
   `3aca70d..cc53fc7` (OFF-034) — PASS WITH CONDITIONS** (Qwen4 Max,
   отдельный агент/вендор; Muse Ember 1.1 недоступна в регионе; новых
   P0/P1/P2 нет; P3 R-07/R-08/R-09 зарегистрированы как PDAR-027/028/029,

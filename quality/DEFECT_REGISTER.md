@@ -727,6 +727,19 @@ D04-дельта-ревизия нового SHA и реальная игров�
 
 ## История изменений реестра
 
+- 2026-12-24 (итерация 23, продолжение — G-202r): **G-202r PASS** (`cc53fc7`,
+  GOG hidden ASI, `PDA_ADAPTER=ASI`, ASI stage `56a8c364…`, ~100-модовый
+  профиль, D1, workdir `pda_matrix_ASI_a1_s3_d1_20261224-190449`): `cycle_done`
+  104,4 с (80,4 от ready), `PDA_CONTEXT_STABLE since_ready_ms=74734`,
+  `PDA_PREWARM_OK 384215:131167` (`prewarm ms=235`), `SHADOW_BEGIN_3000MS`/
+  `PDA_SHADOW_ACTIVE`/`SHADOW_RESTORED reason=closed` (`shadow_end ms=3000`)/
+  `PDA_SHADOW_DONE`; tick reject=0, conflict/timeout=0, 0 ошибок Lua/AOB/ACCESS/
+  Crash, `PDA_DIAG` 16, metrics 20 (WS max 20 872 МБ, private max 14 928 МБ),
+  окружение/test3 восстановлены (`PreExistingRestored=true`, `Leftovers=[]`).
+  GOG hidden Alpha 2: UE4SS G-202o/p/q PASS + ASI G-202r PASS; Steam Alpha 2,
+  D0+смена мира, `PDA_SHADOW_SKIP real_open` prewindow, respawn/смена
+  контроллера — NOT RUN; PDAR-022/023/026 не CLOSED до D04/принятия; PDAR-027..
+  029 открыты; баллы 79/100 без изменений; Alpha 2 не публиковался.
 - 2026-12-24 (итерация 23, D04 Alpha 2): независимая дельта-ревизия
   `3aca70d..cc53fc7` — **PASS WITH CONDITIONS**, новых P0/P1/P2 нет; ревизор
   **Qwen4 Max** (`opencode-go/qwen4-max`, отдельный агент/вендор; Muse Ember

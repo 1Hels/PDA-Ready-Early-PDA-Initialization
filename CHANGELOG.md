@@ -27,8 +27,11 @@
   `cc53fc7`, CI 51611611562 и dispatch 51611757583 success. G-202o (GOG hidden,
   `cc53fc7`, тот же ~100-модовый профиль, D1) — **PASS `cycle_done`** (93,9 с;
   context stable 65,1 с, prewarm 110 мс, shadow 3094 мс, 0 ошибок/конфликтов/
-  timeout, окружение/test3 восстановлены); PDAR-026 — FIXED+CI+GAME-PASS
-  сценария, не CLOSED до D04/принятия; PDAR-022/023 целевые игровые сценарии
+  timeout, окружение/test3 восстановлены); **G-202r PASS** (`cc53fc7`, GOG
+  hidden ASI, `PDA_ADAPTER=ASI`, 104,4 с: context stable 74,7 с, prewarm
+  235 мс, shadow 3000 мс, 0 tick reject/ошибок/конфликтов/timeout, окружение/
+  test3 восстановлены); PDAR-026 — FIXED+CI+GAME-PASS сценария, не CLOSED до
+  D04/принятия; PDAR-022/023 целевые игровые сценарии
   и Steam/D04 Alpha 2 — NOT RUN; D04-дельта-ревизия `3aca70d..cc53fc7`
   (Qwen4 Max, отдельная модель/вендор; Muse Ember 1.1 недоступна в регионе)
   — PASS WITH CONDITIONS, новых P0/P1/P2 нет; P3 R-07/R-08/R-09

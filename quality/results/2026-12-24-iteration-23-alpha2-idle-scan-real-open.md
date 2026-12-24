@@ -195,6 +195,17 @@ B7 1/5 (2 балла B7 за упаковку/prerelease test3 остаются 
   Оговорка: D0-лог не содержит `scan=0`; остановка скана подтверждается
   кодом/хост-тестом, отсутствием `PDA_CONTEXT_LOST`/ошибок за 20 с idle;
   изолированный замер CPU worker не выполнялся.
+- **GOG hidden, ASI-редакция Alpha 2 (`cc53fc7`, G-202r, тот же ~100-модовый
+  профиль, D1): PASS (`cycle_done`).** 104,4 с (80,4 с от ready);
+  `PDA_ADAPTER=ASI`, `PDA_CONFIG_FILE=PDAShadowConfig.txt`; `PDA_CONTEXT_STABLE
+  since_ready_ms=74734`, `PDA_PREWARM_OK` (`prewarm ms=235`),
+  `SHADOW_BEGIN_3000MS`/`SHADOW_MODE_BACKGROUND`/`PDA_SHADOW_ACTIVE`/
+  `SHADOW_RESTORED reason=closed` (`shadow_end ms=3000`)/`PDA_SHADOW_DONE`;
+  tick reject=0, conflict/timeout=0, `PDA_DIAG` 16, metrics 20 (WS max
+  20 872 МБ, private max 14 928 МБ), 0 ошибок Lua/AOB/ACCESS/Crash; сохранения/
+  S2AE/mods/UE4SS.log/test3 восстановлены (`PreExistingRestored=true`,
+  `RuntimeClean=true`, `GameAlive=false`). Workdir:
+  `pda_matrix_ASI_a1_s3_d1_20261224-190449`.
 - **Steam 2.1.5 visible** — NOT RUN для Alpha 2; Visual/DeskDive-проверки не
   выполнялись.
 - Независимая D04-дельта-ревизия `3aca70d..cc53fc7` — **выполняется отдельной
@@ -279,18 +290,20 @@ B7 1/5 (2 балла B7 за упаковку/prerelease test3 остаются 
 - **Игра GOG hidden (~100 модов):** G-202m (`30c0a61`) FAIL/REPRO PDAR-026
   (context не стабилизировался); G-202n (`cc53fc7`) PARTIAL (context
   stable/prewarm подтверждены, shadow timeout из-за wake-harness); **G-202o
-  (`cc53fc7`) PASS `cycle_done`** — полный базовый цикл; **G-202p
+  (`cc53fc7`) PASS `cycle_done`** — полный базовый цикл (UE4SS); **G-202p
   (`cc53fc7`) PASS `skip_done`** — реальный КПК открыт до prewarm,
   `AUTO_SKIP existing_pda`, prewarm/shadow не запускались; **G-202q
   (`cc53fc7`) PASS `cycle_done_idle`** — D0-цикл + 20 с idle без
-  `PDA_CONTEXT_LOST`/ошибок. Во всех прогонах 0 ошибок Lua/AOB/REFLECTION/
-  ACCESS/Crash, сохранения/S2AE/mods/UE4SS.log/test3 восстановлены
-  (`PreExistingRestored=true`, `Leftovers=[]`).
+  `PDA_CONTEXT_LOST`/ошибок; **G-202r (`cc53fc7`) PASS `cycle_done`** — ASI
+  (`PDA_ADAPTER=ASI`), 104,4 с, context stable 74,7 с, prewarm 235 мс, shadow
+  3000 мс, 0 ошибок/тик-режектов/конфликтов/timeout. Во всех прогонах 0 ошибок
+  Lua/AOB/REFLECTION/ACCESS/Crash, сохранения/S2AE/mods/UE4SS.log/test3
+  восстановлены (`PreExistingRestored=true`, `Leftovers=[]`).
 - **Не выполнено/открыто:** ветка `PDA_SHADOW_SKIP real_open` в prewindow
   отдельно не упражнялась; D0-лог не содержит `scan=0`, отдельный CPU worker
-  не измерялся; D0+смена мира, respawn/смена контроллера и GOG ASI Alpha 2,
-  Steam Alpha 2 не запускались; D04-дельта-ревизия Alpha 2 выполнена
-  (PASS WITH CONDITIONS, OFF-034), но **не принята владельцем**; PDAR-024
-  OPEN/BLOCKED; PDAR-025 OPEN; PDAR-027/028/029 (P3 D04) OPEN; PDAR-021 не
-  закрыт; PDAR-022/023/026 не CLOSED; релиз/тег/prerelease Alpha 2 не
-  публиковались; баллы 79/100 без изменений.
+  не измерялся; D0+смена мира, respawn/смена контроллера, Steam Alpha 2 не
+  запускались; D04-дельта-ревизия Alpha 2 выполнена (PASS WITH CONDITIONS,
+  OFF-034), но **не принята владельцем**; PDAR-024 OPEN/BLOCKED; PDAR-025
+  OPEN; PDAR-027/028/029 (P3 D04) OPEN; PDAR-021 не закрыт; PDAR-022/023/026
+  не CLOSED; релиз/тег/prerelease Alpha 2 не публиковались; баллы 79/100 без
+  изменений.

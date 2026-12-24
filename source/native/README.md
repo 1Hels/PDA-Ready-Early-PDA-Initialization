@@ -308,20 +308,23 @@ guard-рутины `__security_check_cookie` и прямых `call` к ней в
   `AUTO_SKIP existing_pda`, prewarm/shadow не запускались, 0 ошибок);
   **G-202q PASS `cycle_done_idle`** (`Diagnostics=0`, полный цикл + 20 с idle
   после `PDA_SHADOW_DONE`: `PDA_CONTEXT_LOST`/ошибок/timeout нет; оговорка:
-  D0-лог не содержит `scan=0`, отдельный CPU worker не измерялся).
+  D0-лог не содержит `scan=0`, отдельный CPU worker не измерялся);
+  **G-202r PASS (ASI)** (`PDA_ADAPTER=ASI`, 104,4 с; context stable 74,7 с,
+  prewarm 235 мс, shadow 3000 мс, 0 tick reject/ошибок/конфликтов/timeout,
+  окружение/test3 восстановлены).
   **D04-дельта-ревизия `3aca70d..cc53fc7` (OFF-034) — PASS WITH CONDITIONS**
   (Qwen4 Max, отдельный агент/вендор; Muse Ember 1.1 недоступна в регионе):
   новых P0/P1/P2 нет; P3 R-07/R-08/R-09 зарегистрированы как
   **PDAR-027/028/029** (OPEN; план/waiver до стабильного релиза). Условия:
   принятие отчёта владельцем, целевые сценарии (D0+смена мира,
-  `PDA_SHADOW_SKIP real_open` в prewindow, respawn/смена контроллера, GOG
-  ASI), внешние ворота (Steam/матрица/soak/производительность) не заменены.
+  `PDA_SHADOW_SKIP real_open` в prewindow, respawn/смена контроллера),
+  внешние ворота (Steam/матрица/soak/производительность) не заменены.
   **PDAR-022/023/026** — FIXED-SOURCE + HOST-PASS/CI + GAME-PASS
   соответствующих сценариев/ветки, не CLOSED до принятия/условий; **PDAR-024**
   (сторонние вкладки FMTX/FJStart/ZoneRanking) OPEN/BLOCKED; **PDAR-025**
   (наблюдение снижения FPS, причина не подтверждена) OPEN; **PDAR-021**
   (упаковка Vortex) исправлен в test3 и ждёт подтверждения владельцем.
-  Steam Alpha 2, GOG ASI Alpha 2, respawn/смена мира D0 не выполнялись;
+  Steam Alpha 2, respawn/смена мира D0 не выполнялись;
   публикация нового prerelease Alpha 2 не выполнялась (последний test
   candidate — Alpha 1 test3); ревизия не разрешает релиз. Прогресс 79/100 без
   изменения баллов.

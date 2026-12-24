@@ -1339,10 +1339,13 @@ B3 15/20, B4 10/20, B5 13/15, B7 1/5; остаётся повторная GOG-п
   21 763 МБ, private max 15 136 МБ), окружение/test3 восстановлены
   (`PreExistingRestored=true`, `GameAlive=false`), workdir
   `...20261224-185428`; оговорка: D0-лог не содержит `scan=0`, отдельный CPU
-  worker не измерялся. Steam и ASI Alpha 2 — NOT RUN; D04-дельта-ревизия
-  Alpha 2 выполняется отдельной моделью Qwen4 Max (Muse Ember 1.1 недоступна
-  в регионе), результат ожидается.
-- **Игровые проверки/статусы:** Steam Alpha 2 — NOT RUN; **D04-дельта-ревизия
+  worker не измерялся. **G-202r** (`cc53fc7`, GOG hidden ASI, `PDA_ADAPTER=ASI`,
+  D1) — **PASS `cycle_done`**: 104,4 с (80,4 от ready), context stable
+  74,7 с, prewarm 235 мс, shadow 3000 мс, tick reject=0, conflict/timeout=0,
+  0 ошибок, `PDA_DIAG` 16, metrics 20 (WS max 20 872 МБ, private max 14 928 МБ),
+  окружение/test3 восстановлены (`PreExistingRestored=true`). Steam Alpha 2 —
+  NOT RUN (ASI GOG hidden PASS, Steam — NOT RUN);
+- **Игровые проверки/статусы:** ASI GOG hidden G-202r PASS; Steam Alpha 2 — NOT RUN; **D04-дельта-ревизия
   Alpha 2 (`3aca70d..cc53fc7`, OFF-034) выполнена Qwen4 Max (отдельная
   модель/вендор; Muse Ember 1.1 недоступна в регионе) — PASS WITH CONDITIONS,
   новых P0/P1/P2 нет; P3 R-07/R-08/R-09 зарегистрированы как

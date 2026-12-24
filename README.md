@@ -61,11 +61,12 @@
     (PDAR-026); уменьшение `num`/смена chunks по-прежнему сбрасывают проход
     fail-closed.
 - **Ограничения/статус:** **GOG hidden Alpha 2 (`cc53fc7`, ~100-модовый профиль)
-  — базовый цикл PASS (G-202o, 93,9 с), `AUTO_SKIP existing_pda` PASS (G-202p),
-  `Diagnostics=0` цикл + 20 с idle PASS (G-202q), 0 ошибок, окружение/test3
-  восстановлены.** Целевые сценарии D0+смена мира, `PDA_SHADOW_SKIP real_open`
-  в prewindow, respawn/смена контроллера, GOG ASI и Steam Alpha 2 не
-  выполнялись; независимая D04-дельта-ревизия `3aca70d..cc53fc7` выполнена
+  — UE4SS: базовый цикл PASS (G-202o, 93,9 с), `AUTO_SKIP existing_pda` PASS
+  (G-202p), `Diagnostics=0` цикл + 20 с idle PASS (G-202q); ASI PASS (G-202r,
+  104,4 с, `PDA_ADAPTER=ASI`, context stable 74,7 с, prewarm 235 мс, shadow
+  3000 мс), 0 ошибок, окружение/test3 восстановлены.** Целевые сценарии
+  D0+смена мира, `PDA_SHADOW_SKIP real_open` в prewindow, respawn/смена
+  контроллера и Steam Alpha 2 не выполнялись; независимая D04-дельта-ревизия `3aca70d..cc53fc7` выполнена
   отдельной моделью Qwen4 Max (Muse Ember 1.1 недоступна в регионе) —
   **PASS WITH CONDITIONS**, новых P0/P1/P2 нет; P3 R-07/R-08/R-09
   зарегистрированы как PDAR-027/028/029 (OPEN), условия — принятие
@@ -278,7 +279,8 @@ first open, reducing cold PDA page-load lag.
   — base cycle PASS (G-202o, 93.9 s), `AUTO_SKIP existing_pda` PASS (G-202p),
   `Diagnostics=0` cycle + 20 s idle PASS (G-202q), 0 errors, environment/test3
   restored.** Targeted D0+world-change, `PDA_SHADOW_SKIP real_open` prewindow,
-  respawn/controller-change, GOG ASI and Steam Alpha 2 were NOT run;
+  respawn/controller-change and Steam Alpha 2 were NOT run; ASI GOG hidden
+  base cycle PASS (G-202r, 104.4 s, `PDA_ADAPTER=ASI`);
   independent D04 delta review `3aca70d..cc53fc7` (independent model Qwen4 Max;
   Muse Ember 1.1 unavailable in region) — **PASS WITH CONDITIONS**, no new
   P0/P1/P2; P3 R-07/R-08/R-09 registered as PDAR-027/028/029 (OPEN), conditions
