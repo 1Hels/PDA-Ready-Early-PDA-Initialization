@@ -77,7 +77,7 @@
   37 894 Б `0f3e07b4…`, `PDANativeCore.dll` 76 800 Б `d1c74f5f…`); дельта-ревизия
   D04 — PASS WITH CONDITIONS (P0/P1/P2 нет); GOG hidden G-106e PASS, G-106e-neg
   fail-closed PASS; окружение восстановлено.
-**Текущий взвешенный прогресс:** **76% (76/100 баллов)**
+**Текущий взвешенный прогресс:** **77% (77/100 баллов)**
 **Стадия:** 2/7 завершены полностью; этап 3/7 «единое нативное ядро + ASI/UE4SS»
 выполнен частично (D04-ревизия проведена и исправления подтверждены, но балл
 D04 не начислен до принятия владельцем; 1 балл B7 и игровые ворота впереди).
@@ -105,9 +105,9 @@ D04 не начислен до принятия владельцем; 1 балл
 | B3 | 20 | 15 | Clean-room `PDANativeCore.dll` + тонкие ASI/UE4SS загрузчики + динамическое discovery без hash-гейта + CI-сборка/verify (PDA-WI-004a, 8); нативная предзагрузка класса и полный теневой цикл GOG 3 с на ASI+UE4SS и 5 с на UE4SS на CI-артефакте `e650438`, negative conflict guard и восстановление окружения (PDA-WI-004b, 6/12); +1: устойчивость планировщика Tick (`de3b6ba`, PDAR-002, CI+game G-104d/e); Steam/ASI-полный/остальные negative (5) — NOT DONE |
 | B4 | 20 | 10 | Тонкий `main.lua` без Lua-логики + перенос конфига/планировщика в ядро (PDA-WI-005a, 2); +5 (PDA-WI-005b, 5/18): команды `PDAShadowTest*`/`PDAShadowAbort` через нативные экспорты и тонкий UE4SS-мост, `Diagnostics=1`, отказы/abort/one-attempt, game PASS G-104a–e; итерация 6: +3 (WI-005b 8/18): чистый 2ч+ soak PDAR-001 на GOG full-local профиле (`de3b6ba`, G-106a) и безопасная диагностика жизненного цикла `W_PDABookView_C`/`OpenViews` (`5f875f3`, G-106b); PDAR-001 root cause/Steam/исходный 101-модовый профиль/финальная валидация (10) — NOT DONE |
 | B5 | 15 | 13 | Baseline verifier/package/Lua mocks (5, WI-006) + 47 host/45 Lua/native CI verify (5, WI-007a); +3 (WI-007b, 3/5): 73 host-проверки (политика команд/abort/отказов), 56 Lua-проверок (мост/API/символы), маркеры verifier, игровой regression/soak harness создан и применён; финализация harness в репо/полная матрица (2) — NOT DONE |
-| B6 | 20 | 18 | GOG 2.1.0 hidden-desktop smoke discovery/layout/config/loader ASI+UE4SS (`b569d62`, 4, WI-008a); `AutoShadow=1` `e650438` (3 с ASI+UE4SS, 5 с UE4SS, negative conflict, 5/16, WI-008b); +4 после итерации 4–5: GOG hidden `17a37bf`/`de3b6ba` команды+Diagnostics (G-104a–e), `AutoShadow=1`+Diag на `de3b6ba`, полный локальный профиль 540 с negative 1.1 / positive 1.2 (G-105a/b, PDAR-001 OPEN), выборочная матрица конфигов ASI/UE4SS и `PDA_PREWARM_DEFER` (G-104f–j, полный профиль) и короткие CSV-метрики (частично загрязнены); итерация 6: +3 (WI-008b 12/16) — чистый 2ч+ soak PDAR-001 (`de3b6ba`, G-106a): 7200,5 с, 1360 CSV-сэмплов, 0 ошибок/крашей, `other_stalker_seen=false`, и 30-мин диагностический прогон `5f875f3` (G-106b): 25 открытий, `NEW=1`, `GONE=0`; остаётся 3: Steam ASI/видимый полный цикл, исходный 101-модовый профиль ESR-076, чистые метрики/финальный soak; +1 (итерация 9): полная GOG-hidden 16-комбинационная матрица на `2bf5cd2` — 16/16 PASS, окружения восстановлены |
+| B6 | 20 | 19 | GOG 2.1.0 hidden-desktop smoke discovery/layout/config/loader ASI+UE4SS (`b569d62`, 4, WI-008a); `AutoShadow=1` `e650438` (3 с ASI+UE4SS, 5 с UE4SS, negative conflict, 5/16, WI-008b); +4 после итерации 4–5: GOG hidden `17a37bf`/`de3b6ba` команды+Diagnostics (G-104a–e), `AutoShadow=1`+Diag на `de3b6ba`, полный локальный профиль 540 с negative 1.1 / positive 1.2 (G-105a/b, PDAR-001 OPEN), выборочная матрица конфигов ASI/UE4SS и `PDA_PREWARM_DEFER` (G-104f–j, полный профиль) и короткие CSV-метрики (частично загрязнены); итерация 6: +3 (WI-008b 12/16) — чистый 2ч+ soak PDAR-001 (`de3b6ba`, G-106a): 7200,5 с, 1360 CSV-сэмплов, 0 ошибок/крашей, `other_stalker_seen=false`, и 30-мин диагностический прогон `5f875f3` (G-106b): 25 открытий, `NEW=1`, `GONE=0`; остаётся 3: Steam ASI/видимый полный цикл, исходный 101-модовый профиль ESR-076, чистые метрики/финальный soak; +1 (итерация 9): полная GOG-hidden 16-комбинационная матрица на `2bf5cd2` — 16/16 PASS, окружения восстановлены; +1 (итерация 10): финальный 2ч+ soak на `2bf5cd2` (G-106o) — 7200,2 с, 1349 CSV-сэмплов, полный цикл в загруженном мире, 0 ошибок/крашей, окружение восстановлено |
 | B7 | 5 | 0 | NOT STARTED: prerelease/независимая ревизия/одобрение владельца |
-| **Итого** | **100** | **76** | **76%** (инженерная оценка; было 68) |
+| **Итого** | **100** | **77** | **77%** (инженерная оценка; было 68) |
 
 ## Журнал (append-only)
 
@@ -661,3 +661,64 @@ D04 не начислен до принятия владельцем; 1 балл
   Steam 2.1.5 подтверждены видимыми циклами `AutoShadow=1`. Остаются: G-106c
   пост-простойный контроль/смена контекста, исходный 101-модовый профиль ESR-076,
   финальный soak/чистые метрики `2bf5cd2`, принятие D04 владельцем, PDAR-001 OPEN/P1.
+
+### 2026-12-24 — Итерация 10: G-106n и финальный 2ч+ soak `2bf5cd2` (G-106o)
+
+- **ID задач:** `PDA-WI-008b` (+1 балл B6: 15/16; B6 19/20; итого **77/100 (77%)**);
+  `PDA-WI-005b`/`PDA-WI-008b` — дополнительное доказательство G-106n без баллов.
+- **G-106n (короткий пост-простойный контроль):** GOG 2.1.0 hidden-desktop,
+  UE4SS 3.0.1 Beta #0, `2bf5cd2`, полный локальный 13-модовый профиль +
+  `PDALifecycleProbe`, `AutoShadow=0, ShadowSeconds=3, Diagnostics=1`, 2 цикла
+  до + 240,3 с простоя + 2 цикла после (`workdir pda_diagidle_UE4SS_a0_s3_d1_20261224-041553`):
+  `Phase=completed`, 840,1 с (от ready 818,3 с), `PDA_DIAG_VIEW OPEN/CLOSE` 4/4,
+  `NEW=1`, `GONE=0`, после простоя `OPEN` t_s=790 (5-я P-попытка), `CLOSE`
+  t_s=797/818, `post_context_stable=true` (`live=1 stable=11`), `PDA_DIAG`
+  163, 159 CSV-сэмплов, 0 ошибок Lua/AOB/CrashContext, `other_stalker_seen=false`,
+  окружение восстановлено. Ограничение harness: первый wake до готовности S2AE
+  не загрузил мир; wake `P,P,Esc,Esc` повторён вручную, первый зонд закрыл
+  оставшийся реальный КПК, затем чистые циклы. Предшествующий запуск 04:04:20
+  остановлен до готовности UI (не зачтён; окружение восстановлено). Баллы не
+  начислялись (дополнительный контроль закрытия/контекста).
+- **G-106o (финальный 2ч+ soak на точном SHA):** GOG 2.1.0 hidden-desktop,
+  UE4SS 3.0.1 Beta #0, `2bf5cd2`, полный локальный 13-модовый профиль +
+  `PDALifecycleProbe`, `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`, 7200 с
+  после `PDA_READY` (`workdir pda_soak2_UE4SS_a1_s3_d1_20261224-062304`):
+  - **PASS:** 7200,2 с после ready (7223,1 с всего), процесс жив; мир реально
+    загружен (`world_loaded=true`, FJSTART player found/page built), HUD разбужен
+    одним `Space` (`hud_wake_rounds=1`), цикл в мире: `PDA_PREWARM_OK` →
+    `SHADOW_BEGIN_3000MS` → `PDA_SHADOW_ACTIVE` → `SHADOW_RESTORED reason=closed`
+    → `PDA_SHADOW_DONE`; `shadow_done_after_world=true`; 1 транзиентный
+    `PDA_TICK_SLOT_REJECT count=0 last=255` пережит; 0 `PDA_PREWARM_REJECT`,
+    конфликтов, таймаутов.
+  - `PDA_DIAG` 1432; `UE4SS.log` 133 350 Б, 0 `Ref was not function`/
+    `SNAPSHOT_ERROR`/ошибок `main.lua`/`lua_pcall`/AOB/`ACCESS_VIOLATION`;
+    0 новых каталогов `Crashes`; `other_stalker_seen=false`; 1349 CSV-сэмплов.
+  - Память после загрузки (fromReady ≥180 с, 1310 сэмплов): private
+    14 470,8→14 901,6 МБ (мин 14 462,9/пик 15 142,8), WS 20 116,3→18 286,2 МБ
+    (мин 18 234,3/пик 20 134,0), 190–193 threads/9077–9184 handles; по всему
+    прогону пик private 15 781,8 / WS 20 986,6 МБ; признаков утечки/крашей нет.
+  - 5 кратковременных `OPENVIEWS count=2` с другим объектом (id `430442:147577`)
+    без `PDA_DIAG_VIEW` OPEN/CLOSE и без конфликтов; FMTX 119 heartbeat: 118
+    `source game` + 1 стартовый `source none`, все 119 `PDA closed`.
+  - Окружение: при cleanup манифест сохранений отличался и **восстановлен из
+    pre-test backup**; итог `GOGSavesRestored/SaveCfgUnchanged/S2AeRestored/
+    ModsTxtRestored/UeLogRestored/PdaLogRemoved/RuntimeClean=true`,
+    `Leftovers=[]`, `CleanupErrors=[]`, `GameAlive=false`.
+  - Неудачные harness-попытки сохранены, не зачтены: `…043537` (без HUD wake
+    после загрузки — корректный `PDA_SHADOW_DEFER hud_not_ready` →
+    `PDA_TICK_SLOT_REJECT` → `PDA_SHADOW_TIMEOUT`, не продукт); `…044029`
+    (короткий cycle-контроль PASS 109,4 с после HUD wake, `world_loaded=true`,
+    `shadow_done_after_world=true`); `…044247` (ошибка PowerShell чтения лога
+    на 4987,7 с / 83 мин, 938 CSV; окружение восстановлено); `…061314`
+    (`ready_timeout` 300 с из-за read-sharing при `File.ReadAllText`; окружение
+    восстановлено). После замены чтения на FileStream с `FileShare.ReadWrite`
+    финальный прогон завершён штатно.
+- **Баллы:** +1 B6 (`PDA-WI-008b` 14→15/16; B6 18→19/20), итого **77/100 (77%)**;
+  веса не менялись. Остаются: исходный 101-модовый профиль ESR-076 (внешний
+  материал/владелец), принятие D04 отчёта/условий владельцем, Steam hidden/
+  полная матрица/soak при необходимости, PDAR-001 OPEN/P1; B7 — 0; релиз/Nexus/
+  prerelease не публиковались.
+- **Доказательства:** `quality/results/2026-12-24-iteration-10-postidle-and-final-soak.md`,
+  `quality/TEST_MATRIX.md` G-106n/G-106o, workdirs `pda_diagidle_UE4SS_a0_s3_d1_20261224-041553`
+  и `pda_soak2_UE4SS_a1_s3_d1_20261224-062304`; артефакты в
+  `D:\Mods for stalker\ESR-Mods\ExpSystemRanks\releases\PDA-Ready-1.2-Alpha1-2bf5cd2\`.

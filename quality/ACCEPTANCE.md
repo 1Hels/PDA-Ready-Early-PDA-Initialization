@@ -187,3 +187,41 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
 - **Остаются:** финальный 2ч+ soak/чистые метрики на `2bf5cd2`, принятие D04
   владельцем, исходный 101-модовый профиль ESR-076, полный Steam ASI/матрица
   (если потребуется), PDAR-001 OPEN/P1. Релиз/Nexus/prerelease не публиковались.
+
+## Дополнительное обновление (2026-12-24, 08:25, G-106o — финальный soak)
+
+- **G-106o — PASS финального 2ч+ soak на точном SHA `2bf5cd2`:** GOG 2.1.0
+  hidden-desktop, UE4SS 3.0.1 Beta #0, полный локальный 13-модовый профиль +
+  `PDALifecycleProbe`, `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`
+  (workdir `pda_soak2_UE4SS_a1_s3_d1_20261224-062304`; UE4SS ZIP
+  `99bdb7c0…`). `Phase=completed`, **7200,2 с после `PDA_READY`** (7223,1 с
+  всего), процесс жив; мир реально загружен (`world_loaded=true`, FJSTART
+  player found/page built), HUD разбужен одним `Space`, цикл в мире:
+  `PDA_PREWARM_OK` → `SHADOW_BEGIN_3000MS` → `PDA_SHADOW_ACTIVE` →
+  `SHADOW_RESTORED reason=closed` → `PDA_SHADOW_DONE`
+  (`shadow_done_after_world=true`); 1 транзиентный `PDA_TICK_SLOT_REJECT
+  count=0 last=255` пережит, 0 `PDA_PREWARM_REJECT`/конфликтов/таймаутов;
+  `PDA_DIAG` 1432; 0 `Ref was not function`/`SNAPSHOT_ERROR`/ошибок
+  `main.lua`/`lua_pcall`/AOB/`ACCESS_VIOLATION`; 0 новых каталогов `Crashes`;
+  `other_stalker_seen=false`; 1349 CSV-сэмплов; после загрузки (fromReady
+  ≥180 с, 1310 сэмплов) private 14 470,8→14 901,6 МБ (пик 15 142,8), WS
+  20 116,3→18 286,2 МБ (пик 20 134,0), 190–193 threads/9077–9184 handles.
+  Окружение восстановлено: при cleanup манифест сохранений отличался и
+  восстановлен из pre-test backup; итог `GOGSavesRestored=true`,
+  `SaveCfgUnchanged/S2AeRestored/ModsTxtRestored/UeLogRestored/PdaLogRemoved/
+  RuntimeClean=true`, `Leftovers=[]`, `CleanupErrors=[]`, `GameAlive=false`.
+  Неудачные harness-попытки (`…043537` timeout без HUD wake, `…044247` ошибка
+  PowerShell чтения лога на 83 мин, `…061314` ready_timeout из-за
+  read-sharing) сохранены, не зачтены, окружение восстановлено; `…044029` —
+  короткий cycle-контроль PASS 109,4 с.
+- **G-106n** (короткий пост-простойный контроль, 240,3 с простоя, 2+2 цикла) —
+  PASS, см. раздел выше; без баллов.
+- **Взвешенный прогресс: 77/100 (77%)** (+1 B6: `PDA-WI-008b` 14→15/16;
+  B6 18→19/20). Веса не менялись; стадия 3/7, полностью завершены 2/7.
+- **Остаются:** исходный 101-модовый профиль ESR-076 (внешний материал
+  владельца/ESR, BLOCKED), принятие D04-отчёта/условий владельцем и остаточные
+  P3 PDAR-011/015/016 (B7 не начислен), Steam hidden/101-профиль/полная
+  матрица при необходимости, собственный REPRO негативного контроля 1.1 и
+  закрытие PDAR-001 **OPEN/P1**. Релиз/Nexus/prerelease не публиковались.
+  Подробности — `quality/results/2026-12-24-iteration-10-postidle-and-final-soak.md`,
+  `quality/TEST_MATRIX.md` G-106n/G-106o.
