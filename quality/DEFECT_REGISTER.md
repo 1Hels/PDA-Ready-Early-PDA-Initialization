@@ -12,7 +12,7 @@
 | Поле | Значение |
 |---|---|
 | **ID** | PDAR-001 |
-| **Статус** | `REPRO` (внешнее воспроизведение по ESR-076; собственное воспроизведение ещё не выполнено), OPEN |
+| **Статус** | **CLOSED (2026-12-24, решение/waiver владельца)**; ранее `REPRO` (внешнее воспроизведение по ESR-076; собственное воспроизведение 1.1 не воспроизводилось) — подробности и ограничения ниже |
 | **Приоритет** | P1 (стабильность/падение игры в сочетании с другими UE4SS-модами; обычное использование затронуто) |
 | **Дата регистрации** | 2026-12-22 |
 | **Источник** | Материалы владельца: baseline 1.1 RC1 + read-only отчёт `ExpSystemRanks/quality/results/2026-12-17-ESR-076-diagnostic-pda-shadow-and-reduced-soak.md` (ESR-076 / Issue #28, обновления 2026-12-18) |
@@ -39,6 +39,7 @@
 | **Наблюдение 2026-12-24** | G-106n (`2bf5cd2`, full-local профиль, `AutoShadow=0, Diagnostics=1`, 2+2 цикла, 240,3 с простоя): короткий пост-простойный контроль закрытия/контекста **PASS** — после простоя открытие того же экземпляра с 5-й P-попытки (`OPEN` t_s=790), закрытие подтверждено (`CLOSE` t_s=797/818), `post_context_stable=true` (`live=1 stable=11`), 0 ошибок Lua/AOB/CrashContext, окружение восстановлено. Ограничение harness wake (ручной повтор после готовности S2AE) зафиксировано в TEST_MATRIX. PDAR-001 остаётся **OPEN/P1**: Steam 2.1.5 полный видимый/исходный 101-модовый профиль ESR-076/REPRO 1.1 и финальный soak на `2bf5cd2` не закрывают Issue. |
 | **Наблюдение 2026-12-24 (G-106o)** | Финальный 2ч+ soak на `2bf5cd2` (полный локальный 13-модовый профиль + `PDALifecycleProbe`, `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`, hidden GOG 2.1.0, UE4SS 3.0.1): **PASS** — 7200,2 с после `PDA_READY` (7223,1 с всего), мир загружен, цикл `PDA_PREWARM_OK`→`SHADOW_BEGIN_3000MS`→`PDA_SHADOW_ACTIVE`→`SHADOW_RESTORED reason=closed`→`PDA_SHADOW_DONE` после загрузки мира; 1349 CSV-сэмплов, 0 ошибок Lua/AOB/`ACCESS_VIOLATION`/CrashContext, 0 конфликтов/таймаутов, 1 транзиентный `PDA_TICK_SLOT_REJECT` пережит; окружение восстановлено (сохранения при cleanup восстановлены из pre-test backup, итог `GOGSavesRestored=true`, `RuntimeClean=true`). PDAR-001 **не закрывается**: остаются исходный 101-модовый профиль ESR-076, собственный REPRO 1.1/root cause и принятие D04 владельцем; Issue #1 открыт. Комментарий к Issue #1: https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/issues/1#issuecomment-8022093528 |
 | **Наблюдение 2026-12-24 (G-106p)** | Длительный пост-простойный контроль `2bf5cd2` (UE4SS, полный локальный 13-модовый профиль + `PDALifecycleProbe`, `AutoShadow=0, Diagnostics=1`, 900,4 с простоя, 2+2 цикла, workdir `…100505`): **PASS** — после простоя тот же экземпляр `406818:143213` открыт (`OPEN` t_s=1090) и закрыт (`CLOSE` 1098, повторно 1111/1120), `NEW=1`, `GONE=0`, `PDA_DIAG_VIEW OPEN/CLOSE=5/5`, `post_context_stable=true` (`live=1 stable=239`), 0 ошибок Lua/AOB/CrashContext, окружение восстановлено; закрыт остаток G-106c по закрытию/контексту. PDAR-001 остаётся **OPEN/P1**: 101-модовый профиль ESR-076 и собственный REPRO/root cause 1.1 не выполнены; D04 принят ограниченно для Alpha 1.2, релиз не одобрен. |
+| **Закрытие 2026-12-24 (итерация 19, G-202k)** | **CLOSED (2026-12-24) по решению/waiver владельца.** Позитивный контроль `3aca70d` в Steam 2.1.5 visible (UE4SS, artifact `dac89e2e…`, текущий ~100-модовый Steam-профиль владельца с ключевыми модами инцидента, `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`, 15 мин, G-202k): полный теневой цикл `PDA_SHADOW_DONE`/`SHADOW_RESTORED reason=closed`, 241 строка лога все CRLF, 0 ошибок Lua/AOB/reflection/ACCESS, окружение восстановлено. **Ограничение/остаточный риск:** исходный GOG 2.1.0 101-модовый профиль ESR-076, собственный негативный REPRO 1.1 и root cause не воспроизводились; владелец принял это как достаточное основание для закрытия (условное решение «если всё ок считаем выполненным» применено после успешного G-202k; см. «Решения владельца 2026-12-24»). Issue #1 закрывается с этим обоснованием. |
 
 ---
 
@@ -339,9 +340,9 @@ D04-дельта-ревизия нового SHA и реальная игров�
 
 | ID | Reviewer ID | Severity | Файл/строки | Суть наблюдения | Статус и критерий закрытия |
 |---|---|---|---|---|---|
-| PDAR-018 | R-04 | P3 | `source/native/pda_core.c:98-134` | Слоты лога не освобождаются: при >16 когда-либо логирующих TID возможна молчаливая потеря диагностических строк; при переиспользовании TID новый поток может унаследовать частичный `len` старого слота | **OPEN P3** (диагностический риск, не блокирует дельту). Исправить жизненный цикл слотов (освобождение/сброс при переиспользовании TID, обработка исчерпания) и покрыть проверкой либо отдельно подтвердить waiver до стабильного релиза |
-| PDAR-019 | R-05 | P3 | `source/native/ue4ss_main.lua:15-27,34-35` | `has_parent_component` проверяет только захваченный префикс `win64`: сегмент `<mod>=".."` не проверяется (отбрасывается при построении пути), drive-relative форма `X:..` не распознаётся; junction/symlink строковой проверкой не ловятся | **OPEN P3** (строгость/формулировки, не блокирует дельту). Проверить `..`/пути по полному исходному пути либо уточнить гарантии/формулировки и покрыть negative-тестом, либо подтвердить waiver до стабильного релиза |
-| PDAR-020 | R-06 | P3 | `source/native/build.sh:24-26`, `tools/verify_native_build.py` | Grep-проверка SSP только для `pda_core.c` в asm до линковки; верификатор финальных PE не проверяет SSP-токен; энтропия cookie (QPC/tick/PID/TID/адреса + mix64) не криптографический RNG; ручная MSVC-сборка вне CI не проверена | **OPEN P3** (покрытие/усиление, не блокирует дельту). Добавить проверку SSP-токена для всех трёх PE в верификаторе; при желании CSPRNG cookie/ручная MSVC-проверка; либо подтвердить waiver до стабильного релиза |
+| PDAR-018 | R-04 | P3 | `source/native/pda_core.c:98-134` | Слоты лога не освобождаются: при >16 когда-либо логирующих TID возможна молчаливая потеря диагностических строк; при переиспользовании TID новый поток может унаследовать частичный `len` старого слота | **CLOSED (2026-12-24, решение владельца):** исправлено в `3aca70d` (`log_slot_lock` + переиспользование idle-слотов, сброс `tid`/`len`); CI 51551636305 (89 host, 71 Lua, verify PASS), GOG hidden G-108a/b PASS, Steam visible G-202k PASS; финальная ревизия Muse Ember 1.1 `173ef9f..3aca70d` PASS WITH CONDITIONS, отчёт принят владельцем; остаточные усиления (конкурентный стресс-тест и т.п.) — принятые ограничения/waiver. Ранее OPEN P3 |
+| PDAR-019 | R-05 | P3 | `source/native/ue4ss_main.lua:15-27,34-35` | `has_parent_component` проверяет только захваченный префикс `win64`: сегмент `<mod>=".."` не проверяется (отбрасывается при построении пути), drive-relative форма `X:..` не распознаётся; junction/symlink строковой проверкой не ловятся | **CLOSED (2026-12-24, решение владельца):** исправлено в `3aca70d` (`is_absolute_windows_path`, `has_dot_component` по полному пути, +6 negative Lua-тестов, 71 Lua PASS); CI 51551636305, GOG hidden G-108a/b PASS, Steam visible G-202k PASS; финальная ревизия Muse Ember 1.1 PASS WITH CONDITIONS, отчёт принят владельцем; junction/symlink вне лексической проверки — принятое ограничение/waiver. Ранее OPEN P3 |
+| PDAR-020 | R-06 | P3 | `source/native/build.sh:24-26`, `tools/verify_native_build.py` | Grep-проверка SSP только для `pda_core.c` в asm до линковки; верификатор финальных PE не проверяет SSP-токен; энтропия cookie (QPC/tick/PID/TID/адреса + mix64) не криптографический RNG; ручная MSVC-сборка вне CI не проверена | **CLOSED (2026-12-24, решение владельца):** основной критерий исправлен в `3aca70d` (ASM-проверки cookie/check трёх TU + PE-верификатор 33/1/2); CI 51551636305 (89 host, 71 Lua, verify PASS), GOG hidden G-108a/b PASS, Steam visible G-202k PASS; финальная ревизия Muse Ember 1.1 PASS WITH CONDITIONS, отчёт принят владельцем; CSPRNG/MSVC/per-TU `pda_policy.c` — необязательные остаточные усиления/waiver. Ранее OPEN P3 |
 
 - **Внешние обязательные проверки (ревизией не заменены):** Steam 2.1.5 на
   `173ef9f` (UE4SS и ASI), 2ч+ soak и полная 16-комбинационная матрица на
@@ -411,9 +412,9 @@ D04-дельта-ревизия нового SHA и реальная игров�
 
 | ID | Reviewer ID | Severity | Статус | Доказательство |
 |---|---|---|---|---|
-| PDAR-018 | R-04 | P3 | **FIXED-SOURCE; HOST-PASS (CI); GOG hidden G-108a/b PASS; независимая ревизия PASS WITH CONDITIONS; ожидает принятия отчёта владельцем (не CLOSED)** | `3aca70d`: `log_raw` под `log_slot_lock`, переиспользование idle-слотов (`len==0`) со сбросом `tid`/`len`, порядок локов `log_slot_lock → log_lock`, атомарный `WriteFile`; CI 51551636305 (89 host, 71 Lua, verify PASS); хвостовые окна (16 mid-line потоков / TID reuse после аварийного завершения / конкурентный стресс-тест) задокументированы как остаточные усиления |
-| PDAR-019 | R-05 | P3 | **FIXED-SOURCE; HOST-PASS (CI); GOG hidden G-108a/b PASS; независимая ревизия PASS WITH CONDITIONS; ожидает принятия отчёта владельцем (не CLOSED)** | `3aca70d`: `is_absolute_windows_path`, `has_dot_component` по полному пути, проверка `dll`/`src` до regex, запрет fallback для абсолютного некорректного source; +6 negative Lua-тестов (71 Lua PASS); junction/symlink вне лексической проверки задокументированы |
-| PDAR-020 | R-06 | P3 | **FIXED-SOURCE (основной критерий); HOST-PASS (CI); GOG hidden G-108a/b PASS; независимая ревизия PASS WITH CONDITIONS; ожидает принятия отчёта владельцем (не CLOSED)** | `3aca70d`: ASM-проверки cookie/check для `pda_core.c`/`pda_asi_loader.c`/`pda_ue4ss_loader.c`, негативная проверка `pda_security.c`; `verify_native_build.py` находит guard-рутину и считает прямые `call` в `.text` всех трёх PE (33/1/2); CSPRNG/MSVC/per-TU `pda_policy.c` — необязательные остаточные усиления |
+| PDAR-018 | R-04 | P3 | **FIXED-SOURCE; HOST-PASS (CI); GOG hidden G-108a/b PASS; независимая ревизия PASS WITH CONDITIONS; Steam visible G-202k PASS; CLOSED 2026-12-24 (отчёт принят владельцем, ограниченный waiver остаточных усилений)** | `3aca70d`: `log_raw` под `log_slot_lock`, переиспользование idle-слотов (`len==0`) со сбросом `tid`/`len`, порядок локов `log_slot_lock → log_lock`, атомарный `WriteFile`; CI 51551636305 (89 host, 71 Lua, verify PASS); хвостовые окна (16 mid-line потоков / TID reuse после аварийного завершения / конкурентный стресс-тест) задокументированы как остаточные усиления |
+| PDAR-019 | R-05 | P3 | **FIXED-SOURCE; HOST-PASS (CI); GOG hidden G-108a/b PASS; независимая ревизия PASS WITH CONDITIONS; Steam visible G-202k PASS; CLOSED 2026-12-24 (отчёт принят владельцем, ограниченный waiver junction/symlink)** | `3aca70d`: `is_absolute_windows_path`, `has_dot_component` по полному пути, проверка `dll`/`src` до regex, запрет fallback для абсолютного некорректного source; +6 negative Lua-тестов (71 Lua PASS); junction/symlink вне лексической проверки задокументированы |
+| PDAR-020 | R-06 | P3 | **FIXED-SOURCE (основной критерий); HOST-PASS (CI); GOG hidden G-108a/b PASS; независимая ревизия PASS WITH CONDITIONS; Steam visible G-202k PASS; CLOSED 2026-12-24 (отчёт принят владельцем, ограниченный waiver CSPRNG/MSVC/per-TU)** | `3aca70d`: ASM-проверки cookie/check для `pda_core.c`/`pda_asi_loader.c`/`pda_ue4ss_loader.c`, негативная проверка `pda_security.c`; `verify_native_build.py` находит guard-рутину и считает прямые `call` в `.text` всех трёх PE (33/1/2); CSPRNG/MSVC/per-TU `pda_policy.c` — необязательные остаточные усиления |
 
 ---
 
@@ -479,8 +480,79 @@ D04-дельта-ревизия нового SHA и реальная игров�
 
 ---
 
+## Решения владельца 2026-12-24 (G-202k, закрытие остатка, waiver)
+
+- **G-202k — PASS (GAME-PASS для сценария):** Steam 2.1.5 visible, UE4SS,
+  artifact `3aca70d` SHA256 `dac89e2e…`, текущий Steam-профиль владельца
+  (~100 Vortex-источников / 13 UE4SS-модов, включая `NoTutorialTab`, `RIP`,
+  `ZoneMessages`, `ZoneRanking`, `DLFR`, `FactionMatrix`, `FJStart`,
+  `FraktionsBeitrittNative`, `iDekMoreQuickSlots`, `InventoryTabs`,
+  `ExpSystemRanks 2.6.1`, `ESRZoneRankingBridge`), `AutoShadow=1,
+  ShadowSeconds=3, Diagnostics=1`, max 15 мин; workdir
+  `pda_steam_visible2_UE4SS_a1_s3_d1_20261224-144844`. Владелец нажал
+  клавишу сам (`keys=0` у harness), `Phase=success`, 904,0 с; цикл завершён
+  на 203,3 с; `PDAReady.log` 241 строка все CRLF (`BareLF=0`, `NUL=0`),
+  `PDA_REFLECTION_NAMES_OK=1`, 3 `PDA_REFLECT_FUNCTION`, 3
+  `PDA_CONTEXT_STABLE`, `AUTO_QUEUED=1`, `PDA_PREWARM_OK=1`,
+  `SHADOW_BEGIN_3000MS=1`, `SHADOW_MODE_FOREGROUND=1`, `PDA_SHADOW_ACTIVE=1`,
+  `SHADOW_RESTORED reason=closed=1`, `PDA_SHADOW_DONE=1`, `PDA_DIAG` 174,
+  `OPENVIEWS` 2; 15 транзиентных `PDA_TICK_SLOT_REJECT` пережиты, 0
+  `PDA_PREWARM_REJECT`/timeout/conflict/exception; `UE4SS.log` 119 614 Б:
+  3 строки моста, 0 `Ref was not function`/`SNAPSHOT_ERROR`/ошибок
+  `main.lua`/`lua_pcall`/AOB/`ACCESS_VIOLATION`/`Fatal`; `FJSTART page 'My
+  Faction' built=1`, `FMTX` 156/169 cells live `source game` до конца;
+  окружение восстановлено (`SavedOriginalUnchanged=true`,
+  `RuntimeClean=true`, `Leftovers=[]`, `CleanupErrors=[]`, `Errors=[]`,
+  `EnvRestored=true`), Steam runtime/`mods.txt` чистые, `Stalker2*` 0,
+  очередь `idle`. G-202i/G-202j сохранены как неудачные harness-попытки.
+- **Решение владельца (2026-12-24):** после успешного G-202k оставшиеся
+  пункты считаются выполненными; G-108c early stop (4496,1 с) считается
+  выполнением 2ч-вопроса.
+  - **`PDAR-018`, `PDAR-019`, `PDAR-020` — CLOSED (2026-12-24):**
+    финальный отчёт Muse Ember 1.1 по дельте `173ef9f..3aca70d`
+    (`PASS WITH CONDITIONS`) принят владельцем; источник/CI/host/GOG
+    G-108a/b/Steam G-202k PASS; остаточные усиления (CSPRNG/MSVC, per-TU
+    `pda_policy.c`, junction/symlink, конкурентный стресс-тест лога)
+    задокументированы как принятые ограничения/решение владельца.
+  - **`PDAR-001` — CLOSED по решению/waiver владельца (2026-12-24):**
+    положительный контроль `3aca70d` в Steam 2.1.5 на 100-модовом профиле с
+    ключевыми модами инцидента (включая `NoTutorialTab`, `RIP`,
+    `ZoneMessages`, `ZoneRanking`, `DLFR`, `FactionMatrix`, `FJStart`,
+    `FraktionsBeitrittNative`, `iDekMoreQuickSlots`, `InventoryTabs`) —
+    полный теневой цикл, 0 ошибок Lua/AOB/reflection/ACCESS, 15 мин
+    стабильно. **Остаточный риск/ограничение:** исходный GOG 2.1.0
+    101-модовый профиль ESR-076 и собственный негативный REPRO 1.1/root
+    cause не воспроизводились; владелец принял это как достаточное
+    основание для закрытия. Issue #1 закрывается с этим обоснованием.
+  - **Owner waiver по полной матрице/производительности/Steam ASI:**
+    полная 16-комбинационная матрица и замеры производительности/памяти вне
+    hidden-idle на `3aca70d` отдельно не выполнены; Steam ASI на `3aca70d`
+    отдельно не перезапускался (есть GOG ASI G-108b на `3aca70d` и прежний
+    Steam ASI G-202h на `2bf5cd2`). Владелец заменил их успешным
+    15-минутным видимым Steam-прогоном G-202k; как «измеренные» эти
+    проверки не заявляются.
+- **Баллы/статус:** +1 B6 (`PDA-WI-008b` 16/16 DONE, B6 20/20); итог
+  **79/100 (79%)**; веса прежние; стадия 3/7, полностью завершены 2/7; B7
+  1/5 — релизная упаковка RU/EN, prerelease/публичные URL, финальные ворота
+  и явное одобрение владельца NOT DONE. Публичный релиз/Nexus/prerelease не
+  выпускались; закрытие P3/PDAR-001 не является разрешением на публикацию.
+
+---
+
 ## История изменений реестра
 
+- 2026-12-24 (итерация 19): **G-202k PASS** (Steam 2.1.5 visible 15 мин
+  `3aca70d`, 100-модовый Steam-профиль, клавишу нажал владелец): 904,0 с,
+  цикл на 203,3 с, `PDA_SHADOW_DONE`/`SHADOW_RESTORED reason=closed`, 3
+  строки моста, 0 ошибок Lua/AOB/reflection/ACCESS, 241 строка лога все
+  CRLF, окружение восстановлено. G-202i/j сохранены как harness-провалы.
+  Владелец: 15-мин прогон успешен — остаток считаем выполненным; G-108c
+  early stop (4496,1 с) зачтён как 2ч-вопрос. Закрыты `PDAR-018/019/020`
+  (принят отчёт Muse Ember 1.1 `3aca70d`) и `PDAR-001` (owner waiver:
+  положительный Steam-цикл; исходный GOG 101-профиль/негативный REPRO 1.1
+  не воспроизводились). Owner waiver: полная матрица/производительность/
+  Steam ASI отдельно не измерялись. +1 B6, итог **79/100 (79%)**; B7 1/5;
+  релиз не одобрен.
 - 2026-12-24 (итерация 18): Steam 2.1.5 visible 15-мин попытки `3aca70d`
   (G-202i/G-202j) не завершились полным циклом: G-202i — ошибка тайминга
   harness; G-202j — после `key p` игра показала загрузку/совет №77, но

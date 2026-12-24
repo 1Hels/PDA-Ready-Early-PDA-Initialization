@@ -48,34 +48,43 @@
   (`Diagnostics=0|1`), восстановление состояния после окна, одна попытка на
   подтверждённую личность контроллера, команды `PDAShadowTest` /
   `PDAShadowTest5` / `PDAShadowAbort` в UE4SS-редакции.
-- **Проверено на внутреннем кандидате:**
-  - GOG 2.1.0, скрытый рабочий стол: полная матрица **16/16** комбинаций
-    (`ASI`/`UE4SS` × `AutoShadow=0/1` × `ShadowSeconds=3/5` ×
+- **Проверено на внутреннем кандидате (dev-SHA `3aca70d`; отдельные
+  доказательства на `2bf5cd2`):**
+  - GOG 2.1.0, скрытый рабочий стол (`2bf5cd2`): полная матрица **16/16**
+    комбинаций (`ASI`/`UE4SS` × `AutoShadow=0/1` × `ShadowSeconds=3/5` ×
     `Diagnostics=0/1`), окружения восстановлены;
   - GOG 2.1.0, полный локальный 13-модовый профиль + `PDALifecycleProbe`:
-    финальный **2ч+ soak** (7200,2 с после готовности) без ошибок Lua/AOB/
-    `ACCESS_VIOLATION` и без новых аварийных отчётов; цепочка
-    `PDA_PREWARM_OK` → `SHADOW_BEGIN_3000MS` → `PDA_SHADOW_ACTIVE` →
-    `SHADOW_RESTORED reason=closed` → `PDA_SHADOW_DONE`; окружение и
-    сохранения восстановлены;
-  - Steam 2.1.5, видимый запуск: полные циклы `AutoShadow=1` на **UE4SS** и
-    **ASI** (с временным применением и последующим восстановлением фикса
-    сигнатур UE4SS для 2.1.5);
-  - автоматическая сборка и проверки CI: **89 host-проверок, 63 Lua-теста**,
-    `verify_native_build.py` PASS;
-  - независимая security-ревизия D04 (Muse Ember 1.1) принята владельцем для
-    внутреннего Alpha 1.2 с ограниченным waiver по остаточным P3 (журнал-lock,
-    stack protector, сужение Lua-fallback); записи сохранены, waiver не
-    является разрешением на публичный релиз.
+    финальный **2ч+ soak** на `2bf5cd2` (7200,2 с после готовности) и
+    owner-approved early-stop soak на `3aca70d` (4496,1 с от готовности без
+    тенденций утечки/деградации; полные 7200 с не выдержаны), без ошибок
+    Lua/AOB/`ACCESS_VIOLATION` и без новых аварийных отчётов; полный теневой
+    цикл, окружение и сохранения восстановлены;
+  - GOG 2.1.0 hidden-циклы `3aca70d` (UE4SS и ASI) — PASS;
+  - Steam 2.1.5, видимый запуск: полные циклы `AutoShadow=1` на **UE4SS**
+    (`3aca70d`, 15-минутный прогон на текущем ~100-модовом профиле владельца,
+    ручной ввод владельца) и **ASI** (`2bf5cd2`), с временным применением и
+    последующим восстановлением фикса сигнатур UE4SS для 2.1.5;
+  - автоматическая сборка и проверки CI на `3aca70d`: **89 host-проверок,
+    71 Lua-тест**, `verify_native_build.py` PASS;
+  - независимые security-ревизии D04 (Muse Ember 1.1): финальная дельта
+    `173ef9f..3aca70d` — **PASS WITH CONDITIONS** (P0/P1/P2 нет), отчёт
+    принят владельцем 2026-12-24; `PDAR-018/019/020` и ранее
+    `PDAR-011/015/016` закрыты с задокументированными ограниченными waiver
+    по остаточным усилениям; waiver не является разрешением на публичный
+    релиз.
 - **Ограничения и известные вопросы:**
-  - **PDAR-001 остаётся OPEN/P1**: исходный 101-модовый профиль ESR-076
-    недоступен, собственное воспроизведение падения на baseline 1.1 не
-    подтверждено; требуются дополнительные реальные проверки;
-  - Steam hidden-desktop/full-матрица, Steam 2ч+ soak и исходный 101-модовый
-    профиль не выполнены;
-  - ограниченный waiver P3 для внутреннего Alpha 1.2 не закрывает требования
-    стабильного релиза;
-  - публичный релиз, GitHub prerelease и публикация в Nexus не выполнялись.
+  - **`PDAR-001` — CLOSED по решению/waiver владельца (2026-12-24):**
+    положительный 15-минутный Steam-цикл `3aca70d` на ~100-модовом профиле
+    выполнен; исходный 101-модовый профиль ESR-076, собственное негативное
+    воспроизведение 1.1 и root cause не воспроизводились (остаточный риск);
+  - полная 16-комбинационная матрица, производительность/память вне
+    hidden-idle и Steam ASI на `3aca70d` отдельно не измерялись (owner
+    waiver); Steam hidden-desktop/полная матрица, Steam 2ч+ soak и исходный
+    101-модовый профиль не выполнены;
+  - ограниченные waiver по остаточным P3 и решения владельца для внутреннего
+    Alpha 1.2 не закрывают требования стабильного релиза;
+  - публичный релиз, GitHub prerelease и публикация в Nexus не выполнялись;
+    прогресс 79/100 (79%), стадия 3/7, полностью завершены 2/7, B7 1/5.
 - Подробные отчёты, SHA256 артефактов и статусы ворот — `quality/ACCEPTANCE.md`,
   `quality/TEST_MATRIX.md`, `quality/WORK_PROGRESS.md`, `quality/WORK_ITEMS.md`,
   `quality/DEFECT_REGISTER.md` и `quality/results/`.
@@ -205,31 +214,42 @@ first open, reducing cold PDA page-load lag.
   after the window, one attempt per verified controller identity, and console
   commands `PDAShadowTest` / `PDAShadowTest5` / `PDAShadowAbort` in the UE4SS
   edition.
-- **Verified on the internal candidate:**
-  - GOG 2.1.0 hidden desktop: full **16/16** configuration matrix
+- **Verified on the internal candidate (dev SHA `3aca70d`; separate evidence
+  on `2bf5cd2`):**
+  - GOG 2.1.0 hidden desktop (`2bf5cd2`): full **16/16** configuration matrix
     (`ASI`/`UE4SS` × `AutoShadow=0/1` × `ShadowSeconds=3/5` ×
     `Diagnostics=0/1`), environment restored after every run;
   - GOG 2.1.0 full local 13-mod profile + `PDALifecycleProbe`: final **2h+
-    soak** (7200.2 s after ready) with no Lua/AOB/`ACCESS_VIOLATION` errors and
-    no new crash reports; cycle `PDA_PREWARM_OK` → `SHADOW_BEGIN_3000MS` →
-    `PDA_SHADOW_ACTIVE` → `SHADOW_RESTORED reason=closed` →
-    `PDA_SHADOW_DONE`; saves/configs/logs restored;
-  - Steam 2.1.5 visible runs: full `AutoShadow=1` cycles on both **UE4SS** and
-    **ASI** (temporary 2.1.5 UE4SS signature fix applied and restored);
-  - CI build/checks: **89 host checks, 63 Lua tests**, `verify_native_build.py`
-    PASS;
-  - independent D04 security review (Muse Ember 1.1) accepted by the owner for
-    internal Alpha 1.2 with a limited waiver for residual P3 items (log lock,
-    stack protector, Lua fallback narrowing); entries remain tracked and the
-    waiver is not a release approval.
+    soak** on `2bf5cd2` (7200.2 s after ready) and an owner-approved
+    early-stop soak on `3aca70d` (4496.1 s after ready with no leak/
+    degradation trend; full 7200 s not reached), no Lua/AOB/`ACCESS_VIOLATION`
+    errors and no new crash reports; full shadow cycle, saves/configs/logs
+    restored;
+  - GOG 2.1.0 hidden cycles on `3aca70d` (UE4SS and ASI) — PASS;
+  - Steam 2.1.5 visible runs: full `AutoShadow=1` cycles on **UE4SS**
+    (`3aca70d`, 15-minute run on the owner's current ~100-mod profile, manual
+    owner key press) and **ASI** (`2bf5cd2`), with the temporary 2.1.5 UE4SS
+    signature fix applied and restored;
+  - CI build/checks on `3aca70d`: **89 host checks, 71 Lua tests**,
+    `verify_native_build.py` PASS;
+  - independent D04 security reviews (Muse Ember 1.1): final delta
+    `173ef9f..3aca70d` — **PASS WITH CONDITIONS** (no P0/P1/P2), report
+    accepted by the owner on 2026-12-24; `PDAR-018/019/020` and earlier
+    `PDAR-011/015/016` are closed with documented limited waivers for
+    residual hardening; waivers are not a release approval.
 - **Known limitations:**
-  - **PDAR-001 remains OPEN/P1**: original 101-mod ESR-076 profile material is
-    unavailable and our own negative 1.1 reproduction has not been confirmed;
-  - Steam hidden/full matrix, Steam 2h+ soak and the original 101-mod profile
-    were not completed;
-  - the limited P3 waiver for internal Alpha 1.2 does not satisfy stable-release
-    requirements;
-  - no public release, GitHub prerelease or Nexus publication has been made.
+  - **`PDAR-001` — CLOSED by owner decision/waiver (2026-12-24):** a positive
+    15-minute Steam cycle on `3aca70d` with the ~100-mod profile was
+    completed; the original 101-mod GOG ESR-076 profile, our own negative 1.1
+    reproduction and the root cause were not reproduced (residual risk);
+  - the full 16-combination matrix, performance/memory outside hidden-idle and
+    Steam ASI on `3aca70d` were not measured separately (owner waiver); Steam
+    hidden-desktop/full matrix, Steam 2h+ soak and the original 101-mod
+    profile were not completed;
+  - the limited P3 waivers and owner decisions for internal Alpha 1.2 do not
+    satisfy stable-release requirements;
+  - no public release, GitHub prerelease or Nexus publication has been made;
+    progress is 79/100 (79%), stage 3/7 (2/7 fully complete), B7 1/5.
 - Detailed reports, artifact SHA256 and gate statuses: `quality/ACCEPTANCE.md`,
   `quality/TEST_MATRIX.md`, `quality/WORK_PROGRESS.md`, `quality/WORK_ITEMS.md`,
   `quality/DEFECT_REGISTER.md`, `quality/results/`.

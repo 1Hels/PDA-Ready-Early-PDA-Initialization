@@ -495,3 +495,62 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
   изменений — **78/100 (78%)**; стадия 3/7, завершены 2/7; B7 1/5; публичный
   релиз/Nexus/prerelease не выпускались. Подробности —
   `quality/results/2026-12-24-iteration-18-steam-visible-15min-attempts.md`.
+
+## Дополнительное обновление (2026-12-24, итерация 19: Steam 2.1.5 visible 15-мин PASS G-202k, решение владельца, закрытие P3 и PDAR-001)
+
+- **G-202k — PASS (GAME-PASS для сценария):** Steam 2.1.5 visible, UE4SS,
+  artifact `3aca70d` (UE4SS ZIP SHA256 `dac89e2e…`), текущий Steam-профиль
+  владельца (~100 Vortex-источников / 13 UE4SS-модов, включая
+  `NoTutorialTab`, `RIP`, `ZoneMessages`, `ZoneRanking`, `DLFR`,
+  `FactionMatrix`, `FJStart`, `FraktionsBeitrittNative`,
+  `iDekMoreQuickSlots`, `InventoryTabs`, `ExpSystemRanks 2.6.1`,
+  `ESRZoneRankingBridge`), `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`,
+  max 15 мин; workdir `pda_steam_visible2_UE4SS_a1_s3_d1_20261224-144844`.
+  Владелец сам нажал клавишу в видимом окне (harness ввод не отправлял,
+  `keys=0`), `Phase=success`, elapsed **904,0 с**; цикл завершён на 203,3 с;
+  `PDAReady.log` 18 281 Б, **241 строка**, все `CRLF` (`BareLF=0`, `NUL=0`);
+  `PDA_REFLECTION_NAMES_OK=1`, 3 `PDA_REFLECT_FUNCTION`, 3
+  `PDA_CONTEXT_STABLE`, `AUTO_QUEUED=1`, `PDA_PREWARM_OK=1`,
+  `SHADOW_BEGIN_3000MS=1`, `SHADOW_MODE_FOREGROUND=1`, `PDA_SHADOW_ACTIVE=1`,
+  `SHADOW_RESTORED reason=closed=1`, `PDA_SHADOW_DONE=1`; `PDA_DIAG` 174,
+  2 записи `PDA_DIAG_OPENVIEWS` (`count=1 cap=2`); 15 транзиентных
+  `PDA_TICK_SLOT_REJECT count=0 last=255` пережиты, 0
+  `PDA_PREWARM_REJECT`/`PDA_SHADOW_TIMEOUT`/conflict/исключений. `UE4SS.log`
+  119 614 Б: 3 строки моста, 0 `Ref was not function`/`SNAPSHOT_ERROR`/
+  ошибок `main.lua`/`lua_pcall`/AOB/`ACCESS_VIOLATION`/`Fatal`; `FJSTART
+  player found=1`, `page 'My Faction' built=1`; `FMTX` heartbeat 156/169
+  cells live `source game` до конца слота. Окружение восстановлено
+  (`SavedOriginalUnchanged=true`, `RuntimeClean=true`, `Leftovers=[]`,
+  `CleanupErrors=[]`, `Errors=[]`, `EnvRestored=true`); Steam runtime/`mods.txt`
+  чистые, `Stalker2*` 0, очередь `idle`; GOG-установка не затрагивалась.
+  Предыдущие G-202i/G-202j сохранены как неудачные harness-попытки, не
+  зачтены.
+- **Решение владельца (условное «если всё ок считаем выполненным»):** после
+  успешного G-202k оставшиеся пункты считаются выполненными; G-108c early
+  stop (4496,1 с от ready, owner-approved) считается выполнением 2ч-вопроса.
+  - **`PDAR-018/019/020` — CLOSED (2026-12-24):** финальный отчёт Muse
+    Ember 1.1 по дельте `173ef9f..3aca70d` (`PASS WITH CONDITIONS`) принят
+    владельцем; исправления в объёме дельты + CI + host-load + GOG G-108a/b
+    + Steam G-202k PASS; остаточные усиления (CSPRNG/MSVC, per-TU
+    `pda_policy.c`, junction/symlink, конкурентный стресс-тест лога)
+    приняты как ограничения/решение владельца.
+  - **`PDAR-001` — CLOSED по решению/waiver владельца (2026-12-24):**
+    позитивный контроль `3aca70d` в Steam 2.1.5 на 100-модовом профиле с
+    ключевыми модами инцидента — полный теневой цикл, 0 ошибок
+    Lua/AOB/reflection/ACCESS, 15 мин стабильно. **Ограничение/остаточный
+    риск:** исходный GOG 2.1.0 101-модовый профиль ESR-076 и собственный
+    негативный REPRO 1.1/root cause не воспроизводились; владелец принял это
+    как достаточное основание для закрытия. Issue #1 закрывается с этим
+    обоснованием.
+  - **Owner waiver по полной 16-матрице/производительности/Steam ASI:** эти
+    проверки на `3aca70d` отдельно не выполнялись (Steam ASI отдельно не
+    перезапускался; опора — GOG ASI G-108b на `3aca70d` и прежний Steam ASI
+    G-202h на `2bf5cd2`). Владелец заменил их успешным 15-минутным видимым
+    Steam-прогоном G-202k; как «измеренные» они не заявляются.
+- **Баллы/статус:** +1 B6 (`PDA-WI-008b` 16/16 DONE; B6 20/20); итог
+  **79/100 (79%)**; веса не менялись; стадия 3/7, полностью завершены 2/7;
+  B7 1/5 — релизная упаковка RU/EN, prerelease/публичные URL, финальные
+  ворота и явное одобрение владельца NOT DONE. Публичный релиз/Nexus/
+  prerelease не выпускались; закрытие P3/PDAR-001 не является разрешением на
+  публикацию. Подробности —
+  `quality/results/2026-12-24-iteration-19-steam-visible-success-and-owner-waiver.md`.
