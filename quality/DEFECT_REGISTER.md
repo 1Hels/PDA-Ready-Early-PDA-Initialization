@@ -417,8 +417,48 @@ D04-дельта-ревизия нового SHA и реальная игров�
 
 ---
 
+## Наблюдение 2026-12-24 (G-108c, soak `3aca70d`, owner-approved early stop)
+
+- На dev-SHA `3aca70d` выполнен GOG 2.1.0 hidden soak (UE4SS 3.0.1 Beta #0,
+  полный локальный 13-модовый профиль + `PDALifecycleProbe`,
+  `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`, artifact UE4SS
+  `dac89e2e…`) с лимитом 7200 с и досрочной остановкой по решению
+  владельца при отсутствии тенденций утечки/деградации после ≥30 мин.
+  Workdir `pda_soak2_UE4SS_a1_s3_d1_20261224-123659`.
+- Досрочная остановка `Phase=owner_early_stop`: **4496,1 с от `PDA_READY`**
+  (~74,9 мин; 4530,9 с всего); 848 CSV-сэмплов; `PDAReady.log` 942 строки
+  все `CRLF`, 0 ошибок/`PDA_*REJECT`/timeout/conflict; `PDA_DIAG` 895,
+  `state=0 live=1 stable=452`; `UE4SS.log` 129 752 Б, 3 строки моста,
+  0 `Ref was not function`/`SNAPSHOT_ERROR`/ошибок `main.lua`/`lua_pcall`/
+  AOB/`ACCESS_VIOLATION`; полный теневой цикл после загрузки мира; private
+  14 572→14 956 МБ (блочные средние 10–30 мин 14 534→14 586; 65–75 мин
+  14 883→14 901; пик загрузки 15 783 МБ), WS 20 323→14 103 МБ, threads
+  190–191, handles 9075–9086; сохранения/конфиги/логи/`mods.txt`
+  восстановлены (`GOGSavesRestored/SaveCfgUnchanged/S2AeRestored/
+  ModsTxtRestored/UeLogRestored/PdaLogRemoved/RuntimeClean=true`,
+  `Leftovers=[]`, `CleanupErrors=[]`, `GameAlive=false`).
+- **Ограничение:** полные 7200 с не выдержаны; это owner-approved early
+  stop (≥30 мин без тенденций утечки/деградации). Вспомогательный монитор
+  harness не сработал на 30-й минуте (ошибка разбора даты/поиска живого
+  лога), снимок снят вручную на ~74-й минуте; после проверки создан
+  `owner_early_stop.flag`. `PDAR-001` остаётся **OPEN/P1**; Steam/ASI/
+  полная матрица/производительность на `3aca70d` — NOT RUN; баллы
+  78/100 без изменений.
+
+---
+
 ## История изменений реестра
 
+- 2026-12-24 (итерация 17): GOG hidden soak `3aca70d` (UE4SS, полный
+  локальный профиль, `AutoShadow=1, Diagnostics=1`) остановлен по решению
+  владельца после **4496,1 с от ready** (`owner_early_stop`) при отсутствии
+  тенденций медленной утечки/деградации: 942 строки `PDAReady.log` все CRLF,
+  0 ошибок Lua/AOB/reflection/ASSERT/`PDA_*REJECT`, полный теневой цикл,
+  private 14 572→14 956 МБ, WS 20 323→14 103 МБ, threads 191, handles
+  9075–9086, сохранения/окружение восстановлены. Полные 7200 с не
+  выдержаны (owner early stop); вспомогательный монитор harness дал сбой на
+  30-й минуте, снимок снят вручную на ~74-й минуте. `PDAR-001` остаётся
+  OPEN/P1; баллы 78/100 без изменений; релиз не одобрен.
 - 2026-12-24 (итерация 16): финальная D04-дельта-ревизия **Muse Ember 1.1** (`173ef9f..3aca70d`) — **PASS WITH CONDITIONS**, новых P0/P1/P2 нет; `PDAR-018/019/020` исправлены в объёме дельты (source+CI+host+GOG hidden G-108a/b), ожидают принятия отчёта владельцем. Ранее владелец принял отчёт по `173ef9f` — `PDAR-011/015/016` переведены в **CLOSED** (решение 2026-12-24). CI `51551636305` на `3aca70d`: 89 host, 71 Lua, verify PASS (SSP 33/1/2); GOG hidden G-108a UE4SS (125,5 с; 62 строки лога CRLF; transient `PDA_TICK_SLOT_REJECT`/`PDA_PREWARM_DEFER` пережит) и G-108b ASI (138,5 с; 64/65 строк CRLF) PASS, окружение восстановлено. Внешние ворота: Steam 2.1.5/2ч+ soak/полная матрица/производительность на `3aca70d`, `PDAR-001` OPEN/P1; баллы 78/100 без изменений; релиз не одобрен.
 - 2026-12-24 (итерация 15): получена независимая D04-дельта-ревизия **Muse Ember 1.1** (`2bf5cd2..173ef9f`) — **PASS WITH CONDITIONS**, новых P0/P1/P2 нет; `PDAR-015/016/011` исправлены в объёме дельты (source+CI+host+GOG hidden G-107a/b), **не CLOSED** до принятия отчёта владельцем; зарегистрированы остаточные P3-наблюдения PDAR-018 (R-04 слоты лога), PDAR-019 (R-05 строгость Lua-пути), PDAR-020 (R-06 покрытие SSP/энтропия cookie). Внешние ворота: Steam 2.1.5/soak/полная матрица на `173ef9f`, PDAR-001 OPEN/P1, релиз не одобрен; баллы 78/100 без изменений. Отчёт: `quality/results/2026-12-24-D04-ai-security-review-173ef9f-delta.md`.
 - 2026-12-24 (итерация 13): в исходниках нового dev-SHA `173ef9f` исправлены остаточные P3 D04 — `PDAR-015` (построчная атомарная запись лога через per-thread буфер и один `WriteFile` под `log_lock`), `PDAR-016` (канонический Lua-путь, удаление traversal-fallback, 4 negative Lua-проверки, 65 Lua CI PASS), `PDAR-011` (`-fstack-protector-strong`, self-contained canary, случайная cookie на модуль, проверка SSP в сборке). CI push 51541357061 и dispatch 51541657978 success; Windows host-load smoke `173ef9f` без падений. Статусы — FIXED-SOURCE/HOST-PASS, **не CLOSED** до независимой D04-дельта-ревизии и игровой проверки нового SHA; `2bf5cd2` и его доказательства не менялись, баллы прежние (78/100).

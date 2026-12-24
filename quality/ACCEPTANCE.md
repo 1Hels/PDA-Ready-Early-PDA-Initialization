@@ -431,3 +431,35 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
   полностью завершены 2/7; B7 1/5; публичный релиз/Nexus/prerelease не
   выпускались. Подробности —
   `quality/results/2026-12-24-iteration-16-final-p3-and-gog-cycles.md`.
+
+## Дополнительное обновление (2026-12-24, итерация 17: GOG hidden soak `3aca70d`, owner-approved early stop)
+
+- **G-108c — PASS (owner-approved early-stop soak):** GOG 2.1.0 hidden,
+  UE4SS 3.0.1 Beta #0, `turn.lock`, artifact UE4SS `3aca70d` SHA256
+  `dac89e2e…`, полный локальный 13-модовый профиль + `PDALifecycleProbe`,
+  `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`, планируемый лимит 7200 с;
+  workdir `pda_soak2_UE4SS_a1_s3_d1_20261224-123659`. По решению владельца
+  разрешена досрочная остановка после ≥30 мин без тенденций утечки/
+  деградации. Фактически `Phase=owner_early_stop`: **4496,1 с от ready**
+  (~74,9 мин; всего 4530,9 с; полные 7200 с не выдержаны); 848 CSV;
+  `PDAReady.log` 942 строки все CRLF, 0 ошибок/`PDA_*REJECT`/timeout/
+  conflict; `PDA_DIAG` 895, `state=0 live=1 stable=452`; `UE4SS.log`
+  129 752 Б, 3 строки моста, 0 Lua/AOB/reflection/ASSERT ошибок; полный
+  теневой цикл после загрузки мира; private 14 572→14 956 МБ (лёгкий
+  дрейф в пределах прежнего baseline, без монотонной утечки), WS
+  20 323→14 103 МБ, threads 190–191, handles 9075–9086; сохранения/
+  окружение восстановлены (`GOGSavesRestored/SaveCfgUnchanged/S2AeRestored/
+  ModsTxtRestored/UeLogRestored/PdaLogRemoved/RuntimeClean=true`,
+  `Leftovers=[]`, `CleanupErrors=[]`, `GameAlive=false`,
+  `other_stalker_seen=false`, `crash_dirs=0`).
+- **Ограничение harness:** вспомогательный монитор не снял снимок на 30-й
+  минуте (ошибка разбора даты/поиска живого лога вне workdir); снимок снят
+  вручную на ~74-й минуте, затем создан `owner_early_stop.flag`; harness
+  штатно остановил игру и восстановил окружение. Это ограничение harness,
+  не продукта. Полные 7200 с формально не выдержаны — зафиксировано как
+  owner-approved early stop, а не полный 2ч soak.
+- **Остаются:** Steam 2.1.5 на `3aca70d` (UE4SS/ASI), полная 16-матрица и
+  производительность вне hidden-idle; `PDAR-001` OPEN/P1; `PDAR-018/019/020`
+  ждут принятия финального отчёта владельцем. **Баллы:** 78/100 (78%) без
+  изменения; стадия 3/7, завершены 2/7; B7 1/5; релиз не одобрен.
+  Подробности — `quality/results/2026-12-24-iteration-17-gog-soak-3aca70d-early-stop.md`.

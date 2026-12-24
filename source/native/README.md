@@ -275,10 +275,13 @@ Lua-мост `PDA_LuaShadowTest3/5`/`PDA_LuaShadowAbort`, импорт
   Lua-путь +6 тестов, SSP-верификация трёх PE 33/1/2) — **PASS WITH
   CONDITIONS** Muse Ember 1.1, новых P0/P1/P2 нет; `PDAR-018/019/020`
   исправлены в объёме дельты и ожидают принятия отчёта владельцем.
-  GOG hidden G-108a/G-108b (UE4SS/ASI) на `3aca70d` — PASS; внешние ворота
-  Steam 2.1.5/2ч+ soak/полная матрица/производительность и `PDAR-001`
-  OPEN/P1 остаются; релиз не одобрен. Отчёт:
-  `quality/results/2026-12-24-D04-ai-security-review-3aca70d-delta.md`.
+  GOG hidden G-108a/G-108b (UE4SS/ASI) на `3aca70d` — PASS; GOG hidden soak
+  G-108c (`3aca70d`, UE4SS) — owner-approved early stop после 4496,1 с от
+  ready без тенденций утечки/деградации (полные 7200 с не выдержаны);
+  внешние ворота Steam 2.1.5/полная матрица/производительность и
+  `PDAR-001` OPEN/P1 остаются; релиз не одобрен. Отчёты:
+  `quality/results/2026-12-24-D04-ai-security-review-3aca70d-delta.md`,
+  `quality/results/2026-12-24-iteration-17-gog-soak-3aca70d-early-stop.md`.
 - **Проверено в CI (`17a37bf`/`de3b6ba`):** 73 host-проверки, 56 Lua-проверок,
   `verify_native_build.py` PASS (6 экспортов ядра, маркеры команд/диагностики/
   планировщика), CI 51166987695/51167222477 и 51172263600/51172492123 success.

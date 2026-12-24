@@ -5,7 +5,7 @@
 `BLOCKED`/`NOT RUN`/`SKIPPED` не засчитываются как `PASS`. Зелёный повтор без
 нового результата не повышает процент.
 
-**Дата:** 2026-12-24 (итерация 16)
+**Дата:** 2026-12-24 (итерация 17)
 **Репозиторий:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization
 **Ветки:** `main` — базовая фиксация/отчётность (`b12c729`); `dev/1.2` — рабочая
 ветка, проверенный runtime-код **`2bf5cd2b0abbbd0d8ce8e51f9be71eb4ded95d1d`**
@@ -1002,3 +1002,40 @@ D04 не начислен до принятия владельцем; 1 балл
   `quality/DEFECT_REGISTER.md` (решение владельца + финальная дельта),
   `quality/results/2026-12-24-D04-ai-security-review-3aca70d-delta.md`,
   `quality/results/2026-12-24-iteration-16-final-p3-and-gog-cycles.md`.
+
+### 2026-12-24 — Итерация 17: GOG hidden soak `3aca70d` с owner-approved early stop
+
+- **ID задач:** `PDA-WI-008b` / `PDA-WI-009` (дополнительное soak-доказательство
+  `3aca70d`; без новых баллов).
+- **G-108c — PASS (owner-approved early-stop soak):** GOG 2.1.0 hidden,
+  UE4SS 3.0.1 Beta #0, artifact UE4SS `3aca70d` SHA256 `dac89e2e…`, полный
+  локальный 13-модовый профиль + `PDALifecycleProbe`, `AutoShadow=1,
+  ShadowSeconds=3, Diagnostics=1`, лимит 7200 с; по решению владельца —
+  досрочная остановка после ≥30 мин при отсутствии тенденций утечки/
+  деградации. Workdir `pda_soak2_UE4SS_a1_s3_d1_20261224-123659`:
+  `Phase=owner_early_stop`, **4496,1 с от ready** (~74,9 мин; всего
+  4530,9 с; полные 7200 с не выдержаны); 848 CSV-сэмплов; `PDAReady.log`
+  942 строки все CRLF (`BareLF=0`, `NUL=0`), 0 ошибок/`PDA_*REJECT`/
+  timeout/conflict; `PDA_DIAG` 895, tail `state=0 scan=1 live=1 stable=452`;
+  `UE4SS.log` 129 752 Б, 3 строки моста, 0 `Ref was not function`/
+  `SNAPSHOT_ERROR`/ошибок `main.lua`/`lua_pcall`/AOB/`ACCESS_VIOLATION`;
+  полный теневой цикл после загрузки мира; private 14 572→14 956 МБ
+  (блочные средние 10–30 мин 14 534→14 586; 65–75 мин 14 883→14 901;
+  пик загрузки 15 783 МБ), WS 20 323→14 103 МБ, threads 190–191, handles
+  9075–9086; сохранения/окружение восстановлены (`GOGSavesRestored/
+  SaveCfgUnchanged/S2AeRestored/ModsTxtRestored/UeLogRestored/PdaLogRemoved/
+  RuntimeClean=true`, `Leftovers=[]`, `CleanupErrors=[]`, `GameAlive=false`,
+  `other_stalker_seen=false`, `crash_dirs=0`).
+- **Примечание harness:** вспомогательный монитор не снял снимок на 30-й
+  минуте (ошибка разбора даты/поиска живого лога вне workdir), поэтому
+  проверка выполнена вручную на ~74-й минуте; после неё создан
+  `owner_early_stop.flag`, harness штатно остановил игру и восстановил
+  окружение. Это ограничение harness, не продукта. Полные 7200 с формально
+  не выдержаны — owner-approved early stop, не полный 2ч soak.
+- **Баллы/статус:** без изменений — **78/100 (78%)**; веса прежние; стадия
+  3/7, завершены 2/7; B7 1/5; `PDAR-001` **OPEN/P1**; `PDAR-018/019/020`
+  ждут принятия финального отчёта владельцем; Steam 2.1.5/полная матрица/
+  производительность на `3aca70d` — NOT RUN; релиз не одобрен.
+- **Доказательства:** `quality/TEST_MATRIX.md` G-108c, `quality/DEFECT_REGISTER.md`
+  наблюдение G-108c, `quality/results/2026-12-24-iteration-17-gog-soak-3aca70d-early-stop.md`,
+  workdir `pda_soak2_UE4SS_a1_s3_d1_20261224-123659`.
