@@ -762,3 +762,27 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
   (завершены 2/7); Alpha 2 не публиковался; PDAR-022/023/026 не CLOSED.
 - **Доказательства:** `quality/DEFECT_REGISTER.md`, Issue #4,
   `quality/WORK_ITEMS.md`, `quality/WORK_PROGRESS.md`.
+
+## Дополнительное обновление (2026-12-24, итерация 24: тестовый prerelease Alpha 2 test1)
+
+- **Опубликован тестовый кандидат:** `v1.2-alpha2-test1-cc53fc7` (annotated tag
+  → `bb1022c`, release id `496349027`, `prerelease=true`, draft=false,
+  «TEST CANDIDATE 1 (build cc53fc7) — NOT FINAL RELEASE»):
+  https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha2-test1-cc53fc7
+  — заменяет test3 для тестирования; старые test1/test2/test3 не изменялись.
+  Ассеты: ASI ZIP 33 409 Б `099e8f33…`, UE4SS ZIP 36 247 Б `616f75ba…`,
+  Source ZIP 506 270 Б `5f0a3a08…`, SHA256SUMS 399 Б `e559f538…`, notices
+  1 687 Б `eb552c81…`; все 5 публичных URL без авторизации проверены
+  (HTTP 200/размер/SHA256), release page HTTP 200; локальные/D-копии 12 файлов
+  + `.url` в `PDA-Ready-1.2-Alpha2-test1-cc53fc7`.
+- **Проверки перед выпуском:** G-202p PASS (`AUTO_SKIP existing_pda`),
+  G-202q PASS (`Diagnostics=0` цикл + 20 с idle), G-202r PASS (ASI
+  `cycle_done`); G-202s INVALID/harness timing miss (`PDA_SHADOW_SKIP
+  real_open` prewindow не упражнялась); D04 принят владельцем для внутреннего
+  теста с условиями.
+- **Статус/баллы:** 81/100 (81%) без изменений; B7 3/5; стадия 3/7
+  (завершены 2/7); Alpha 2 test1 — тестовый prerelease, не stable/Nexus;
+  требуется видимый тест владельца GOG/Steam и условия до stable
+  (PDAR-022/023/026 не CLOSED; PDAR-024/025 и P3 PDAR-027/028/029 — OPEN).
+  Подробности —
+  `quality/results/2026-12-24-iteration-24-alpha2-test1-prerelease-cc53fc7.md`.

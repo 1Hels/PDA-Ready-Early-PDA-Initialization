@@ -326,11 +326,17 @@ guard-рутины `__security_check_cookie` и прямых `call` к ней в
   (упаковка Vortex) **CLOSED** 2026-12-24 по решению владельца/логам test3
   (Issue #4 закрыт) — восстановлены 2 балла B7; D04-отчёт принят владельцем
   для внутреннего тестирования с условиями; PDAR-024/025 и P3 PDAR-027..029 —
-  условия до стабильного релиза.
-  Steam Alpha 2, respawn/смена мира D0 не выполнялись;
-  публикация нового prerelease Alpha 2 не выполнялась (последний test
-  candidate — Alpha 1 test3); ревизия не разрешает релиз. Прогресс 81/100
-  (81%), B7 3/5.
+  условия до стабильного релиза. **Тестовый prerelease Alpha 2 test1
+  опубликован:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha2-test1-cc53fc7
+  (tag→`bb1022c`, release id `496349027`, prerelease, not final release):
+  ASI ZIP 33 409 Б `099e8f33…`, UE4SS ZIP 36 247 Б `616f75ba…`, Source ZIP
+  506 270 Б `5f0a3a08…`, SHA256SUMS 399 Б `e559f538…`, notices 1 687 Б
+  `eb552c81…`; все 5 публичных URL проверены (HTTP 200/размер/SHA256),
+  локальные/D-копии в `PDA-Ready-1.2-Alpha2-test1-cc53fc7`; старые
+  test1/test2/test3 сохранены. Steam Alpha 2, respawn/смена мира D0 и
+  `PDA_SHADOW_SKIP real_open` prewindow не выполнялись; стабильный
+  релиз/Nexus не одобрены. Прогресс 81/100 (81%), B7 3/5, стадия 3/7
+  (2/7 завершены).
 - **Предыдущий статус (2026-12-24, итерация 20, dev-SHA `3aca70d`):**
   `PDAR-018/019/020` **CLOSED** (финальная дельта-ревизия Muse Ember 1.1
   `173ef9f..3aca70d` PASS WITH CONDITIONS принята владельцем; остаточные

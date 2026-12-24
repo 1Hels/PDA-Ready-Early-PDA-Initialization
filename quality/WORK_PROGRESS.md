@@ -1385,3 +1385,31 @@ B3 15/20, B4 10/20, B5 13/15, B7 1/5; остаётся повторная GOG-п
 - **Доказательства:** `quality/DEFECT_REGISTER.md` (решение владельца,
   PDAR-021 CLOSED, PDAR-027..029), Issue #4 closed, `quality/WORK_ITEMS.md`,
   `quality/ACCEPTANCE.md`.
+
+### 2026-12-24 — Итерация 24: тестовый prerelease Alpha 2 test1 (`cc53fc7`)
+
+- **Публикация:** annotated tag `v1.2-alpha2-test1-cc53fc7` → commit
+  `bb1022c` (CI push 51623858338 success); GitHub Release id `496349027`,
+  `prerelease=true`, `draft=false`, «PDA Ready 1.2 Alpha 2 — TEST CANDIDATE 1
+  (build cc53fc7) — NOT FINAL RELEASE»:
+  https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha2-test1-cc53fc7
+- **Ассеты:** ASI ZIP 33 409 Б `099e8f33…`; UE4SS ZIP 36 247 Б `616f75ba…`;
+  Source ZIP 506 270 Б `5f0a3a08…`; SHA256SUMS 399 Б `e559f538…`; notices
+  1 687 Б `eb552c81…`; все 5 публичных URL без авторизации HTTP 200, размеры/
+  SHA256 совпали с локальными/CI; release page HTTP 200. Локальные/D-копии:
+  `Downloads\PDA-Ready-1.2-Alpha2-test1-cc53fc7\` и
+  `D:\Mods for stalker\ESR-Mods\ExpSystemRanks\releases\PDA-Ready-1.2-Alpha2-test1-cc53fc7\`
+  (12 файлов, `.url`, README, SHA256SUMS, notices); старые test1/test2/test3
+  сохранены.
+- **GOG hidden перед выпуском:** G-202p PASS (`AUTO_SKIP existing_pda`),
+  G-202q PASS (`Diagnostics=0` + 20 с idle), G-202r PASS (ASI `cycle_done`);
+  G-202s INVALID/harness timing miss (`PDA_SHADOW_SKIP real_open` prewindow не
+  упражнялась, нужен видимый/ручной сценарий); 0 product-ошибок.
+- **Баллы/статус:** 81/100 (81%) без изменений (B7 3/5; +2 B7 восстановлены
+  ранее после PDAR-021 CLOSED); веса не менялись; стадия 3/7 (2/7);
+  Alpha 2 test1 — тестовый prerelease, не stable/Nexus; ожидается видимый тест
+  владельца GOG/Steam; PDAR-022/023/026, PDAR-024/025, PDAR-027..029 остаются
+  открытыми условиями/до принятия.
+- **Доказательства:** `quality/results/2026-12-24-iteration-24-alpha2-test1-prerelease-cc53fc7.md`,
+  `quality/TEST_MATRIX.md` OFF-035/G-202p/q/r/s, GitHub Release
+  `v1.2-alpha2-test1-cc53fc7`, локальные/D-копии.

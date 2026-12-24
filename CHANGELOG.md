@@ -38,6 +38,17 @@
   зарегистрированы как PDAR-027/028/029 (OPEN); условия — принятие владельцем
   и целевые сценарии (D0+смена мира, `PDA_SHADOW_SKIP real_open` prewindow,
   respawn/смена контроллера, GOG ASI); ревизия не разрешает релиз.
+- **Тестовый prerelease 2026-12-24:** `v1.2-alpha2-test1-cc53fc7` (tag→`bb1022c`,
+  release id `496349027`, prerelease=true, not final release):
+  https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha2-test1-cc53fc7
+  — ASI ZIP 33 409 Б `099e8f33a84708f4fc9b2c0ec445a4b77dea23dbaa11b98630edd6c1d51bc03d`,
+  UE4SS ZIP 36 247 Б `616f75ba5992901edfe7fe87887736d4aec5ab020fea727a1a261aa53726dbb1`,
+  Source ZIP 506 270 Б `5f0a3a0854c62e2c26fab5c577fc45505933bfbfc4236e235cf4ad23fb563845`,
+  SHA256SUMS 399 Б `e559f5384bcab49dd6216176d915d68628cbc2c122efdf4991b1d613f760e3ce`,
+  notices 1 687 Б `eb552c81…`; все 5 публичных URL без авторизации проверены
+  (HTTP 200/размер/SHA256); локальные/D-копии + `.url` в
+  `PDA-Ready-1.2-Alpha2-test1-cc53fc7`; старые test1/test2/test3 сохранены;
+  стабильный релиз/Nexus не одобрены.
 - **Решение владельца 2026-12-24:** D04-дельта-ревизия Alpha 2 (Qwen4 Max,
   PASS WITH CONDITIONS) принята для внутреннего тестирования; **PDAR-021
   CLOSED** (test3 подтверждён логами и владельцем, Issue #4 закрыт) —
