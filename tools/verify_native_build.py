@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Verify a built PDA Native Core 1.2 Alpha 3 stage (PE x64, exports, imports,
-version marker, dynamic-only strings, Vortex-compatible stage layouts)."""
+version marker, dynamic-only strings, Vortex-compatible stage layouts).
+CI stage mirrors may contain an optional empty unique Vortex combo marker
+Stalker2/Binaries/Win64/PDAReadyComboMarker.pak (PDAR-029/PDAR-031); the
+marker is accepted only at that exact path and only when empty."""
 from __future__ import annotations
 
 import struct
@@ -178,13 +181,21 @@ def main() -> int:
         need(forbidden not in blob, f"no hardcoded EXE profile/bcrypt gate: {forbidden.decode()}")
 
     # Stage layouts (root Stalker2/ only, exact expected files, no sources/logs/zips).
+    # An optional empty unique Vortex combo marker is allowed (PDAR-029/PDAR-031).
+    combo_marker = "Stalker2/Binaries/Win64/PDAReadyComboMarker.pak"
     for stage_name, expected in (("stage-asi", EXPECTED_ASI), ("stage-ue4ss", EXPECTED_UE4SS)):
         stage = root / stage_name
         actual = sorted(p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file())
-        need(actual == sorted(expected), f"{stage_name} exact layout: {actual}")
+        expected_with_marker = sorted(expected + [combo_marker])
+        need(actual == sorted(expected) or actual == expected_with_marker,
+             f"{stage_name} exact layout (optional empty combo marker): {actual}")
         need(all(a.startswith("Stalker2/") for a in actual), f"{stage_name} root is Stalker2/")
-        need(all(a.lower().endswith((".dll", ".asi", ".lua", ".txt")) for a in actual),
+        need(all(a.lower().endswith((".dll", ".asi", ".lua", ".txt")) or a == combo_marker for a in actual),
              f"{stage_name} only runtime files")
+        if combo_marker in actual:
+            marker = stage / combo_marker
+            need(marker.is_file() and marker.stat().st_size == 0,
+                 f"{stage_name} combo marker is empty")
     core_asi = root / "stage-asi/Stalker2/Binaries/Win64/PDANativeCore.dll"
     core_ue = root / "stage-ue4ss/Stalker2/Binaries/Win64/PDANativeCore.dll"
     need(core_asi.is_file() and core_ue.is_file() and core_asi.read_bytes() == core_ue.read_bytes(),

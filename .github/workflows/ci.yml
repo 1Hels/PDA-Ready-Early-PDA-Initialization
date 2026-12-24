@@ -125,16 +125,18 @@ jobs:
             --out dist/PDA-Ready-Early-PDA-Initialization-1.1-verify.zip \
             --stage-dir stage
 
-      - name: Build and verify native 1.2 Alpha 3 (ASI + UE4SS)
+      - name: Build native 1.2 Alpha 3 (ASI + UE4SS)
         run: |
           bash source/native/tests/run_host_tests.sh
           bash source/native/build.sh
-          python3 tools/verify_native_build.py dist/native
 
-      - name: Add unique Vortex combo marker to CI stage mirrors (PDAR-029)
+      - name: Add unique Vortex combo marker to CI stage mirrors (PDAR-029/031)
         run: |
           : > dist/native/stage-asi/Stalker2/Binaries/Win64/PDAReadyComboMarker.pak
           : > dist/native/stage-ue4ss/Stalker2/Binaries/Win64/PDAReadyComboMarker.pak
+
+      - name: Verify PE x64, exports/imports, markers and stage layouts
+        run: python3 tools/verify_native_build.py dist/native
 
       - name: Upload staged contents (artifact ZIP has Stalker2/ at root)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
