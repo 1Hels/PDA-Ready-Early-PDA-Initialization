@@ -721,17 +721,23 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
   после `PDA_SHADOW_DONE`; процесс жив, `PDA_CONTEXT_LOST`=0,
   `PDA_DIAG`=0/`PDA_PERF`=0, 0 ошибок/конфликтов/timeout, окружение/test3
   восстановлены; D0-лог не содержит `scan=0`, CPU worker отдельно не
-  измерялся. Steam/ASI Alpha 2 — NOT RUN; D04-дельта-ревизия Alpha 2
-  выполняется отдельной моделью Qwen4 Max (Muse Ember 1.1 недоступна в
-  регионе).
+  измерялся. Steam/ASI Alpha 2 — NOT RUN. **D04-дельта-ревизия
+  `3aca70d..cc53fc7` (OFF-034) — PASS WITH CONDITIONS** (Qwen4 Max,
+  отдельный агент/вендор; Muse Ember 1.1 недоступна в регионе; новых
+  P0/P1/P2 нет; P3 R-07/R-08/R-09 зарегистрированы как PDAR-027/028/029,
+  OPEN; условия — принятие владельцем, целевые сценарии D0+смена мира,
+  `PDA_SHADOW_SKIP real_open`, respawn/смена контроллера, GOG ASI; внешние
+  ворота не заменены; ревизия не разрешает релиз).
 - **Статусы/баллы:** PDAR-022 — FIXED-SOURCE + HOST-PASS/CI + GAME-PASS
   D0-цикла/20 с idle (G-202o/G-202q), не CLOSED; PDAR-023 — FIXED-SOURCE +
   HOST-PASS/CI + GAME-PASS ветки `AUTO_SKIP existing_pda` (G-202p; ветка
   `PDA_SHADOW_SKIP real_open` отдельно не упражнялась), не CLOSED;
   PDAR-026 — FIXED-SOURCE + HOST-PASS/CI + GAME-PASS сценария (G-202m fail
   `30c0a61` → G-202o pass `cc53fc7`), не CLOSED до D04/принятия; PDAR-024
-  OPEN/BLOCKED; PDAR-025 OPEN; PDAR-021 не CLOSED (логи test3 подтверждают
-  работу ядра, нужно подтверждение владельцем); **79/100 (79%)** без
-  изменений, B7 1/5, стадия 3/7 (2/7 завершены); Alpha 2 не опубликован,
-  стабильный релиз/Nexus не одобрены. Подробности —
-  `quality/results/2026-12-24-iteration-23-alpha2-idle-scan-real-open.md`.
+  OPEN/BLOCKED; PDAR-025 OPEN; **PDAR-027/028/029 (R-07/R-08/R-09) OPEN P3**;
+  PDAR-021 не CLOSED (логи test3 подтверждают работу ядра, нужно
+  подтверждение владельцем); **79/100 (79%)** без изменений, B7 1/5, стадия
+  3/7 (2/7 завершены); Alpha 2 не опубликован, стабильный релиз/Nexus не
+  одобрены. Подробности —
+  `quality/results/2026-12-24-iteration-23-alpha2-idle-scan-real-open.md` и
+  `quality/results/2026-12-24-D04-ai-security-review-alpha2-cc53fc7.md`.

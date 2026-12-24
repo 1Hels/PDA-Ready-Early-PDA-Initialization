@@ -60,15 +60,19 @@
   - скан допускает append-only рост `GUObjectArray` при неизменных chunks
     (PDAR-026); уменьшение `num`/смена chunks по-прежнему сбрасывают проход
     fail-closed.
-- **Ограничения/статус:** **GOG hidden Alpha 2 (`cc53fc7`, ~100-модовый профиль,
-  D1) — базовый цикл PASS (`cycle_done`, 93,9 с; context stable 65,1 с,
-  prewarm 110 мс, shadow 3094 мс, 0 ошибок, окружение/test3 восстановлены)**;
-  это позитив после G-202m fail (`30c0a61`, PDAR-026) и G-202n partial
-  (wake-harness). Целевые сценарии PDAR-022 (`Diagnostics=0` idle-stop) и
-  PDAR-023 (реальное открытие КПК/skip), Steam Alpha 2, D04-дельта-ревизия
-  Alpha 2 и публикация нового prerelease не выполнялись; `PDAR-024` требует
-  кооперации с авторами сторонних модов или waiver владельца; `PDAR-025`
-  требует чистого A/B-замера; баллы не менялись (79/100).
+- **Ограничения/статус:** **GOG hidden Alpha 2 (`cc53fc7`, ~100-модовый профиль)
+  — базовый цикл PASS (G-202o, 93,9 с), `AUTO_SKIP existing_pda` PASS (G-202p),
+  `Diagnostics=0` цикл + 20 с idle PASS (G-202q), 0 ошибок, окружение/test3
+  восстановлены.** Целевые сценарии D0+смена мира, `PDA_SHADOW_SKIP real_open`
+  в prewindow, respawn/смена контроллера, GOG ASI и Steam Alpha 2 не
+  выполнялись; независимая D04-дельта-ревизия `3aca70d..cc53fc7` выполнена
+  отдельной моделью Qwen4 Max (Muse Ember 1.1 недоступна в регионе) —
+  **PASS WITH CONDITIONS**, новых P0/P1/P2 нет; P3 R-07/R-08/R-09
+  зарегистрированы как PDAR-027/028/029 (OPEN), условия — принятие
+  владельцем и целевые сценарии; `PDAR-024` требует кооперации с авторами
+  сторонних модов или waiver владельца; `PDAR-025` требует чистого
+  A/B-замера; баллы не менялись (79/100); публикация нового prerelease Alpha 2
+  не выполнялась; ревизия не разрешает релиз.
 
 ### Кандидат 1.2 Alpha 1 (внутренний, не публичный релиз)
 
@@ -270,15 +274,18 @@ first open, reducing cold PDA page-load lag.
   - scans tolerate append-only `GUObjectArray` growth with unchanged chunks
     (PDAR-026); `num` decrease or chunk relocation still fail-closed resets the
     pass.
-- **Ограничения/status:** **GOG hidden Alpha 2 (`cc53fc7`, ~100-mod profile,
-  D1) — base cycle PASS (`cycle_done`, 93.9 s; context stable 65.1 s, prewarm
-  110 ms, shadow 3094 ms, 0 errors, environment/test3 restored)**; this is the
-  positive after G-202m fail (`30c0a61`, PDAR-026) and G-202n partial
-  (wake harness). Targeted PDAR-022 (`Diagnostics=0` idle-stop) and PDAR-023
-  (real PDA open/skip) scenarios, Steam Alpha 2, Alpha 2 D04 delta review and
-  a new prerelease publication were NOT run; `PDAR-024` needs cooperation with
+- **Ограничения/status:** **GOG hidden Alpha 2 (`cc53fc7`, ~100-mod profile)
+  — base cycle PASS (G-202o, 93.9 s), `AUTO_SKIP existing_pda` PASS (G-202p),
+  `Diagnostics=0` cycle + 20 s idle PASS (G-202q), 0 errors, environment/test3
+  restored.** Targeted D0+world-change, `PDA_SHADOW_SKIP real_open` prewindow,
+  respawn/controller-change, GOG ASI and Steam Alpha 2 were NOT run;
+  independent D04 delta review `3aca70d..cc53fc7` (independent model Qwen4 Max;
+  Muse Ember 1.1 unavailable in region) — **PASS WITH CONDITIONS**, no new
+  P0/P1/P2; P3 R-07/R-08/R-09 registered as PDAR-027/028/029 (OPEN), conditions
+  — owner acceptance and targeted scenarios; `PDAR-024` needs cooperation with
   third-party mod authors or an owner waiver; `PDAR-025` needs a clean A/B
-  measurement; score unchanged (79/100).
+  measurement; score unchanged (79/100); no new prerelease published; review is
+  not release approval.
 
 ### 1.2 Alpha 1 candidate (internal, not a public release)
 

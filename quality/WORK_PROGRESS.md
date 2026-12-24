@@ -1342,16 +1342,24 @@ B3 15/20, B4 10/20, B5 13/15, B7 1/5; остаётся повторная GOG-п
   worker не измерялся. Steam и ASI Alpha 2 — NOT RUN; D04-дельта-ревизия
   Alpha 2 выполняется отдельной моделью Qwen4 Max (Muse Ember 1.1 недоступна
   в регионе), результат ожидается.
-- **Игровые проверки/статусы:** Steam Alpha 2 — NOT RUN; D04-ревизия Alpha 2
-  выполняется отдельной моделью; `PDAR-022/023/026` — FIXED-SOURCE +
-  HOST-PASS/CI (+ GAME-PASS сценария/ветки, не CLOSED); `PDAR-024`
-  OPEN/BLOCKED; `PDAR-025` OPEN/наблюдение; `PDAR-021` не CLOSED (логи test3
-  подтверждают работу ядра, нужно подтверждение владельца). Стабильный
-  релиз/Nexus/prerelease Alpha 2 не публиковались.
+- **Игровые проверки/статусы:** Steam Alpha 2 — NOT RUN; **D04-дельта-ревизия
+  Alpha 2 (`3aca70d..cc53fc7`, OFF-034) выполнена Qwen4 Max (отдельная
+  модель/вендор; Muse Ember 1.1 недоступна в регионе) — PASS WITH CONDITIONS,
+  новых P0/P1/P2 нет; P3 R-07/R-08/R-09 зарегистрированы как
+  PDAR-027/028/029 (OPEN), условия — принятие владельцем и целевые сценарии
+  (D0+смена мира, `PDA_SHADOW_SKIP real_open` prewindow, respawn, GOG ASI);
+  ревизия не разрешает релиз.** `PDAR-022/023/026` — FIXED-SOURCE +
+  HOST-PASS/CI + GAME-PASS соответствующих сценариев/ветки, не CLOSED до
+  принятия владельцем; `PDAR-024` OPEN/BLOCKED; `PDAR-025` OPEN/наблюдение;
+  `PDAR-021` не CLOSED (логи test3 подтверждают работу ядра, нужно
+  подтверждение владельца). Стабильный релиз/Nexus/prerelease Alpha 2 не
+  публиковались.
 - **Баллы/статус:** 79/100 (79%) без изменений; веса не менялись; стадия 3/7,
   завершены 2/7; B7 1/5.
-- **Доказательства:** `quality/TEST_MATRIX.md` OFF-031/OFF-032/OFF-033,
-  G-202m/G-202n/G-202o/G-202p/G-202q, `quality/DEFECT_REGISTER.md` PDAR-022..026,
-  Issues #5–#9, `quality/results/2026-12-24-iteration-23-alpha2-idle-scan-real-open.md`,
+- **Доказательства:** `quality/TEST_MATRIX.md` OFF-031/OFF-032/OFF-033/OFF-034,
+  G-202m/G-202n/G-202o/G-202p/G-202q, `quality/DEFECT_REGISTER.md`
+  PDAR-022..029, Issues #5–#9,
+  `quality/results/2026-12-24-iteration-23-alpha2-idle-scan-real-open.md`,
+  `quality/results/2026-12-24-D04-ai-security-review-alpha2-cc53fc7.md`,
   GitHub Actions runs 51607739252 / 51607913163 / 51608200459 / 51611611562 /
   51611757583.

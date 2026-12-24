@@ -301,21 +301,30 @@ guard-рутины `__security_check_cookie` и прямых `call` к ней в
   idle/conflict), **PDAR-023** (auto-skip после реального открытия КПК,
   паритет 1.1) и **PDAR-026** (скан допускает append-only рост
   `GUObjectArray`); runtime переведён на маркер `1.2 Alpha 2`, host-проверок
-  108. **GOG hidden Alpha 2** на `cc53fc7` (~100-модовый профиль, D1,
-  `AutoShadow=1, ShadowSeconds=3`) — **PASS базового цикла `cycle_done`**
-  (93,9 с; `PDA_CONTEXT_STABLE since_ready_ms=65078`, `prewarm ms=110`,
-  `shadow_end ms=3094`, 0 ошибок/конфликтов/timeout, окружение/test3
-  восстановлены; G-202m fail на `30c0a61` → G-202o pass); **PDAR-026 —
-  FIXED-SOURCE + HOST-PASS/CI + GAME-PASS сценария**, не CLOSED до
-  D04-ревизии/принятия. **PDAR-024** (сторонние вкладки FMTX/FJStart/
-  ZoneRanking) и **PDAR-025** (наблюдение снижения FPS, причина не
-  подтверждена) остаются открытыми; **PDAR-021** (упаковка Vortex) исправлен
-  в test3 и ждёт подтверждения владельцем. Целевые сценарии PDAR-022
-  (`Diagnostics=0` idle-stop после цикла/конфликта) и PDAR-023 (реальное
-  открытие КПК до/во время prewarm) отдельно не выполнялись; Steam Alpha 2 и
-  независимая D04-дельта-ревизия Alpha 2 не выполнялись; публикация нового
-  prerelease Alpha 2 не выполнялась (последний test candidate — Alpha 1
-  test3). Прогресс 79/100 без изменения баллов.
+  108. **GOG hidden Alpha 2** на `cc53fc7` (~100-модовый профиль):
+  **G-202o PASS `cycle_done`** (93,9 с; context stable 65,1 с, prewarm 110 мс,
+  shadow 3094 мс, 0 ошибок/конфликтов/timeout, окружение/test3 восстановлены);
+  **G-202p PASS `skip_done`** (реальный КПК открыт после HUD до prewarm →
+  `AUTO_SKIP existing_pda`, prewarm/shadow не запускались, 0 ошибок);
+  **G-202q PASS `cycle_done_idle`** (`Diagnostics=0`, полный цикл + 20 с idle
+  после `PDA_SHADOW_DONE`: `PDA_CONTEXT_LOST`/ошибок/timeout нет; оговорка:
+  D0-лог не содержит `scan=0`, отдельный CPU worker не измерялся).
+  **D04-дельта-ревизия `3aca70d..cc53fc7` (OFF-034) — PASS WITH CONDITIONS**
+  (Qwen4 Max, отдельный агент/вендор; Muse Ember 1.1 недоступна в регионе):
+  новых P0/P1/P2 нет; P3 R-07/R-08/R-09 зарегистрированы как
+  **PDAR-027/028/029** (OPEN; план/waiver до стабильного релиза). Условия:
+  принятие отчёта владельцем, целевые сценарии (D0+смена мира,
+  `PDA_SHADOW_SKIP real_open` в prewindow, respawn/смена контроллера, GOG
+  ASI), внешние ворота (Steam/матрица/soak/производительность) не заменены.
+  **PDAR-022/023/026** — FIXED-SOURCE + HOST-PASS/CI + GAME-PASS
+  соответствующих сценариев/ветки, не CLOSED до принятия/условий; **PDAR-024**
+  (сторонние вкладки FMTX/FJStart/ZoneRanking) OPEN/BLOCKED; **PDAR-025**
+  (наблюдение снижения FPS, причина не подтверждена) OPEN; **PDAR-021**
+  (упаковка Vortex) исправлен в test3 и ждёт подтверждения владельцем.
+  Steam Alpha 2, GOG ASI Alpha 2, respawn/смена мира D0 не выполнялись;
+  публикация нового prerelease Alpha 2 не выполнялась (последний test
+  candidate — Alpha 1 test3); ревизия не разрешает релиз. Прогресс 79/100 без
+  изменения баллов.
 - **Предыдущий статус (2026-12-24, итерация 20, dev-SHA `3aca70d`):**
   `PDAR-018/019/020` **CLOSED** (финальная дельта-ревизия Muse Ember 1.1
   `173ef9f..3aca70d` PASS WITH CONDITIONS принята владельцем; остаточные
