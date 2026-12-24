@@ -543,7 +543,7 @@ D04-дельта-ревизия нового SHA и реальная игров�
 | Поле | Значение |
 |---|---|
 | **ID** | PDAR-021 |
-| **Статус** | **FIXED-PACKAGING (test2 опубликован, публичные URL проверены); REPRO подтверждён; ожидает проверки владельцем в GOG — не CLOSED** |
+| **Статус** | **CLOSED (2026-12-24, решение владельца + подтверждение логами test3).** Ранее: FIXED-PACKAGING (test2/test3); закрыто после подтверждения владельцем («закрой PDAR-021») и проверки логов GOG-сессии test3 (`PDA_READY`/`PDA_DISCOVERY_OK`/`PDA_PREWARM_OK`, `PDANativeCore.dll` развёрнут и работает; `CORE_LOAD` отсутствует); 2 приостановленных балла B7 восстановлены |
 | **Приоритет** | P1 для тестового кандидата/поставки через Vortex: мод не запускает нативное ядро и не выполняет prewarm/shadow; runtime-код `3aca70d` не падает |
 | **Дата регистрации** | 2026-12-24 |
 | **Источник** | Сообщение владельца в чате (3 теста на GOG 2.1.0 через Vortex: нажатие клавиши на экране загрузки, немедленное открытие КПК, вкладки прогружаются после открытия); локальные логи GOG/Vortex (только чтение) |
@@ -555,7 +555,7 @@ D04-дельта-ревизия нового SHA и реальная игров�
 | **Причина и уверенность** | **Подтверждена (высокая):** архив UE4SS-кандидата не содержит `.pak`/combo-маркер и в корне имеет `Stalker2/...`; установщик Vortex `stalker2heartofchornobyl-ue4sscombo` (приоритет 29) требует `.lua`+`.pak`+папку `Stalker2` и сохраняет все пути; без маркера срабатывает `stalker2heartofchornobyl-scripts` (приоритет 39), который копирует только файлы внутри каталога `Scripts` (родитель `PDALifecycleProbe`) и отбрасывает `Stalker2/Binaries/Win64/PDANativeCore.dll` (а `enabled.txt` убирает логика UE4SS load order). `PDABootstrap.dll` загружается, но `PDANativeCore.dll` отсутствует → `CORE_LOAD`. В базовой проверке `3aca70d`/CI этой проблемы нет (артефакт был корректен для ручного/скриптового staging, но не для Vortex-установщика) |
 | **Исправление (план/критерий)** | Упаковать оба runtime-ZIP (UE4SS и ASI) в Vortex-совместимом combo-формате: добавить пустой `Stalker2/Binaries/Win64/VortexComboMarker.pak` (как в ESR-ZoneRanking-Bridge) и явные directory entries; проверить, что Vortex-установщик выбирает `ue4sscombo` и сохраняет все файлы; опубликовать **новый** prerelease (не перезаписывать `v1.2-alpha1-test-3aca70d`), проверить публичные URL, локальные копии/`.url`; повторить GOG-тест владельцем и убедиться, что `PDAReady.log` содержит `PDA_DISCOVERY_BEGIN`/`PDA_READY`/`PDA_PREWARM_OK`, а не `CORE_LOAD` |
 | **Регрессионный тест** | Негативный контроль: старый ZIP → Vortex `scripts`/3 файла/`CORE_LOAD`; позитивный: новый ZIP → Vortex `ue4sscombo`, 5+ файлов включая `PDANativeCore.dll`; после запуска GOG `PDAReady.log` с discovery/ready/prewarm; НЕ закрывать до подтверждения владельцем/логом |
-| **GitHub Issue** | [#4](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/issues/4) (открыт; закрывать только после подтверждения исправления владельцем/логом) |
+| **GitHub Issue** | [#4](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/issues/4) (**CLOSED 2026-12-24**; comment https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/issues/4#issuecomment-8039214567) |
 | **Исправление (выполнено 2026-12-24)** | Добавлен `tools/package_native_vortex.py` (валидация стадий + пустой `Stalker2/Binaries/Win64/VortexComboMarker.pak` + явные directory entries + проверка условий combo-установщика Vortex); runtime-бинарники не менялись (`3aca70d`). Опубликован новый prerelease `v1.2-alpha1-test2-3aca70d` (tag `93fc1303…` → commit `13cfc63`, release id `496108852`, «NOT FINAL RELEASE»): UE4SS ZIP 35 133 Б `9f18f26f…`, ASI ZIP 32 295 Б `33d1f4ae…`, Source ZIP 430 475 Б `3e7efaa2…`, SHA256SUMS, notices; все 5 публичных URL проверены без авторизации (HTTP 200, размер/SHA256 совпали). Локальные/D-копии с `.url`: `Downloads\PDA-Ready-1.2-Alpha1-test2-3aca70d` и `D:\Mods for stalker\ESR-Mods\ExpSystemRanks\releases\PDA-Ready-1.2-Alpha1-test2-3aca70d`. Старый prerelease/папки test1 сохранены как история; в release notes test2 указано удалить/отключить test1 перед установкой. Итерация 22: по запросу владельца combo-маркер переименован в уникальный `PDAReadyComboMarker.pak` (0 Б), чтобы не конфликтовать с `ESR-ZoneRanking-Bridge` (`VortexComboMarker.pak`); опубликован test3 `v1.2-alpha1-test3-3aca70d` (tag→`88cc696`, CI 51593017312 success, release id `496143394`, prerelease): ASI 32 299 Б `4527d62e…`, UE4SS 35 137 Б `bd6e2d9f…`, Source 441 214 Б `334331cd…`; публичные URL проверены HTTP 200/размер/SHA256; локальные/D-копии test3; test2/test1 сохранены; ожидается проверка владельцем |
 | **Попытки/история** | 2026-12-24: 3 теста владельца на GOG 2.1.0 с test1 — мод не активировался (`CORE_LOAD`), prewarm/shadow не выполнялись; причина локализована по Vortex log/extension и deployment JSON; Issue #4 создан; исправление упаковки и test2 опубликованы/проверены; выявлен безобидный конфликт общего имени `VortexComboMarker.pak` с ESR-ZoneRanking-Bridge; в test3 маркер переименован в `PDAReadyComboMarker.pak`, опубликованы/проверены публичные URL; test2 по логу Vortex установился как `ue4sscombo`; ожидается повторная установка test3 через Vortex и GOG-тест владельца для закрытия |
 
@@ -671,6 +671,30 @@ D04-дельта-ревизия нового SHA и реальная игров�
 
 ---
 
+## Решение владельца 2026-12-24 (Alpha 2: принятие D04 для теста, закрытие PDAR-021, условия до stable)
+
+Владелец согласился с рекомендацией (сообщение в чате 2026-12-24):
+
+1. **D04-дельта-ревизия Alpha 2** (`3aca70d..cc53fc7`, OFF-034, Qwen4 Max,
+   PASS WITH CONDITIONS) **принята для внутреннего тестирования Alpha 2**
+   с зафиксированными условиями; это не разрешение на стабильный релиз и не
+   закрывает PDAR-022/023/026.
+2. **PDAR-021 (Issue #4) закрыт** по решению владельца/логам test3
+   (упаковка Vortex работает: `PDANativeCore.dll` развёрнут, `PDA_READY`/
+   `PDA_DISCOVERY_OK`/`PDA_PREWARM_OK`; `CORE_LOAD` отсутствует). Восстановлены
+   2 приостановленных балла B7: **81/100 (81%)**, B7 3/5; stage 3/7 (2/7
+   завершены). test1/test2/test3 и их локальные копии сохранены как история.
+3. **PDAR-024, PDAR-025, PDAR-027, PDAR-028, PDAR-029** остаются открытыми
+   условиями/ограничениями **до стабильного релиза**: для тестового Alpha 2
+   они не блокируют подготовку тестового prerelease после оставшихся
+   доступных hidden-проверок; для stable/Nexus требуется исправление или явный
+   waiver владельца.
+4. Публичный стабильный релиз/Nexus не одобрены; новый тестовый prerelease
+   Alpha 2 может быть подготовлен после завершения оставшихся доступных
+   hidden-проверок и с обязательной публичной проверкой URL/SHA256.
+
+---
+
 ## PDAR-027 — R-07 (D04 Alpha 2): `AUTO_SKIP existing_pda` может пропустить прогрев при пересоздании контроллера из-за `scan.pda_any_seen`
 
 | Поле | Значение |
@@ -727,6 +751,12 @@ D04-дельта-ревизия нового SHA и реальная игров�
 
 ## История изменений реестра
 
+- 2026-12-24 (решение владельца, Alpha 2): владелец принял D04-дельта-ревизию
+  Alpha 2 (`3aca70d..cc53fc7`, Qwen4 Max) для внутреннего тестирования с
+  условиями; **PDAR-021 CLOSED** (Issue #4 закрыт, comment 8039214567) —
+  test3 работает по логам и подтверждению владельца; восстановлены 2 балла B7
+  (81/100, B7 3/5). PDAR-024/025/027..029 остаются условиями до стабильного
+  релиза; Alpha 2 не публиковался.
 - 2026-12-24 (итерация 23, продолжение — G-202r): **G-202r PASS** (`cc53fc7`,
   GOG hidden ASI, `PDA_ADAPTER=ASI`, ASI stage `56a8c364…`, ~100-модовый
   профиль, D1, workdir `pda_matrix_ASI_a1_s3_d1_20261224-190449`): `cycle_done`

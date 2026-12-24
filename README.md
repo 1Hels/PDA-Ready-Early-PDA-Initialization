@@ -35,12 +35,18 @@
   исходниках `source/native/`; изменения — остановка непрерывного скана
   `GUObjectArray` в idle/`SH_CONFLICT` (PDAR-022), пропуск auto-shadow после
   реального открытия КПК и паритет `shadowSeenRealOpen` 1.1 (PDAR-023),
-  `PDA_PERF`-маркеры при `Diagnostics=1`. **PDAR-024** (сторонние вкладки
-  FMTX/FJStart/ZoneRanking строятся только при реальном открытии) и
-  **PDAR-025** (наблюдение просадки FPS, причина не подтверждена) остаются
-  открытыми. Alpha 2 ещё не проверялся в игре и не проходил независимую
-  D04-дельта-ревизию; последний опубликованный test candidate —
-  `v1.2-alpha1-test3-3aca70d` (Alpha 1).
+  append-only рост `GUObjectArray` в скане (PDAR-026), `PDA_PERF`-маркеры при
+  `Diagnostics=1`. GOG hidden проверки на `cc53fc7` (~100-модовый профиль):
+  UE4SS базовый цикл PASS (G-202o), `AUTO_SKIP existing_pda` PASS (G-202p),
+  `Diagnostics=0` цикл + 20 с idle PASS (G-202q); ASI PASS (G-202r). D04
+  дельта-ревизия `3aca70d..cc53fc7` (Qwen4 Max, отдельная модель/вендор) —
+  **PASS WITH CONDITIONS**, принята владельцем для внутреннего теста; P3
+  PDAR-027/028/029, PDAR-024 и PDAR-025 остаются условиями до стабильного
+  релиза. **PDAR-021 закрыт** (Issue #4; test3 подтверждён логами и
+  владельцем). Остаются целевые hidden-сценарии (D0+смена мира,
+  `PDA_SHADOW_SKIP real_open` prewindow, respawn/смена контроллера), Steam
+  Alpha 2 и видимый тест владельца; последний опубликованный test candidate —
+  `v1.2-alpha1-test3-3aca70d` (Alpha 1). Прогресс 81/100 (81%), B7 3/5.
 
 ### Некст-кандидат 1.2 Alpha 2 (dev, не опубликован)
 
@@ -69,10 +75,13 @@
   контроллера и Steam Alpha 2 не выполнялись; независимая D04-дельта-ревизия `3aca70d..cc53fc7` выполнена
   отдельной моделью Qwen4 Max (Muse Ember 1.1 недоступна в регионе) —
   **PASS WITH CONDITIONS**, новых P0/P1/P2 нет; P3 R-07/R-08/R-09
-  зарегистрированы как PDAR-027/028/029 (OPEN), условия — принятие
-  владельцем и целевые сценарии; `PDAR-024` требует кооперации с авторами
-  сторонних модов или waiver владельца; `PDAR-025` требует чистого
-  A/B-замера; баллы не менялись (79/100); публикация нового prerelease Alpha 2
+  зарегистрированы как PDAR-027/028/029 (OPEN; условие до stable);
+  `PDAR-024` требует кооперации с авторами сторонних модов или waiver
+  владельца; `PDAR-025` требует чистого A/B-замера; **решение владельца
+  2026-12-24:** D04 принят для внутреннего теста, **PDAR-021 закрыт**, 2 балла
+  B7 восстановлены — **81/100 (81%)**, B7 3/5; публикация нового prerelease
+  Alpha 2 — после оставшихся hidden-проверок; стабильный релиз/Nexus не
+  одобрены.
   не выполнялась; ревизия не разрешает релиз.
 
 ### Кандидат 1.2 Alpha 1 (внутренний, не публичный релиз)
@@ -251,12 +260,19 @@ first open, reducing cold PDA page-load lag.
 - **1.2 Alpha 2 (dev, 2026-12-24, NOT published):** next candidate in
   `source/native/` — stops continuous `GUObjectArray` scanning in idle/
   `SH_CONFLICT` (PDAR-022), cancels auto-shadow after a real PDA open and
-  restores 1.1 `shadowSeenRealOpen` parity (PDAR-023), and adds `PDA_PERF`
-  markers under `Diagnostics=1`. **PDAR-024** (third-party FMTX/FJStart/
-  ZoneRanking tabs build only on a real open) and **PDAR-025** (observed FPS
-  drop, cause unconfirmed) remain open. Alpha 2 has not yet been game-tested
-  or gone through independent D04 delta review; the latest published test
-  candidate is still `v1.2-alpha1-test3-3aca70d` (Alpha 1).
+  restores 1.1 `shadowSeenRealOpen` parity (PDAR-023), tolerates append-only
+  `GUObjectArray` growth (PDAR-026), and adds `PDA_PERF` markers under
+  `Diagnostics=1`. GOG hidden checks on `cc53fc7` (~100-mod profile): UE4SS
+  base cycle PASS (G-202o), `AUTO_SKIP existing_pda` PASS (G-202p),
+  `Diagnostics=0` cycle + 20 s idle PASS (G-202q); ASI PASS (G-202r). D04
+  delta review `3aca70d..cc53fc7` (Qwen4 Max, independent model/vendor) —
+  **PASS WITH CONDITIONS**, accepted by the owner for internal testing; P3
+  PDAR-027/028/029, PDAR-024 and PDAR-025 remain conditions until stable
+  release. **PDAR-021 closed** (Issue #4; test3 confirmed by logs and owner).
+  Targeted hidden scenarios (D0+world change, `PDA_SHADOW_SKIP real_open`
+  prewindow, respawn/controller change), Steam Alpha 2 and the owner's visible
+  test remain; latest published test candidate is still
+  `v1.2-alpha1-test3-3aca70d` (Alpha 1). Progress 81/100 (81%), B7 3/5.
 
 ### 1.2 Alpha 2 candidate (dev, not published)
 
@@ -284,10 +300,11 @@ first open, reducing cold PDA page-load lag.
   independent D04 delta review `3aca70d..cc53fc7` (independent model Qwen4 Max;
   Muse Ember 1.1 unavailable in region) — **PASS WITH CONDITIONS**, no new
   P0/P1/P2; P3 R-07/R-08/R-09 registered as PDAR-027/028/029 (OPEN), conditions
-  — owner acceptance and targeted scenarios; `PDAR-024` needs cooperation with
-  third-party mod authors or an owner waiver; `PDAR-025` needs a clean A/B
-  measurement; score unchanged (79/100); no new prerelease published; review is
-  not release approval.
+  until stable; `PDAR-024` needs cooperation with third-party mod authors or
+  an owner waiver; `PDAR-025` needs a clean A/B measurement; **owner decision
+  2026-12-24:** D04 accepted for internal testing, **PDAR-021 closed**, 2 B7
+  points restored — **81/100 (81%)**, B7 3/5; new Alpha 2 prerelease only
+  after remaining hidden checks; stable release/Nexus not approved.
 
 ### 1.2 Alpha 1 candidate (internal, not a public release)
 
