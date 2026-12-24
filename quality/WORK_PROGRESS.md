@@ -9,11 +9,11 @@
 **Репозиторий:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization
 **Ветки:** `main` — базовая фиксация/отчётность (`b12c729`); `dev/1.2` — рабочая
 ветка, актуальный dev-runtime-код **1.2 Alpha 2**
-**`30c0a61d681a6da80ba26352c847ede5183dd437`** (runtime `6626732` + fix
-`30c0a61`; включает `de3b6ba`, `17a37bf`, `5f875f3`, `a626406`, `2bf5cd2`,
-`173ef9f`, `3aca70d`), протокол очереди агентов `9e1d5ca`, затем отчётные
-docs-коммиты; `3aca70d` остаётся runtime последнего опубликованного test
-candidate.
+**`cc53fc742aa80017a68f3f98fc503bbba4311280`** (runtime `6626732` + fix
+`30c0a61` + fix `cc53fc7`; включает `de3b6ba`, `17a37bf`, `5f875f3`,
+`a626406`, `2bf5cd2`, `173ef9f`, `3aca70d`), протокол очереди агентов
+`9e1d5ca`, затем отчётные docs-коммиты; `3aca70d` остаётся runtime последнего
+опубликованного test candidate.
 **Опубликованный исправленный тестовый prerelease:** `v1.2-alpha1-test3-3aca70d`
 (annotated tag → `88cc696`; **test candidate, not final release**; GitHub
 prerelease id `496143394`; уникальный combo-маркер `PDAReadyComboMarker.pak`
