@@ -538,6 +538,26 @@ D04-дельта-ревизия нового SHA и реальная игров�
   и явное одобрение владельца NOT DONE. Публичный релиз/Nexus/prerelease не
   выпускались; закрытие P3/PDAR-001 не является разрешением на публикацию.
 
+## PDAR-021 — Vortex устанавливает UE4SS-редакцию prerelease `v1.2-alpha1-test-3aca70d` как `scripts` и не разворачивает `PDANativeCore.dll`
+
+| Поле | Значение |
+|---|---|
+| **ID** | PDAR-021 |
+| **Статус** | **OPEN / REPRO; причина подтверждена (упаковка/установщик Vortex)**; требуется исправленная сборка и проверка владельцем |
+| **Приоритет** | P1 для тестового кандидата/поставки через Vortex: мод не запускает нативное ядро и не выполняет prewarm/shadow; runtime-код `3aca70d` не падает |
+| **Дата регистрации** | 2026-12-24 |
+| **Источник** | Сообщение владельца в чате (3 теста на GOG 2.1.0 через Vortex: нажатие клавиши на экране загрузки, немедленное открытие КПД, вкладки прогружаются после открытия); локальные логи GOG/Vortex (только чтение) |
+| **Затронутая версия/сборка** | prerelease `v1.2-alpha1-test-3aca70d` (runtime `3aca70d`), `PDA-Ready-1.2-Alpha1-UE4SS-test.zip` 35 005 Б SHA256 `dac89e2ecca4f87662ffb55d179da2bc72e39fb0345a8ac4acb75b3b27e1aefd` |
+| **Окружение** | Windows, GOG 2.1.0 (`Stalker2-Win64-Shipping.exe` 174 852 656 Б), UE4SS v3.0.1 Beta #0 (`1ba38db4`), видимый рабочий стол владельца, Vortex (`hardlink_activator`, staging `D:\Vortex Mods\stalker2heartofchornobyl\PDA-Ready-1.2-Alpha1-UE4SS-test`), профиль владельца с ~100 источниками/модами UE4SS |
+| **Симптомы** | 3 цикла загрузки/игры: после экрана загрузки владелец сразу нажимал клавишу, мир загружался, сразу открывал КПК — вкладки прогружались только после открытия, эффекта раннего прогрева нет; ошибок/вылетов игры нет |
+| **Ожидаемое поведение** | Vortex устанавливает UE4SS-ZIP с сохранением всех 5 файлов (`Stalker2/Binaries/Win64/PDANativeCore.dll` и `.../ue4ss/Mods/PDALifecycleProbe/...`), ядро стартует, пишет `PDA_DISCOVERY_BEGIN`/`PDA_READY`/`AUTO_QUEUED`/`PDA_PREWARM_OK` (и теневой цикл при готовности HUD); КПК прогрет до первого открытия |
+| **Фактическое поведение/доказательства** | `PDAReady.log` 39 Б: единственная строка `PDA_BOOTSTRAP_FAILURE UE4SS CORE_LOAD` (CRLF); в `ue4ss/UE4SS.log` при старте: `Starting Lua mod 'PDALifecycleProbe'`, 3× `[PDA] Native command symbol missing: PDA_LuaShadowTest3/5/Abort`, `[PDA] Native bootstrap invoked (not a readiness check); see Win64/PDAReady.log`; в `Win64` отсутствует `PDANativeCore.dll`; развёрнутый `ue4ss/Mods/PDALifecycleProbe` содержит только 3 файла в `Scripts` (`main.lua`, `PDABootstrap.dll`, `ShadowConfig.txt`), нет `enabled.txt`; Vortex deployment JSON: `modType=stalker2heartofchornobyl-scripts`, `added=3`; Vortex log: `determined mod type {"modType":"stalker2heartofchornobyl-scripts"}`, `extraction completed {"instructions":3}`. В логе игры 3 цикла; `PDA_READY`/`PDA_PREWARM_OK`/`SHADOW_*` отсутствуют; `FMTX` фиксирует сборки вкладок `build #1/#2/#3` только после открытия КПД |
+| **Причина и уверенность** | **Подтверждена (высокая):** архив UE4SS-кандидата не содержит `.pak`/combo-маркер и в корне имеет `Stalker2/...`; установщик Vortex `stalker2heartofchornobyl-ue4sscombo` (приоритет 29) требует `.lua`+`.pak`+папку `Stalker2` и сохраняет все пути; без маркера срабатывает `stalker2heartofchornobyl-scripts` (приоритет 39), который копирует только файлы внутри каталога `Scripts` (родитель `PDALifecycleProbe`) и отбрасывает `Stalker2/Binaries/Win64/PDANativeCore.dll` (а `enabled.txt` убирает логика UE4SS load order). `PDABootstrap.dll` загружается, но `PDANativeCore.dll` отсутствует → `CORE_LOAD`. В базовой проверке `3aca70d`/CI этой проблемы нет (артефакт был корректен для ручного/скриптового staging, но не для Vortex-установщика) |
+| **Исправление (план/критерий)** | Упаковать оба runtime-ZIP (UE4SS и ASI) в Vortex-совместимом combo-формате: добавить пустой `Stalker2/Binaries/Win64/VortexComboMarker.pak` (как в ESR-ZoneRanking-Bridge) и явные directory entries; проверить, что Vortex-установщик выбирает `ue4sscombo` и сохраняет все файлы; опубликовать **новый** prerelease (не перезаписывать `v1.2-alpha1-test-3aca70d`), проверить публичные URL, локальные копии/`.url`; повторить GOG-тест владельцем и убедиться, что `PDAReady.log` содержит `PDA_DISCOVERY_BEGIN`/`PDA_READY`/`PDA_PREWARM_OK`, а не `CORE_LOAD` |
+| **Регрессионный тест** | Негативный контроль: старый ZIP → Vortex `scripts`/3 файла/`CORE_LOAD`; позитивный: новый ZIP → Vortex `ue4sscombo`, 5+ файлов включая `PDANativeCore.dll`; после запуска GOG `PDAReady.log` с discovery/ready/prewarm; НЕ закрывать до подтверждения владельцем/логом |
+| **GitHub Issue** | [#4](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/issues/4) (открыт; закрывать только после подтверждения исправления владельцем/логом) |
+| **Попытки/история** | 2026-12-24: 3 теста владельца на GOG 2.1.0 — мод не активировался (только `CORE_LOAD`); причина локализована по Vortex log/extension и deployment JSON; исправление и новый prerelease `v1.2-alpha1-test2-3aca70d` — в работе |
+
 ---
 
 ## История изменений реестра
