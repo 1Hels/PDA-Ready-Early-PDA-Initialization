@@ -861,3 +861,75 @@ D04 не начислен до принятия владельцем; 1 балл
 - **Доказательства:** `quality/DEFECT_REGISTER.md` (обновление итерации 13),
   `quality/TEST_MATRIX.md` OFF-023/OFF-024, `quality/results/2026-12-24-iteration-13-d04-p3-source-fixes.md`,
   CI 51541357061/51541657978, `source/native/README.md`.
+
+### 2026-12-24 — Итерация 14: игровое подтверждение dev-SHA `173ef9f` в GOG hidden (UE4SS и ASI)
+
+- **ID задач:** `PDA-WI-009` (D04-остаток P3; без новых баллов),
+  `PDA-WI-008b` (дополнительное игровое доказательство нового dev-SHA; без
+  баллов).
+- **G-107a — PASS (GAME-PASS для сценария):** GOG 2.1.0 hidden-desktop,
+  UE4SS 3.0.1 Beta #0, dev-артефакт `173ef9f` (UE4SS artifact ZIP SHA256
+  `9707a6c6180b4be3d7feb5cc0025d66d9e4fb5a9af2e3b65afd9d156319df882`),
+  полный локальный 13-модовый профиль + `PDALifecycleProbe`,
+  `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`, `-WakeEnter` (Space),
+  mode cycle; workdir `pda_matrix_UE4SS_a1_s3_d1_20261224-111739`:
+  - `cycle_done`, 124,5 с (ready 20,7 с, fromReady 103,8 с,
+    `keys_rounds=6`); `PDAReady.log` 62 строки, все `CRLF`
+    (`BareLF=0`, `NUL=0`);
+  - полный цикл `PDA_PREWARM_OK` → `SHADOW_BEGIN_3000MS` →
+    `SHADOW_MODE_BACKGROUND` → `SHADOW_OPEN_MEMBER` → `PDA_SHADOW_ACTIVE` →
+    `SHADOW_RESTORED reason=closed` → `PDA_SHADOW_DONE`; `PDA_DIAG` 21,
+    `PDA_DIAG_OPENVIEWS` 2, 0 reject/timeout/conflict/исключений;
+  - `UE4SS.log`: 3 строки `[PDA] Native console command bridged`
+    (`PDAShadowTest/Test5/Abort`), 0 `Ref was not function`/
+    `SNAPSHOT_ERROR`/ошибок `main.lua`/`lua_pcall`/AOB/`ACCESS_VIOLATION`;
+  - сохранения изменились и восстановлены из pre-test backup
+    (`GOGSavesRestored=true`), `SaveCfgUnchanged/S2AeRestored/ModsTxtRestored/
+    UeLogRestored/PdaLogRemoved/RuntimeClean=true`, `Leftovers=[]`,
+    `CleanupErrors=[]`, `GameAlive=false`, `other_stalker_seen=false`; 24 CSV
+    (private 14 875 / пик 15 975,8 МБ; WS 20 184,9 / пик 21 125,2 МБ;
+    hidden, не производительность).
+  - Это игровое подтверждение `PDAR-015` (атомарные строки лога),
+    `PDAR-016` (канонический Lua-путь в реальном UE4SS) и `PDAR-011`
+    (SSP/cookie в реальном GOG) для UE4SS/GOG-сценария; **не закрывает**
+    пункты без независимой D04-дельта-ревизии нового SHA.
+- **G-107a-fail — FAIL harness (не продукт):** попытка
+  `pda_matrix_UE4SS_a1_s3_d1_20261224-111621` на том же артефакте:
+  `PDA_READY` 35,1 с, 3 `PDA_REFLECT_FUNCTION`, 3 строки моста, 26 строк
+  лога, 0 ошибок; harness без `-WakeEnter` упал на `PostKey`
+  (`System.Object[]` вместо int) до загрузки мира; не зачтена, окружение
+  полностью восстановлено (`*Restored=true`, `PdaLogRemoved=true`,
+  `RuntimeClean=true`, `Leftovers=[]`, `GameAlive=false`, `CleanupErrors`
+  содержит только ошибку harness).
+- **G-107b — PASS (GAME-PASS для сценария, ASI/GOG hidden):** GOG 2.1.0
+  hidden-desktop, штатный ASI-загрузчик GOG (`dsound.dll`, Ultimate ASI
+  Loader x64), artifact ASI ZIP SHA256
+  `d96775feebc0a29e7bf4fea4ff0874627edc682843c301fbe36b9b6d43877916`,
+  полный локальный 13-модовый профиль, `AutoShadow=1, ShadowSeconds=3,
+  Diagnostics=1`, `-WakeEnter` (Space), mode cycle; workdir
+  `pda_matrix_ASI_a1_s3_d1_20261224-112950`:
+  `cycle_done`, 130,8 с (ready 23,5 с, fromReady 107,3 с, 7 wake-раундов);
+  `PDAReady.log` 64 строки все `CRLF` (`BareLF=0`, `NUL=0`),
+  `PDA_ADAPTER=ASI`, `PDA_DISCOVERY_OK`, 3 `PDA_REFLECT_FUNCTION`,
+  `PDA_CONTEXT_STABLE`, `AUTO_QUEUED`, `PDA_PREWARM_OK` →
+  `SHADOW_BEGIN_3000MS` → `SHADOW_MODE_BACKGROUND` → `SHADOW_OPEN_MEMBER` →
+  `PDA_SHADOW_ACTIVE` → `SHADOW_RESTORED reason=closed` → `PDA_SHADOW_DONE`;
+  `PDA_DIAG` 22, `PDA_DIAG_OPENVIEWS` 2, 0 reject/timeout/conflict/
+  исключений; ошибок `UE4SS.log` 0 (ASI-мост команд не используется,
+  `bridge_lines=[]` ожидаемо); сохранения изменились и восстановлены
+  (`GOGSavesRestored=true`), `SaveCfgUnchanged/S2AeRestored/ModsTxtRestored/
+  UeLogRestored/PdaLogRemoved/RuntimeClean=true`, `Leftovers=[]`,
+  `CleanupErrors=[]`, `GameAlive=false`, `other_stalker_seen=false`; 25 CSV
+  (private 14 917,7 / пик 15 961,5 МБ; WS 18 831,9 / пик 19 773 МБ).
+  Это игровое подтверждение `PDAR-015`/`PDAR-011` для ASI/GOG-сценария;
+  **не закрывает** пункты без независимой D04-дельта-ревизии.
+- **Баллы/статус:** без изменений — **78/100 (78%)**; `PDAR-001` остаётся
+  **OPEN/P1**; `PDAR-011/015/016` — FIXED-SOURCE + GOG hidden UE4SS/ASI
+  сценарии PASS, не CLOSED до независимой D04-дельта-ревизии; Steam/soak
+  нового SHA, B7-релизные ворота и публичный релиз/Nexus/prerelease — NOT
+  DONE; `2bf5cd2` и его доказательства не менялись.
+- **Доказательства:** `quality/TEST_MATRIX.md` G-107a/G-107b/G-107a-fail,
+  `quality/DEFECT_REGISTER.md` наблюдение G-107a/G-107b, workdirs
+  `pda_matrix_UE4SS_a1_s3_d1_20261224-111739` и
+  `pda_matrix_ASI_a1_s3_d1_20261224-112950`,
+  `quality/results/2026-12-24-iteration-14-gog-new-sha-cycles.md`.

@@ -238,14 +238,21 @@ ASI, `luaopen_PDABootstrap` в bootstrap, отсутствие хеш-гейта
   ASI 3 с — `PDA_PREWARM_OK`, `SHADOW_BEGIN_3000MS/5000MS`,
   `PDA_SHADOW_ACTIVE`, `SHADOW_RESTORED reason=closed`, `PDA_SHADOW_DONE`,
   окружение восстановлено.
-- **D04-остаток P3 (`PDAR-011`/`PDAR-015`/`PDAR-016`) — FIXED-SOURCE + CI:**
-  коммиты `994e4a5` (атомарная построчная запись лога; канонический Lua
-  fallback без traversal и с отрицательными Lua-тестами; CI run 51540573270),
-  `a9b7de7` (stack protector и self-contained canary; CI run 51541002104),
-  `173ef9f` (случайная cookie на модуль при `DLL_PROCESS_ATTACH`; CI push
-  51541357061 и dispatch 51541657978 success). Это **новый dev-SHA**, а не
-  артефакт `2bf5cd2`; требуется независимая D04-дельта-ревизия и игровая
-  проверка нового SHA, поэтому пункты не закрыты и в релиз не выпущены.
+- **D04-остаток P3 (`PDAR-011`/`PDAR-015`/`PDAR-016`) — FIXED-SOURCE + CI +
+  GOG hidden GAME-PASS сценария на `173ef9f`:** коммиты `994e4a5` (атомарная
+  построчная запись лога; канонический Lua fallback без traversal и с
+  отрицательными Lua-тестами; CI run 51540573270), `a9b7de7` (stack protector
+  и self-contained canary; CI run 51541002104), `173ef9f` (случайная cookie
+  на модуль при `DLL_PROCESS_ATTACH`; CI push 51541357061 и dispatch
+  51541657978 success). На новом dev-SHA выполнены GOG 2.1.0 hidden-desktop
+  циклы `AutoShadow=1, ShadowSeconds=3, Diagnostics=1` на полном локальном
+  13-модовом профиле: G-107a UE4SS PASS (124,5 с, 3 строки моста, лог 62
+  строки все CRLF, 0 ошибок) и G-107b ASI PASS (130,8 с, `PDA_ADAPTER=ASI`,
+  лог 64 строки все CRLF, 0 ошибок), окружение/сохранения восстановлены;
+  неудачная harness-попытка G-107a-fail (`PostKey System.Object[]`, не
+  продукт) сохранена. Это **новый dev-SHA**, а не артефакт `2bf5cd2`;
+  независимая D04-дельта-ревизия и Steam/soak нового SHA не выполнены,
+  пункты **не CLOSED** и в релиз не выпущены.
 - **Проверено в CI (`17a37bf`/`de3b6ba`):** 73 host-проверки, 56 Lua-проверок,
   `verify_native_build.py` PASS (6 экспортов ядра, маркеры команд/диагностики/
   планировщика), CI 51166987695/51167222477 и 51172263600/51172492123 success.

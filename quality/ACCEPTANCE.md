@@ -322,3 +322,44 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
 - **Взвешенный прогресс: 78/100 (78%) — без изменения**; веса не менялись;
   стадия 3/7, полностью завершены 2/7; `2bf5cd2` и его игровые доказательства
   не менялись. Подробности — `quality/results/2026-12-24-iteration-13-d04-p3-source-fixes.md`.
+
+## Дополнительное обновление (2026-12-24, итерация 14: GOG hidden-циклы dev-SHA `173ef9f` — UE4SS и ASI)
+
+- **G-107a (UE4SS) — PASS**, GOG 2.1.0 hidden-desktop, artifact UE4SS ZIP
+  `9707a6c6…`, полный локальный 13-модовый профиль + `PDALifecycleProbe`,
+  `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`, `-WakeEnter` (Space),
+  mode cycle, workdir `pda_matrix_UE4SS_a1_s3_d1_20261224-111739`:
+  `cycle_done`, 124,5 с (ready 20,7 с, fromReady 103,8 с); `PDAReady.log`
+  62 строки все `CRLF` (`BareLF=0`, `NUL=0`), полный цикл `PDA_PREWARM_OK` →
+  `SHADOW_BEGIN_3000MS` → `PDA_SHADOW_ACTIVE` → `SHADOW_RESTORED
+  reason=closed` → `PDA_SHADOW_DONE`; `PDA_DIAG` 21, `PDA_DIAG_OPENVIEWS` 2;
+  `UE4SS.log` 3 строки `Native console command bridged`, 0 ошибок
+  Lua/AOB/reflection/SNAPSHOT/ACCESS_VIOLATION; сохранения и окружение
+  восстановлены (`*Restored=true`, `RuntimeClean=true`, `Leftovers=[]`,
+  `CleanupErrors=[]`, `GameAlive=false`, `other_stalker_seen=false`).
+- **G-107b (ASI) — PASS**, GOG 2.1.0 hidden-desktop, штатный ASI-загрузчик
+  GOG (`dsound.dll`, Ultimate ASI Loader x64), artifact ASI ZIP
+  `d96775fe…`, полный локальный 13-модовый профиль,
+  `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`, `-WakeEnter` (Space),
+  mode cycle, workdir `pda_matrix_ASI_a1_s3_d1_20261224-112950`:
+  `cycle_done`, 130,8 с (ready 23,5 с, fromReady 107,3 с);
+  `PDAReady.log` 64 строки все `CRLF` (`BareLF=0`, `NUL=0`),
+  `PDA_ADAPTER=ASI`, полный цикл, `PDA_DIAG` 22, 2 `PDA_DIAG_OPENVIEWS`,
+  0 reject/timeout/conflict/исключений; сохранения и окружение восстановлены
+  (`GOGSavesRestored=true`, `SaveCfgUnchanged/S2AeRestored/ModsTxtRestored/
+  UeLogRestored/PdaLogRemoved/RuntimeClean=true`, `Leftovers=[]`,
+  `CleanupErrors=[]`, `GameAlive=false`).
+- **G-107a-fail — FAIL harness (не продукт):** попытка
+  `pda_matrix_UE4SS_a1_s3_d1_20261224-111621` на том же artifact `173ef9f`:
+  `PDA_READY` 35,1 с, 3 `PDA_REFLECT_FUNCTION`, 3 строки моста, 26 строк лога,
+  0 ошибок; harness без `-WakeEnter` упал на `PostKey` (`System.Object[]`
+  вместо int) до загрузки мира; не зачтена, окружение полностью
+  восстановлено (`RuntimeClean=true`, `Leftovers=[]`, `GameAlive=false`).
+- **Статусы:** `PDAR-011/015/016` — FIXED-SOURCE + CI/host + GOG hidden
+  G-107a/G-107b (UE4SS/ASI), **не CLOSED** до независимой D04-дельта-ревизии
+  нового SHA; Steam/soak нового SHA не выполнялись. `PDAR-001` остаётся
+  **OPEN/P1** (101-модовый профиль ESR-076, собственный REPRO/root cause);
+  B7 1/5; `2bf5cd2` не менялся. **Взвешенный прогресс: 78/100 (78%) — без
+  изменения**; веса не менялись; стадия 3/7, полностью завершены 2/7;
+  публичный релиз/Nexus/prerelease не одобрялись и не публиковались.
+  Подробности — `quality/results/2026-12-24-iteration-14-gog-new-sha-cycles.md`.
