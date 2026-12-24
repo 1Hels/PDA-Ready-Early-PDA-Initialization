@@ -709,15 +709,29 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
   1 транзиентный `PDA_TICK_SLOT_REJECT`, 0 ошибок/конфликтов/timeout,
   `PDA_DIAG` 14, metrics 18 (WS max 21 259 МБ, private max 15 105 МБ),
   окружение/test3 восстановлены (`PreExistingRestored=true`); FMTX/FJ
-  добавили вкладки/построили страницы в теневом окне.
-- **Статусы/баллы:** PDAR-022/023 — FIXED-SOURCE + HOST-PASS/CI (+ базовый
-  игровой цикл Alpha 2 PASS в G-202o; целевые сценарии `Diagnostics=0`
-  idle-stop и реального открытия КПК/skip не выполнены), **не CLOSED**;
+  добавили вкладки/построили страницы в теневом окне. Целевой **G-202p**
+  (`cc53fc7`, `-OpenPdaOnHud`, тот же ~100-модовый профиль, D1) — **PASS
+  `skip_done`**: P нажат после HUD до prewarm, `PDA_DIAG_OPENVIEWS count=2
+  cap=2` (HUD+реальный КПК), `AUTO_SKIP existing_pda controller=284828:82261`;
+  prewarm/shadow не запускались, conflict/timeout=0, 0 ошибок Lua/AOB/ACCESS/
+  Crash, окружение/test3 восстановлены; ветка `PDA_SHADOW_SKIP real_open` в
+  prewindow после prewarm отдельно не упражнялась; **G-202q** (`cc53fc7`,
+  `Diagnostics=0`, `-IdleAfterDoneSec 20`, ~100-модовый профиль) — **PASS
+  `cycle_done_idle`**: 107,6 с (84,1 от ready), полный цикл D0 + 20 с idle
+  после `PDA_SHADOW_DONE`; процесс жив, `PDA_CONTEXT_LOST`=0,
+  `PDA_DIAG`=0/`PDA_PERF`=0, 0 ошибок/конфликтов/timeout, окружение/test3
+  восстановлены; D0-лог не содержит `scan=0`, CPU worker отдельно не
+  измерялся. Steam/ASI Alpha 2 — NOT RUN; D04-дельта-ревизия Alpha 2
+  выполняется отдельной моделью Qwen4 Max (Muse Ember 1.1 недоступна в
+  регионе).
+- **Статусы/баллы:** PDAR-022 — FIXED-SOURCE + HOST-PASS/CI + GAME-PASS
+  D0-цикла/20 с idle (G-202o/G-202q), не CLOSED; PDAR-023 — FIXED-SOURCE +
+  HOST-PASS/CI + GAME-PASS ветки `AUTO_SKIP existing_pda` (G-202p; ветка
+  `PDA_SHADOW_SKIP real_open` отдельно не упражнялась), не CLOSED;
   PDAR-026 — FIXED-SOURCE + HOST-PASS/CI + GAME-PASS сценария (G-202m fail
-  `30c0a61` → G-202o pass `cc53fc7`), **не CLOSED** до D04/принятия; PDAR-024
+  `30c0a61` → G-202o pass `cc53fc7`), не CLOSED до D04/принятия; PDAR-024
   OPEN/BLOCKED; PDAR-025 OPEN; PDAR-021 не CLOSED (логи test3 подтверждают
   работу ядра, нужно подтверждение владельцем); **79/100 (79%)** без
   изменений, B7 1/5, стадия 3/7 (2/7 завершены); Alpha 2 не опубликован,
-  стабильный релиз/Nexus не одобрены; Steam/D04 Alpha 2 — NOT RUN.
-  Подробности —
+  стабильный релиз/Nexus не одобрены. Подробности —
   `quality/results/2026-12-24-iteration-23-alpha2-idle-scan-real-open.md`.

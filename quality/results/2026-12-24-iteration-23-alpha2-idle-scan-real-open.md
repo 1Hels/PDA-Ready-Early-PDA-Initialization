@@ -167,11 +167,40 @@ B7 1/5 (2 балла B7 за упаковку/prerelease test3 остаются 
   базового hidden-цикла Alpha 2; целевые сценарии PDAR-022 (`Diagnostics=0`
   idle-stop после цикла/конфликта) и PDAR-023 (реальное открытие КПК до/во
   время prewarm) в этом прогоне не выполнялись.
+- **GOG hidden, целевой сценарий PDAR-023 (`cc53fc7`, G-202p, `-OpenPdaOnHud`,
+  тот же ~100-модовый профиль, D1): PASS (`skip_done`).** 91,0 с (64,5 с от
+  ready), keys_rounds=5 (4 Space + P). `PDA_DIAG_OPENVIEWS count=1 cap=2
+  t_s=59` → P нажат при HUD → `PDA_CONTEXT_STABLE` (`since_ready_ms=62203`) →
+  `PDA_DIAG_OPENVIEWS count=2 cap=2` (HUD + реальный `W_PDABookView_C`) →
+  **`AUTO_SKIP existing_pda controller=284828:82261`**; `prewarm_ok=0`,
+  `SHADOW_BEGIN/ACTIVE/DONE` отсутствуют, conflict/timeout=0; 0 ошибок
+  Lua/AOB/ACCESS/Crash; FMTX/FJ открыли/построили вкладки при реальном
+  открытии; сохранения/S2AE/mods/UE4SS.log/test3 восстановлены
+  (`PreExistingRestored=true`, `RuntimeClean=true`, `GameAlive=false`).
+  Workdir: `pda_matrix_UE4SS_a1_s3_d1_20261224-185235`. Ветка
+  `PDA_SHADOW_SKIP real_open` (открытие КПК в prewindow после prewarm) отдельным
+  сценарием не проверялась; покрыта host/CI-тестами.
+- **GOG hidden, целевой сценарий PDAR-022 (`cc53fc7`, G-202q, `Diagnostics=0`,
+  `-Cycle -WakeEnter -IdleAfterDoneSec 20`): PASS (`cycle_done_idle`).**
+  107,6 с (84,1 с от ready). `PDAReady.log` 39 строк:
+  `SHADOW_CONFIG auto=true seconds=3 diagnostics=false`, `PDA_READY`→3
+  reflection→`PDA_CONTEXT_STABLE`→`AUTO_QUEUED`→`PDA_PREWARM_OK 382198:129164`
+  →`SHADOW_BEGIN_3000MS`/`SHADOW_MODE_BACKGROUND`/`PDA_SHADOW_ACTIVE`→
+  `SHADOW_RESTORED reason=closed`→`PDA_SHADOW_DONE`; затем 20 с idle:
+  процесс жив, `PDA_CONTEXT_LOST`=0, 0 ошибок/конфликтов/timeout,
+  `PDA_DIAG`=0 и `PDA_PERF`=0 (штатный D0), 0 Lua/AOB/ACCESS/Crash; metrics
+  17 сэмплов (WS max 21 763 МБ, private max 15 136 МБ); сохранения/S2AE/mods/
+  UE4SS.log/test3 восстановлены (`PreExistingRestored=true`, `RuntimeClean=true`,
+  `GameAlive=false`). Workdir: `pda_matrix_UE4SS_a1_s3_d0_20261224-185428`.
+  Оговорка: D0-лог не содержит `scan=0`; остановка скана подтверждается
+  кодом/хост-тестом, отсутствием `PDA_CONTEXT_LOST`/ошибок за 20 с idle;
+  изолированный замер CPU worker не выполнялся.
 - **Steam 2.1.5 visible** — NOT RUN для Alpha 2; Visual/DeskDive-проверки не
   выполнялись.
-- Независимая D04-дельта-ревизия `3aca70d..Alpha2` — **NOT RUN**; применимость
-  прежних D04-отчётов ограничена `3aca70d`; новый SHA требует отдельной
-  read-only ревизии до любых релизных выводов.
+- Независимая D04-дельта-ревизия `3aca70d..cc53fc7` — **выполняется отдельной
+  моделью** (Muse Ember 1.1 недоступна в регионе; выбран Qwen4 Max, отдельный
+  агент/вендор); прежние D04-отчёты ограничены `3aca70d`. До получения и
+  принятия отчёта релизных выводов нет.
 
 ## Отрицательные/положительные результаты и что осталось
 
@@ -179,14 +208,14 @@ B7 1/5 (2 балла B7 за упаковку/prerelease test3 остаются 
   PE/маркеры/стадии PASS; baseline/Lua-пакет проверок не сломан; первый
   провал CI сохранён и исправлен; артефакты `cc53fc7` подтверждены
   `verify_native_build.py` PASS.
-- **Не подтверждено игрой для целевых сценариев:** PDAR-022 требует
-  отдельной проверки остановки полного скана при `Diagnostics=0` после
-  `PDA_SHADOW_DONE`/`SH_CONFLICT` (в G-202o использовался `Diagnostics=1` и
-  цикл прервался на `PDA_SHADOW_DONE`); PDAR-023 требует сценария реального
-  открытия КПК до/во время prewarm (`AUTO_SKIP existing_pda`/
-  `PDA_SHADOW_SKIP real_open`); Steam Alpha 2 и D04-дельта-ревизия Alpha 2 не
-  выполнялись. Закрывать PDAR-022/023/026 до этих проверок и принятия/review
-  нельзя.
+- **Не подтверждено игрой для целевых сценариев:** ветка `PDA_SHADOW_SKIP
+  real_open` (открытие КПК именно в prewindow после prewarm — G-202p проверил
+  `AUTO_SKIP existing_pda` до prewarm) отдельным сценарием не упражнялась;
+  для PDAR-022 D0-лог не показывает `scan=0`, изолированный замер CPU worker
+  не выполнялся (подтверждены код/хост-тест, D0-цикл и 20 с idle без
+  `PDA_CONTEXT_LOST`/ошибок); Steam Alpha 2, ASI Alpha 2 и D04-дельта-ревизия
+  Alpha 2 не завершены. Закрывать PDAR-022/023/026 до этих проверок и
+  принятия/review нельзя.
 - **PDAR-024 (OPEN/BLOCKED):** сторонние вкладки FMTX/FJStart/ZoneRanking
   строятся при реальном открытии; ядро это не меняет — нужно решение владельца
   (кооперация с модами или waiver).
@@ -200,14 +229,17 @@ B7 1/5 (2 балла B7 за упаковку/prerelease test3 остаются 
 
 ## Следующая контрольная точка
 
-1. **GOG hidden Alpha 2 базовый цикл — PASS (G-202o, `cc53fc7`, ~100 модов).**
-   Повторять его без нужды не требуется; для закрытия PDAR-022/023 нужны
-   целевые сценарии: (а) `AutoShadow=1, Diagnostics=0`, цикл + удержание
-   после `PDA_SHADOW_DONE` с проверкой остановки скана/CPU worker;
-   (б) реальное открытие КПК до/во время prewarm (`AUTO_SKIP existing_pda`/
-   `PDA_SHADOW_SKIP real_open`, без конфликта).
-2. Провести независимую D04-дельта-ревизию Alpha 2 (`3aca70d..cc53fc7`);
-   получить решение владельца по PDAR-024/PDAR-025 и подтверждение PDAR-021.
+1. **GOG hidden Alpha 2 (cc53fc7, ~100 модов):** G-202o PASS базового цикла;
+   **G-202p PASS** ветки `AUTO_SKIP existing_pda` (реальный КПК открыт при HUD
+   до prewarm; prewarm/shadow не запускались); **G-202q PASS** D0-цикла + 20 с
+   idle после `PDA_SHADOW_DONE` (без `PDA_CONTEXT_LOST`/ошибок; D0-лог не
+   содержит `scan=0`, отдельный CPU worker не измерялся). Остаётся при
+   необходимости: отдельный сценарий ветки `PDA_SHADOW_SKIP real_open`
+   (открытие КПК в prewindow после prewarm), ASI-редакция Alpha 2 и Steam.
+2. Получить и принять независимую D04-дельта-ревизию Alpha 2
+   (`3aca70d..cc53fc7`) — выполняется отдельной моделью Qwen4 Max (Muse Ember
+   1.1 недоступна в регионе); решение владельца по PDAR-024/025 и
+   подтверждение PDAR-021.
 3. Только после этого рассматривать упаковку/публикацию нового test candidate
    (prerelease) и обновление баллов B7 по правилам `quality/ACCEPTANCE.md`.
 
@@ -215,13 +247,21 @@ B7 1/5 (2 балла B7 за упаковку/prerelease test3 остаются 
 
 - **Офлайн/CI:** PDAR-022/023/026 исправлены в исходниках; `cc53fc7` —
   108 host, 71 Lua, native build/verify PASS, dispatch-артефакты проверены;
-  Windows host-load smoke PASS (без игры).
-- **Игра GOG hidden:** G-202m (`30c0a61`) FAIL/REPRO PDAR-026 (context не
-  стабилизировался); G-202n (`cc53fc7`) PARTIAL (context stable/prewarm
-  подтверждены, shadow timeout из-за wake-harness); **G-202o (`cc53fc7`) PASS
-  `cycle_done`** — полный базовый цикл на ~100-модовом профиле, 0 ошибок,
-  окружение/test3 восстановлены (`PreExistingRestored=true`).
-- **Не выполнено:** целевые сценарии PDAR-022/023, GOG ASI Alpha 2, Steam
-  Alpha 2, D04-дельта-ревизия Alpha 2; PDAR-024/025 открыты; PDAR-021 не
-  закрыт; релиз/тег/prerelease Alpha 2 не публиковались; баллы 79/100 без
-  изменений.
+  Windows host-load smoke PASS (без игры); baseline/Lua-пакет не сломан;
+  первый fail CI 51607739252 сохранён и исправлен.
+- **Игра GOG hidden (~100 модов):** G-202m (`30c0a61`) FAIL/REPRO PDAR-026
+  (context не стабилизировался); G-202n (`cc53fc7`) PARTIAL (context
+  stable/prewarm подтверждены, shadow timeout из-за wake-harness); **G-202o
+  (`cc53fc7`) PASS `cycle_done`** — полный базовый цикл; **G-202p
+  (`cc53fc7`) PASS `skip_done`** — реальный КПК открыт до prewarm,
+  `AUTO_SKIP existing_pda`, prewarm/shadow не запускались; **G-202q
+  (`cc53fc7`) PASS `cycle_done_idle`** — D0-цикл + 20 с idle без
+  `PDA_CONTEXT_LOST`/ошибок. Во всех прогонах 0 ошибок Lua/AOB/REFLECTION/
+  ACCESS/Crash, сохранения/S2AE/mods/UE4SS.log/test3 восстановлены
+  (`PreExistingRestored=true`, `Leftovers=[]`).
+- **Не выполнено/открыто:** ветка `PDA_SHADOW_SKIP real_open` в prewindow
+  отдельно не упражнялась; D0-лог не содержит `scan=0`, отдельный CPU worker
+  не измерялся; GOG ASI Alpha 2 и Steam Alpha 2 не запускались; D04-дельта
+  ревизия Alpha 2 выполняется; PDAR-024 OPEN/BLOCKED; PDAR-025 OPEN; PDAR-021
+  не закрыт; PDAR-022/023/026 не CLOSED; релиз/тег/prerelease Alpha 2 не
+  публиковались; баллы 79/100 без изменений.

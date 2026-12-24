@@ -566,7 +566,7 @@ D04-дельта-ревизия нового SHA и реальная игров�
 | Поле | Значение |
 |---|---|
 | **ID** | PDAR-022 |
-| **Статус** | **FIXED-SOURCE + HOST-PASS/CI** (`30c0a61d681a6da80ba26352c847ede5183dd437`, CI 51607913163 success, 101 host; Alpha 2 `cc53fc7` G-202o GOG hidden ~100 модов `cycle_done` — базовый цикл PASS, но отдельный сценарий `Diagnostics=0` idle-stop не выполнялся); **не CLOSED** — ожидает целевой игровой проверки и D04-ревизии |
+| **Статус** | **FIXED-SOURCE + HOST-PASS/CI + GAME-PASS D0-цикла/20с idle** (`30c0a61`/`cc53fc7`, CI 51607913163/51611611562, 108 host; G-202o D1 базовый цикл PASS; **G-202q** `cc53fc7` GOG hidden ~100 модов, `Diagnostics=0`: `cycle_done_idle`, 107,6 с, 20 с idle после `PDA_SHADOW_DONE`, 0 `PDA_CONTEXT_LOST`/ошибок/конфликтов/timeout, окружение/test3 восстановлены); **не CLOSED** — ожидает D04-ревизии/принятия владельцем (изолированный CPU worker/`scan=0` в D0 логе не измерялись) |
 | **Приоритет** | P2 (фоновая производительность/нагрузка worker; возможный вклад в просадку FPS/лаги не доказан — см. PDAR-025) |
 | **Дата регистрации** | 2026-12-24 |
 | **Источник** | Анализ логов GOG-сессии владельца на test3 (`3aca70d`), только чтение; сообщения владельца о просадке FPS/лагах |
@@ -581,7 +581,7 @@ D04-дельта-ревизия нового SHA и реальная игров�
 | **Регрессионный тест** | Host/CI-проверки новой политики worker Sleep/скан-режима (101 check, PASS); GOG/Steam: при `Diagnostics=0` после `PDA_SHADOW_DONE`/`PDA_CONFLICT` нет постоянного скана; новый мир/контроллер обнаруживается и prewarm выполняется; worker CPU/метрики до/после — **GAME-NOT-RUN/ожидает** |
 | **Критерий закрытия** | Код исправлен, host/CI зелёные на точном SHA; в реальной игре подтверждено отсутствие непрерывного скана в idle/conflict и корректное обнаружение нового мира; Issue закрыт после проверки |
 | **GitHub Issue** | [#5](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/issues/5) |
-| **Попытки/история** | • 2026-12-24 (iteration 23): Issue #5 создан до исправления; CI run 51607739252 на `6626732` — **FAIL** host-тест ожидал `SH_CONFLICT`=50 мс, политика возвращала 20 мс (1/101); исправлено `30c0a61`; CI run 51607913163 — **success**; dispatch 51608200459 — success; host-load smoke PASS; игровая проверка Alpha 2 — ожидается |
+| **Попытки/история** | • 2026-12-24 (iteration 23): Issue #5 создан до исправления; CI run 51607739252 на `6626732` — **FAIL** host-тест ожидал `SH_CONFLICT`=50 мс, политика возвращала 20 мс (1/101); исправлено `30c0a61`; CI run 51607913163 — **success**; dispatch 51608200459 — success; host-load smoke PASS; G-202o (`cc53fc7`, D1) базовый цикл PASS. • **G-202q PASS** (`cc53fc7`, GOG hidden ~100 модов, `Diagnostics=0`, `-IdleAfterDoneSec 20`, workdir `...d0_20261224-185428`): `cycle_done_idle`, elapsed 107,6 с (84,1 от ready); `PDA_READY`→`PDA_CONTEXT_STABLE`→`AUTO_QUEUED`→`PDA_PREWARM_OK`→`SHADOW_BEGIN_3000MS`/`SHADOW_MODE_BACKGROUND`/`PDA_SHADOW_ACTIVE`→`SHADOW_RESTORED reason=closed`→`PDA_SHADOW_DONE`; затем 20 с idle: процесс жив, `PDA_CONTEXT_LOST`=0, 0 ошибок/конфликтов/timeout, `PDA_DIAG`=0/`PDA_PERF`=0 (D0), 0 Lua/AOB/ACCESS/Crash; metrics 17 (WS max 21 763 МБ, private max 15 136 МБ); окружение/test3 восстановлены (`PreExistingRestored=true`, `Leftovers=[]`, `GameAlive=false`). Ограничение: D0-лог не содержит `scan=0`; остановка скана подтверждается кодом/хост-тестом и отсутствием ошибок/потерь контекста; изолированный CPU worker не измерялся. Issue #5 открыт до D04/принятия |
 
 ---
 
@@ -590,7 +590,7 @@ D04-дельта-ревизия нового SHA и реальная игров�
 | Поле | Значение |
 |---|---|
 | **ID** | PDAR-023 |
-| **Статус** | **FIXED-SOURCE + HOST-PASS/CI** (`30c0a61`, CI 51607913163 success; Alpha 2 `cc53fc7` G-202o GOG hidden ~100 модов `cycle_done` — базовый цикл PASS без реального открытия КПК, поэтому skip-сценарий не затронут); **не CLOSED** — целевой сценарий «открыть КПК до/во время prewarm» и D04-ревизия не выполнены |
+| **Статус** | **FIXED-SOURCE + HOST-PASS/CI + GAME-PASS ветки `AUTO_SKIP existing_pda`** (`30c0a61`/`cc53fc7`, CI 51607913163/51611611562; G-202o базовый цикл PASS; **G-202p** `cc53fc7` GOG hidden ~100 модов: реальный КПК открыт при HUD до prewarm → `AUTO_SKIP existing_pda`, prewarm/shadow не запускались, 0 ошибок/конфликтов, окружение/test3 восстановлены); ветка `PDA_SHADOW_SKIP real_open` в prewindow отдельным игровым сценарием не упражнялась; **не CLOSED** — ожидает D04-ревизии/принятия владельцем |
 | **Приоритет** | P2 (лишний late-shadow/hitch и терминальное отключение auto на сессию; память/сохранения не повреждаются) |
 | **Дата регистрации** | 2026-12-24 |
 | **Источник** | Анализ логов GOG-сессий владельца на test3 (`3aca70d`), только чтение; сообщение владельца о задержке вкладок после перезагрузки |
@@ -604,7 +604,7 @@ D04-дельта-ревизия нового SHA и реальная игров�
 | **Регрессионный тест** | Host/CI-тесты политики (PASS); GOG/Steam сценарий «открыть КПК до/во время prewarm»: нет `SHADOW_BEGIN` после реального открытия, нет конфликта, `PDA_SHADOW_SKIP`/`AUTO_SKIP` в логе; повторный мир/ручные команды работают — **GAME-NOT-RUN/ожидает** |
 | **Критерий закрытия** | Исправление в точном SHA + CI; GOG/Steam подтверждение отсутствия late shadow и корректного skip; Issue закрыт после проверки |
 | **GitHub Issue** | [#6](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/issues/6) |
-| **Попытки/история** | • 2026-12-24 (iteration 23): Issue #6 создан; исправление `6626732`; CI 51607739252 — fail на pacing-тесте (см. PDAR-022), CI 51607913163 на `30c0a61` — success; host-load PASS; игровая проверка Alpha 2 — ожидается |
+| **Попытки/история** | • 2026-12-24 (iteration 23): Issue #6 создан; исправление `6626732`; CI 51607739252 — fail на pacing-тесте (см. PDAR-022), CI 51607913163 на `30c0a61` — success; host-load PASS; G-202o (`cc53fc7`) базовый цикл PASS. • **G-202p PASS** (`cc53fc7`, GOG hidden ~100 модов, `-OpenPdaOnHud`, workdir `...20261224-185235`): `PDA_DIAG_OPENVIEWS count=1 t_s=59` → P нажат при HUD → `PDA_CONTEXT_STABLE` `since_ready_ms=62203` → `PDA_DIAG_OPENVIEWS count=2 cap=2` (HUD+реальный `W_PDABookView_C`) → `AUTO_SKIP existing_pda controller=284828:82261`; `prewarm_ok=0`, `SHADOW_*/conflict/timeout` отсутствуют, 0 ошибок Lua/AOB/ACCESS/Crash, окружение/test3 восстановлены (`PreExistingRestored=true`, `Leftovers=[]`, `GameAlive=false`). Ветка `PDA_SHADOW_SKIP real_open` (открытие КПК в prewindow после prewarm) отдельным игровым сценарием не проверялась; host/CI покрытие есть; Issue #6 открыт до D04/принятия |
 
 ---
 
@@ -673,6 +673,29 @@ D04-дельта-ревизия нового SHA и реальная игров�
 
 ## История изменений реестра
 
+- 2026-12-24 (итерация 23, продолжение — G-202q): **G-202q PASS** (`cc53fc7`,
+  GOG hidden ~100 модов, `Diagnostics=0`, `-Cycle -WakeEnter
+  -IdleAfterDoneSec 20`, workdir `pda_matrix_UE4SS_a1_s3_d0_20261224-185428`):
+  `cycle_done_idle`, 107,6 с (84,1 от ready), `PDA_CONTEXT_STABLE`/
+  `PDA_PREWARM_OK`/`SHADOW_BEGIN_3000MS`/`PDA_SHADOW_ACTIVE`/
+  `SHADOW_RESTORED reason=closed`/`PDA_SHADOW_DONE`; затем 20 с idle: процесс
+  жив, `PDA_CONTEXT_LOST`=0, 0 ошибок/конфликтов/timeout, `PDA_DIAG`=0,
+  `PDA_PERF`=0, 0 Lua/AOB/ACCESS/Crash; окружение/test3 восстановлены
+  (`PreExistingRestored=true`). PDAR-022 — FIXED + HOST/CI + GAME-PASS
+  D0-цикла/20 с idle; ограничение: D0-лог не показывает `scan=0`, отдельный
+  CPU worker не измерялся; Issue #5 открыт до D04/принятия. Баллы 79/100 без
+  изменений.
+- 2026-12-24 (итерация 23, продолжение — G-202p): **G-202p PASS**
+  (`cc53fc7`, GOG hidden ~100-модовый профиль, D1, `-OpenPdaOnHud`): реальный
+  КПК открыт после HUD до prewarm; `PDA_DIAG_OPENVIEWS count=2 cap=2` (HUD+
+  КПК) → `AUTO_SKIP existing_pda controller=284828:82261`; prewarm/shadow не
+  запускались, conflict/timeout=0, 0 ошибок Lua/AOB/ACCESS/Crash; окружение/
+  test3 восстановлены (`PreExistingRestored=true`, workdir
+  `pda_matrix_UE4SS_a1_s3_d1_20261224-185235`). PDAR-023 — GAME-PASS ветки
+  `AUTO_SKIP existing_pda`; ветка `PDA_SHADOW_SKIP real_open` в prewindow
+  отдельно не упражнялась; D04-ревизия Alpha 2 запущена отдельной моделью
+  (Muse Ember 1.1 недоступна в регионе); Steam/ASI Alpha 2 — NOT RUN; баллы
+  79/100 без изменений; релиз/prerelease Alpha 2 не публиковались.
 - 2026-12-24 (итерация 23, GOG hidden Alpha 2 G-202n/o): G-202n (`cc53fc7`)
   — PARTIAL: `PDA_CONTEXT_STABLE`/`PDA_PREWARM_OK` подтверждены, но shadow
   timeout из-за остановки wake-harness после prewarm (HUD/OpenViews пуст,

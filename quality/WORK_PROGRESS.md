@@ -1321,18 +1321,37 @@ B3 15/20, B4 10/20, B5 13/15, B7 1/5; остаётся повторная GOG-п
   FMTX/FJ добавили вкладки/построили страницы в теневом окне; сохранения/
   S2AE/mods/UE4SS.log/test3 восстановлены (`PreExistingRestored=true`,
   `RuntimeClean=true`, `GameAlive=false`). Это GAME-PASS только базового
-  hidden-цикла Alpha 2; PDAR-022 (idle-stop при `Diagnostics=0`) и PDAR-023
-  (реальное открытие КПК/skip), Steam и D04-дельта-ревизия Alpha 2 — NOT RUN/
-  не закрыты.
-- **Игровые проверки/статусы:** Steam Alpha 2 и D04-дельта-ревизия Alpha 2 —
-  NOT RUN; `PDAR-022/023/026` — FIXED-SOURCE + HOST-PASS/CI, не CLOSED;
-  `PDAR-024` OPEN/BLOCKED; `PDAR-025` OPEN/наблюдение; `PDAR-021` не CLOSED
-  (логи test3 подтверждают работу ядра, нужно подтверждение владельца).
-  Стабильный релиз/Nexus/prerelease Alpha 2 не публиковались.
+  hidden-цикла Alpha 2. Целевой **G-202p** (`cc53fc7`, `-OpenPdaOnHud`, тот же
+  ~100-модовый профиль, D1) — **PASS (`skip_done`)**: P нажат после HUD до
+  prewarm, `PDA_CONTEXT_STABLE` (`since_ready_ms=62203`),
+  `PDA_DIAG_OPENVIEWS count=2 cap=2` (HUD+реальный КПК),
+  `AUTO_SKIP existing_pda controller=284828:82261`; `prewarm_ok=0`,
+  `SHADOW_*`/conflict/timeout отсутствуют, 0 ошибок Lua/AOB/ACCESS/Crash,
+  окружение/test3 восстановлены (`PreExistingRestored=true`), elapsed 91,0 с
+  (64,5 от ready), workdir `...20261224-185235`. PDAR-023 — GAME-PASS ветки
+  `AUTO_SKIP existing_pda`; ветка `PDA_SHADOW_SKIP real_open` в prewindow
+  отдельно не упражнялась. Целевой **G-202q** (`cc53fc7`, `Diagnostics=0`,
+  `-IdleAfterDoneSec 20`, тот же ~100-модовый профиль) — **PASS
+  (`cycle_done_idle`)**: 107,6 с (84,1 от ready); полный цикл `PDA_CONTEXT_STABLE`
+  → `PDA_PREWARM_OK` → `SHADOW_*` → `PDA_SHADOW_DONE`, затем 20 с idle:
+  процесс жив, `PDA_CONTEXT_LOST`=0, 0 ошибок/конфликтов/timeout,
+  `PDA_DIAG`=0/`PDA_PERF`=0 (D0), 0 Lua/AOB/ACCESS/Crash, metrics 17 (WS max
+  21 763 МБ, private max 15 136 МБ), окружение/test3 восстановлены
+  (`PreExistingRestored=true`, `GameAlive=false`), workdir
+  `...20261224-185428`; оговорка: D0-лог не содержит `scan=0`, отдельный CPU
+  worker не измерялся. Steam и ASI Alpha 2 — NOT RUN; D04-дельта-ревизия
+  Alpha 2 выполняется отдельной моделью Qwen4 Max (Muse Ember 1.1 недоступна
+  в регионе), результат ожидается.
+- **Игровые проверки/статусы:** Steam Alpha 2 — NOT RUN; D04-ревизия Alpha 2
+  выполняется отдельной моделью; `PDAR-022/023/026` — FIXED-SOURCE +
+  HOST-PASS/CI (+ GAME-PASS сценария/ветки, не CLOSED); `PDAR-024`
+  OPEN/BLOCKED; `PDAR-025` OPEN/наблюдение; `PDAR-021` не CLOSED (логи test3
+  подтверждают работу ядра, нужно подтверждение владельца). Стабильный
+  релиз/Nexus/prerelease Alpha 2 не публиковались.
 - **Баллы/статус:** 79/100 (79%) без изменений; веса не менялись; стадия 3/7,
   завершены 2/7; B7 1/5.
 - **Доказательства:** `quality/TEST_MATRIX.md` OFF-031/OFF-032/OFF-033,
-  G-202m/G-202n/G-202o, `quality/DEFECT_REGISTER.md` PDAR-022..026,
+  G-202m/G-202n/G-202o/G-202p/G-202q, `quality/DEFECT_REGISTER.md` PDAR-022..026,
   Issues #5–#9, `quality/results/2026-12-24-iteration-23-alpha2-idle-scan-real-open.md`,
   GitHub Actions runs 51607739252 / 51607913163 / 51608200459 / 51611611562 /
   51611757583.
