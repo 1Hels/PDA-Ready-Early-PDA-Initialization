@@ -36,6 +36,8 @@
 | OFF-024 | Windows host-load smoke нового `173ef9f` (изолированные temp-копии, Python 3.15 ctypes, без запуска игры) | `pda_hostload_173ef9f` (локально, 2026-12-24); артефакт OFF-023 | **HOST-PASS (ограниченно: только загрузка/инициализация/старт worker)** | `PDANativeCore.dll`: load OK, `PDA_Status()=0`, `PDA_StartWithEdition(2)=1`, далее статус `3` (честный fail-closed вне игры, PE Python не подходит), `PDAReady.log` создан с 3 стартовыми строками, без fastfail; `PDAReadyASI.asi`: load OK, `PDA_ADAPTER=ASI`, worker/лог, процесс жив; `PDABootstrap.dll`: load OK, процесс жив; 0 событий Application Error/Windows Error Reporting для python; игра/сохранения/логи игры не затрагивались. Не является game-тестом и не проверяет shadow-логику |
 | OFF-025 | Независимая D04-дельта-ревизия `2bf5cd2..173ef9f` (Muse Ember 1.1, отдельная модель/агент, read-only; без сборки/игры) | 2026-12-24; `quality/results/2026-12-24-D04-ai-security-review-173ef9f-delta.md`; HEAD `e7f9052` (runtime-дифф `173ef9f..HEAD` пуст) | **PASS WITH CONDITIONS** (не разрешение на релиз) | Новых P0/P1/P2 нет; `PDAR-015`/`PDAR-016`/`PDAR-011` исправлены в объёме дельты (source+CI+host+GOG hidden G-107a/b); остаточные P3-наблюдения R-04/R-05/R-06 зарегистрированы как PDAR-018/019/020 (OPEN, исправить или waiver до стабильного релиза). CI/артефакты ревизором заново не перезапускались; Steam 2.1.5/2ч+ soak/полная матрица на `173ef9f` и PDAR-001 OPEN/P1 остаются внешними воротами; закрытие PDAR-011/015/016 — после принятия отчёта владельцем; баллы 78/100 без изменений |
 | OFF-026 | Финальная D04-дельта-ревизия `173ef9f..3aca70d` (Muse Ember 1.1, read-only; сверка локальных артефактов/PE/SSP и `main.lua`) | 2026-12-24; `quality/results/2026-12-24-D04-ai-security-review-3aca70d-delta.md`; runtime-SHA `3aca70d`, CI push `51551636305` | **PASS WITH CONDITIONS** (не разрешение на релиз) | Новых P0/P1/P2/блокирующих P3 нет; `PDAR-018/019/020` (R-04/R-05/R-06) исправлены в объёме дельты: слоты лога под `log_slot_lock` с переиспользованием idle-слотов, абсолютный/dot-free Lua-путь с 6 новыми negative-тестами (**71 Lua PASS**), ASM-проверки SSP трёх TU + PE-верификатор считает guard и прямые `call` (core=33, ASI=1, bootstrap=2); `89 host`, `NATIVE BUILD VERIFY: PASS`; артефакты ASI `6ff0a343…` (32 788 Б), UE4SS `dac89e2e…` (35 005 Б), core 60 928 Б `790a64ab…`. Ревизор подтвердил локальные копии артефактов и `main.lua` == HEAD; CI/игра ревизором не перезапускались; закрытие PDAR-018/019/020 — после принятия отчёта владельцем и игровых G-108a/b; Steam/soak/матрица на `3aca70d` и PDAR-001 OPEN/P1 остаются внешними воротами; баллы 78/100 без изменений |
+| OFF-027 | Упаковка/проверка тестового кандидата 1.2 Alpha 1 для Vortex (runtime `3aca70d`): свежие CI-артефакты ASI/UE4SS, `verify_native_build.py`, Source ZIP, notices, SHA256SUMS | 2026-12-24; artifacts run 51551851855 (`17753946841` ASI, `17754152537` UE4SS); `python tools/verify_native_build.py`; `git archive c1c6eb6` | **HOST-PASS (packaging/verify)** | `NATIVE BUILD VERIFY: PASS`: PE32+ x64, exports/imports, SSP 33/1/2, core `790a64ab…` 60 928 Б одинаков в ASI/UE4SS; layout root `Stalker2/` only (ASI 3 файла, UE4SS 5, `enabled.txt` пустой); `PDA-Ready-1.2-Alpha1-ASI-test.zip` 32 788 Б `6ff0a343…`, `PDA-Ready-1.2-Alpha1-UE4SS-test.zip` 35 005 Б `dac89e2e…`; `PDA-Ready-1.2-Alpha1-Source-3aca70d.zip` 413 323 Б `ca586b10…` (88 записей, notices `eb552c81…`), `SHA256SUMS.txt` 398 Б `094d5b3f…`; локальные копии `Downloads/PDA-Ready-1.2-Alpha1-test-3aca70d` и `D:\Mods for stalker\ESR-Mods\ExpSystemRanks\releases\PDA-Ready-1.2-Alpha1-test-3aca70d\` проверены по SHA256SUMS |
+| OFF-028 | Публикация GitHub prerelease `v1.2-alpha1-test-3aca70d` (test candidate, not final release) и проверка публичных URL без авторизации | 2026-12-24; annotated tag `12240d2d…` → `c1c6eb6`; release id `496084951`, `prerelease=true`, `draft=false`; asset ids `934389289` (ASI), `934389348` (UE4SS), `934389436` (Source), `934389550` (SHA256SUMS), `934389672` (Notices) | **HOST-PASS + PUBLISHED PRERELEASE (not stable release)** | Все 5 ассетов скачаны по публичным `releases/download/v1.2-alpha1-test-3aca70d/...` без авторизации: HTTP 200, размеры и SHA256 совпали с локальными; страница релиза HTTP 200; `.url`-ярлыки и README созданы в Downloads и D storage; предыдущая папка `PDA-Ready-1.2-Alpha1-2bf5cd2` не изменялась; стабильный релиз/Nexus не публиковались; ожидается GOG-проверка владельца 10–15 мин и вердикт |
 
 ## 2. Снимок окружения (2026-12-22, read-only)
 
@@ -178,6 +180,23 @@ Lua/AOB/`ACCESS_VIOLATION`, окружение восстановлено). Пр
 
 ## 4. Журнал обновлений матрицы
 
+- 2026-12-24 (итерация 20): предрелизная сборка 1.2 Alpha 1 для Vortex —
+  опубликован **GitHub prerelease** `v1.2-alpha1-test-3aca70d`
+  (tag→`c1c6eb6`, runtime `3aca70d`, release id `496084951`,
+  `prerelease=true`, явная пометка «TEST CANDIDATE — NOT FINAL RELEASE»):
+  ASI ZIP 32 788 Б `6ff0a343…`, UE4SS ZIP 35 005 Б `dac89e2e…`, Source ZIP
+  413 323 Б `ca586b10…`, `SHA256SUMS.txt`, `THIRD_PARTY_NOTICES.md`; все 5
+  публичных ассетов проверены без авторизации (HTTP 200, размер/SHA256
+  совпали). `verify_native_build.py` PASS на распакованных CI-артефактах
+  (PE x64, SSP 33/1/2, общее ядро `790a64ab…`, layout root `Stalker2/`).
+  Локальные проверенные копии + `.url` в
+  `Downloads/PDA-Ready-1.2-Alpha1-test-3aca70d` и
+  `D:\Mods for stalker\ESR-Mods\ExpSystemRanks\releases\PDA-Ready-1.2-Alpha1-test-3aca70d\`;
+  прежняя папка `2bf5cd2` не тронута. Владелец тестирует GOG 10–15 мин и
+  вынесет вердикт; стабильный релиз/Nexus не публиковались. +2 B7
+  (`PDA-WI-009` 1→3/5), итог **81/100 (81%)**; B7 3/5 (остаются финальные
+  ворота/явное одобрение стабильного релиза). Отчёт:
+  `quality/results/2026-12-24-iteration-20-prerelease-v1.2-alpha1-test-3aca70d.md`.
 - 2026-12-24 (итерация 19): добавлен **G-202k — PASS (Steam 2.1.5 visible
   15 мин, `3aca70d`)**: владелец сам нажал клавишу, `Phase=success` 904,0 с,
   цикл завершён на 203,3 с (`keys=0`), `PDA_SHADOW_DONE`/`SHADOW_RESTORED

@@ -542,6 +542,20 @@ D04-дельта-ревизия нового SHA и реальная игров�
 
 ## История изменений реестра
 
+- 2026-12-24 (итерация 20): новых дефектов нет. По поручению владельца
+  подготовлена и опубликована предрелизная тестовая сборка 1.2 Alpha 1 для
+  Vortex (runtime `3aca70d`): GitHub prerelease
+  `v1.2-alpha1-test-3aca70d` (release id `496084951`, `prerelease=true`,
+  «TEST CANDIDATE — NOT FINAL RELEASE») с ASI/UE4SS runtime ZIP, Source ZIP,
+  `SHA256SUMS.txt`, `THIRD_PARTY_NOTICES.md`; публичные URL проверены без
+  авторизации (HTTP 200, размер/SHA256 совпали), локальные копии/`.url` — в
+  Downloads и D storage. `PDAR-018/019/020` и `PDAR-001` остаются CLOSED по
+  решению/waiver владельца; ограничения (исходный GOG 101-профиль/негативный
+  REPRO 1.1, полная матрица/производительность/Steam ASI) сохраняются.
+  Ожидается GOG-проверка владельца 10–15 минут и вердикт; стабильный
+  релиз/Nexus не публиковались. +2 B7 (`PDA-WI-009` 1→3/5), итог
+  **81/100 (81%)**. Отчёт:
+  `quality/results/2026-12-24-iteration-20-prerelease-v1.2-alpha1-test-3aca70d.md`.
 - 2026-12-24 (итерация 19): **G-202k PASS** (Steam 2.1.5 visible 15 мин
   `3aca70d`, 100-модовый Steam-профиль, клавишу нажал владелец): 904,0 с,
   цикл на 203,3 с, `PDA_SHADOW_DONE`/`SHADOW_RESTORED reason=closed`, 3

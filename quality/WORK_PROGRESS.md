@@ -5,13 +5,16 @@
 `BLOCKED`/`NOT RUN`/`SKIPPED` не засчитываются как `PASS`. Зелёный повтор без
 нового результата не повышает процент.
 
-**Дата:** 2026-12-24 (итерация 19)
+**Дата:** 2026-12-24 (итерация 20)
 **Репозиторий:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization
 **Ветки:** `main` — базовая фиксация/отчётность (`b12c729`); `dev/1.2` — рабочая
 ветка, актуальный проверенный dev-runtime-код
 **`3aca70ddd99ad750b351f345b2ef7dad11cdd492`** (включает `de3b6ba`, `17a37bf`,
 `5f875f3`, исправления D04 `a626406`, `2bf5cd2`, `173ef9f`, `3aca70d`),
 протокол очереди агентов `9e1d5ca`, затем отчётные docs-коммиты.
+**Опубликованный тестовый prerelease:** `v1.2-alpha1-test-3aca70d` (annotated
+tag → `c1c6eb6`; **test candidate, not final release**; GitHub prerelease id
+`496084951`).
 **Проверенные SHA и CI:**
 - `ef1072aea8b98d5cf3db976357a9e03ab60e5d64` — baseline 1.1, CI run 51112413207 success.
 - `7648ddbe76c3a8d25db1ed022128326f631c3f78` — отчётные поля, CI run 51113050399 success.
@@ -88,13 +91,24 @@
   early stop, 4496,1 с) PASS; Steam 2.1.5 visible 15-мин G-202k PASS
   (100-модовый Steam-профиль, ручной ввод владельца); docs-коммиты `e598173`
   (CI 51569984008), `4d8c864` (CI 51577111450), `002242e`
-  (CI 51582469295), Issue #1 закрыт 2026-12-24.
-**Текущий взвешенный прогресс:** **79% (79/100 баллов)**
+  (CI 51582469295), `c1c6eb6` (CI 51582767560), Issue #1 закрыт 2026-12-24.
+- **`v1.2-alpha1-test-3aca70d`** — тестовый prerelease для Vortex:
+  runtime-артефакты `3aca70d` (ASI ZIP 32 788 Б `6ff0a343…`, UE4SS ZIP
+  35 005 Б `dac89e2e…`), Source ZIP `ca586b10…` (413 323 Б, `git archive`
+  `c1c6eb6`), SHA256SUMS, notices; `verify_native_build.py` PASS; GitHub
+  prerelease id `496084951` (prerelease=true, test candidate, not final
+  release), 5 публичных URL проверены без авторизации (HTTP 200,
+  размер/SHA256 совпали); локальные копии + `.url` в Downloads и D storage;
+  предыдущая папка `2bf5cd2` не изменялась; стабильный релиз/Nexus не
+  публиковались.
+**Текущий взвешенный прогресс:** **81% (81/100 баллов)**
 **Стадия:** 3/7; полностью завершены 2/7. D04-дельта и PDAR-018/019/020
-закрыты, PDAR-001 закрыт по решению/waiver владельца, B6 20/20; незакрытые
-веса — B3 15/20, B4 10/20, B5 13/15, B7 1/5 (релизная упаковка RU/EN,
-prerelease/публичные URL, финальные ворота и явное одобрение владельца NOT
-DONE). Публичный релиз/Nexus/prerelease не выпускались.
+закрыты, PDAR-001 закрыт по решению/waiver владельца, B6 20/20; B7 3/5
+(выполнены D04-ревизия/принятие, релизная упаковка RU/EN и проверенный
+GitHub prerelease/публичные URL). Незакрытые веса — B3 15/20, B4 10/20,
+B5 13/15, B7 3/5; остаётся GOG-проверка владельца 10–15 минут и его вердикт,
+финальные ворота и явное одобрение стабильного релиза/Nexus. Стабильный
+релиз и Nexus не публиковались; опубликован только тестовый prerelease.
 **Рекомендуемый уровень размышлений:** high
 
 ## Фиксированные блоки и веса (цель — допуск кандидата 1.2 к боевому тесту и релизу)
@@ -120,8 +134,8 @@ DONE). Публичный релиз/Nexus/prerelease не выпускалис�
 | B4 | 20 | 10 | Тонкий `main.lua` без Lua-логики + перенос конфига/планировщика в ядро (PDA-WI-005a, 2); +5 (PDA-WI-005b, 5/18): команды `PDAShadowTest*`/`PDAShadowAbort` через нативные экспорты и тонкий UE4SS-мост, `Diagnostics=1`, отказы/abort/one-attempt, game PASS G-104a–e; итерация 6: +3 (WI-005b 8/18): чистый 2ч+ soak PDAR-001 на GOG full-local профиле (`de3b6ba`, G-106a) и безопасная диагностика жизненного цикла `W_PDABookView_C`/`OpenViews` (`5f875f3`, G-106b); PDAR-001 root cause/Steam/исходный 101-модовый профиль/финальная валидация (10) — NOT DONE |
 | B5 | 15 | 13 | Baseline verifier/package/Lua mocks (5, WI-006) + 47 host/45 Lua/native CI verify (5, WI-007a); +3 (WI-007b, 3/5): 73 host-проверки (политика команд/abort/отказов), 56 Lua-проверок (мост/API/символы), маркеры verifier, игровой regression/soak harness создан и применён; финализация harness в репо/полная матрица (2) — NOT DONE |
 | B6 | 20 | 20 | GOG 2.1.0 hidden-desktop smoke discovery/layout/config/loader ASI+UE4SS (`b569d62`, 4, WI-008a); `AutoShadow=1` `e650438` (3 с ASI+UE4SS, 5 с UE4SS, negative conflict, 5/16, WI-008b); +4 после итерации 4–5: GOG hidden `17a37bf`/`de3b6ba` команды+Diagnostics (G-104a–e), `AutoShadow=1`+Diag на `de3b6ba`, полный локальный профиль 540 с negative 1.1 / positive 1.2 (G-105a/b, PDAR-001 OPEN), выборочная матрица конфигов ASI/UE4SS и `PDA_PREWARM_DEFER` (G-104f–j, полный профиль) и короткие CSV-метрики (частично загрязнены); итерация 6: +3 (WI-008b 12/16) — чистый 2ч+ soak PDAR-001 (`de3b6ba`, G-106a): 7200,5 с, 1360 CSV-сэмплов, 0 ошибок/крашей, `other_stalker_seen=false`, и 30-мин диагностический прогон `5f875f3` (G-106b): 25 открытий, `NEW=1`, `GONE=0`; остаётся 3: Steam ASI/видимый полный цикл, исходный 101-модовый профиль ESR-076, чистые метрики/финальный soak; +1 (итерация 9): полная GOG-hidden 16-комбинационная матрица на `2bf5cd2` — 16/16 PASS, окружения восстановлены; +1 (итерация 10): финальный 2ч+ soak на `2bf5cd2` (G-106o) — 7200,2 с, 1349 CSV-сэмплов, полный цикл в загруженном мире, 0 ошибок/крашей, окружение восстановлено; +1 (итерация 19): Steam 2.1.5 visible 15-мин G-202k PASS на `3aca70d` (100-модовый Steam-профиль владельца с ключевыми модами инцидента, ручной ввод владельца, полный цикл, 0 ошибок, окружение восстановлено) — `PDA-WI-008b` 16/16; `PDAR-001` CLOSED по решению/waiver владельца (исходный GOG 101-профиль/негативный REPRO 1.1 не воспроизводились — ограничение); полная 16-матрица/производительность/Steam ASI — owner waiver, не измерялись |
-| B7 | 5 | 1 | Независимая D04-ревизия (Muse Ember 1.1, read-only) проведена; отчёт `5f875f3` FAIL→`a626406` PASS WITH CONDITIONS→`2bf5cd2` PASS WITH CONDITIONS→финальная дельта `173ef9f..3aca70d` PASS WITH CONDITIONS; **отчёты и условия приняты владельцем 2026-12-24: ограниченный waiver P3 PDAR-011/015/016, затем PDAR-018/019/020 CLOSED; PDAR-001 CLOSED по решению/waiver владельца**; CI apt-пакеты запинены, Lua-ветка fallback покрыта тестами (63 Lua PASS, CI 51527179114 success); GOG G-108a/b/c и Steam G-202k PASS; +1 B7; остаются релизная упаковка/документация RU/EN, prerelease/публичные URL, финальные ворота и явное одобрение владельца — NOT DONE |
-| **Итого** | **100** | **79** | **79%** (инженерная оценка; было 68) |
+| B7 | 5 | 3 | Независимая D04-ревизия (Muse Ember 1.1, read-only) проведена; отчёт `5f875f3` FAIL→`a626406` PASS WITH CONDITIONS→`2bf5cd2` PASS WITH CONDITIONS→финальная дельта `173ef9f..3aca70d` PASS WITH CONDITIONS; **отчёты и условия приняты владельцем 2026-12-24: ограниченный waiver P3 PDAR-011/015/016, затем PDAR-018/019/020 CLOSED; PDAR-001 CLOSED по решению/waiver владельца**; CI apt-пакеты запинены, Lua-ветка fallback покрыта тестами (63 Lua PASS, CI 51527179114 success); GOG G-108a/b/c и Steam G-202k PASS; +1 B7; итерация 20: +2 B7 — релизная упаковка RU/EN (Vortex ZIP ASI/UE4SS + Source ZIP, notices, SHA256SUMS, `verify_native_build.py` PASS) и опубликованный GitHub prerelease `v1.2-alpha1-test-3aca70d` (test candidate, release id 496084951) с проверкой публичных URL без авторизации (HTTP 200, размеры/SHA256 совпали), локальные копии/`.url` в Downloads и D storage; остаются GOG-проверка владельца 10–15 мин/вердикт, финальные ворота и явное одобрение стабильного релиза/Nexus — NOT DONE |
+| **Итого** | **100** | **81** | **81%** (инженерная оценка; было 68) |
 
 ## Журнал (append-only)
 
@@ -1135,3 +1149,41 @@ DONE). Публичный релиз/Nexus/prerelease не выпускалис�
   `quality/ACCEPTANCE.md`,
   `quality/results/2026-12-24-iteration-19-steam-visible-success-and-owner-waiver.md`,
   workdir `pda_steam_visible2_UE4SS_a1_s3_d1_20261224-144844`.
+
+### 2026-12-24 — Итерация 20: предрелизная сборка 1.2 Alpha 1 для Vortex, GitHub prerelease и публичные URL
+
+- **ID задачи:** `PDA-WI-009` (B7, +2); runtime-код не менялся (`3aca70d`).
+- **Основание:** владелец поручил сделать предрелизную сборку для Vortex для
+  проверки на GOG 10–15 минут и вердикта; это разрешение на test candidate /
+  prerelease, не на стабильный релиз или Nexus.
+- **Сборка:** свежие CI-артефакты `3aca70d` (dispatch 51551851855: ASI id
+  `17753946841` 32 788 Б `6ff0a343…`; UE4SS id `17754152537` 35 005 Б
+  `dac89e2e…`) проверены `verify_native_build.py` — PASS (PE32+ x64,
+  экспорты/импорт, SSP 33/1/2, ядро `790a64ab…` 60 928 Б одинаково в
+  ASI/UE4SS, layout root `Stalker2/` only, `enabled.txt` пустой, тонкий
+  Lua-мост, конфиг по умолчанию). Source ZIP = `git archive` `c1c6eb6`:
+  88 записей, 413 323 Б `ca586b10…`, notices `eb552c81…`; runtime-исходники
+  `3aca70d..HEAD` не изменялись. Ассеты: `PDA-Ready-1.2-Alpha1-ASI-test.zip`
+  (32 788 Б `6ff0a343…`), `PDA-Ready-1.2-Alpha1-UE4SS-test.zip` (35 005 Б
+  `dac89e2e…`), `PDA-Ready-1.2-Alpha1-Source-3aca70d.zip` (413 323 Б
+  `ca586b10…`), `SHA256SUMS.txt` (398 Б `094d5b3f…`), `THIRD_PARTY_NOTICES.md`
+  (1 687 Б `eb552c81…`).
+- **Публикация:** annotated tag `v1.2-alpha1-test-3aca70d` (`12240d2d…` →
+  `c1c6eb6`; tag commit CI 51582767560 success); GitHub Release id
+  `496084951`, `prerelease=true`, `draft=false`, название «PDA Ready 1.2 Alpha 1
+  — TEST CANDIDATE (build 3aca70d) — NOT FINAL RELEASE», RU/EN notes; 5
+  ассетов загружены; все публичные URL проверены без авторизации — HTTP 200,
+  размеры/SHA256 совпали; страница релиза HTTP 200. Ссылка:
+  https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha1-test-3aca70d
+- **Локальные копии:** `C:\Users\РусланПК\Downloads\PDA-Ready-1.2-Alpha1-test-3aca70d\`
+  и `D:\Mods for stalker\ESR-Mods\ExpSystemRanks\releases\PDA-Ready-1.2-Alpha1-test-3aca70d\`
+  (ассеты из публичных URL + README RU/EN + `.url`-ярлыки; SHA256SUMS
+  проверены); папка `PDA-Ready-1.2-Alpha1-2bf5cd2` не изменялась.
+- **Баллы/статус:** +2 B7 (`PDA-WI-009` 1→3/5); итог **81/100 (81%)**; веса
+  не менялись; стадия 3/7, завершены 2/7; B6 20/20. Стабильный релиз и Nexus
+  не публиковались; остаются игровая проверка владельца на GOG 10–15 минут и
+  вердикт, финальные ворота и явное одобрение стабильного релиза/Nexus.
+- **Доказательства:** `quality/TEST_MATRIX.md` OFF-027/OFF-028,
+  `quality/ACCEPTANCE.md`, `quality/WORK_ITEMS.md`, GitHub Release
+  `v1.2-alpha1-test-3aca70d`, локальные/D-копии,
+  `quality/results/2026-12-24-iteration-20-prerelease-v1.2-alpha1-test-3aca70d.md`.

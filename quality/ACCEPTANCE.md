@@ -554,3 +554,43 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
   prerelease не выпускались; закрытие P3/PDAR-001 не является разрешением на
   публикацию. Подробности —
   `quality/results/2026-12-24-iteration-19-steam-visible-success-and-owner-waiver.md`.
+
+## Дополнительное обновление (2026-12-24, итерация 20: предрелизная сборка 1.2 Alpha 1 для Vortex, GitHub prerelease и проверка публичных URL)
+
+- **Основание/область:** владелец поручил сделать предрелизную сборку для
+  Vortex для собственной проверки на GOG 10–15 минут и вынесения вердикта.
+  Это разрешение на **test candidate/prerelease**, не на стабильный релиз или
+  Nexus; стабильный релиз/Nexus не одобрялись и не публиковались.
+- **Сборка/проверка (runtime `3aca70d`):** ассеты собраны из свежескачанных
+  CI-артефактов workflow_dispatch run `51551851855` (ASI artifact `17753946841`
+  32 788 Б `6ff0a343…`; UE4SS artifact `17754152537` 35 005 Б `dac89e2e…`);
+  `verify_native_build.py` PASS на распакованных ассетах (PE32+ x64,
+  экспорты/импорт, SSP 33/1/2, ядро `790a64ab…` 60 928 Б байт-идентично в
+  обеих редакциях, разметка `Stalker2/` only, `enabled.txt` пустой, тонкий
+  Lua-мост, конфиг по умолчанию `AutoShadow=1, ShadowSeconds=3, Diagnostics=0`).
+  Source ZIP = `git archive` коммита `c1c6eb6` (runtime-исходники равны
+  `3aca70d`): 88 записей, 413 323 Б `ca586b10…`, notices `THIRD_PARTY_NOTICES.md`
+  1 687 Б `eb552c81…`, `SHA256SUMS.txt` 398 Б `094d5b3f…`. Runtime-исходники
+  `3aca70d..HEAD` не изменялись.
+- **Публикация:** annotated tag `v1.2-alpha1-test-3aca70d` (`12240d2d…` →
+  `c1c6eb6`); GitHub Release id `496084951`
+  (https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha1-test-3aca70d)
+  — `prerelease=true`, `draft=false`, заголовок «PDA Ready 1.2 Alpha 1 — TEST
+  CANDIDATE (build 3aca70d) — NOT FINAL RELEASE», RU/EN notes; загружены 5
+  ассетов (ASI ZIP, UE4SS ZIP, Source ZIP, `SHA256SUMS.txt`,
+  `THIRD_PARTY_NOTICES.md`). Все 5 публичных URL проверены без авторизации:
+  HTTP 200, размеры и SHA256 совпали; страница релиза HTTP 200.
+- **Локальные копии:** `C:\Users\РусланПК\Downloads\PDA-Ready-1.2-Alpha1-test-3aca70d\`
+  и `D:\Mods for stalker\ESR-Mods\ExpSystemRanks\releases\PDA-Ready-1.2-Alpha1-test-3aca70d\`
+  (5 ассетов + `README.md` RU/EN + `.url`-ярлыки на Release и ассеты;
+  SHA256SUMS проверены); предыдущая папка `PDA-Ready-1.2-Alpha1-2bf5cd2` не
+  изменялась.
+- **Баллы/статус:** +2 B7 (`PDA-WI-009` 1→3/5) за релизную упаковку RU/EN
+  (Vortex ZIP ASI/UE4SS + Source ZIP, notices, SHA256SUMS) и проверенный
+  GitHub prerelease с публичными URL; итог **81/100 (81%)**; веса не менялись;
+  стадия 3/7, завершены 2/7; B7 3/5. **Остаётся:** игровая проверка владельца
+  на GOG 10–15 минут и его вердикт; финальные релизные ворота; явное одобрение
+  стабильного релиза/Nexus. Ограничения/waiver (исходный GOG 101-профиль,
+  негативный REPRO 1.1, полная 16-матрица/производительность/Steam ASI)
+  сохраняются; как измеренные не заявляются. Подробности —
+  `quality/results/2026-12-24-iteration-20-prerelease-v1.2-alpha1-test-3aca70d.md`.

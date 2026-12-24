@@ -50,6 +50,7 @@
   `PDAShadowTest5` / `PDAShadowAbort` в UE4SS-редакции.
 - **Проверено на внутреннем кандидате (dev-SHA `3aca70d`; отдельные
   доказательства на `2bf5cd2`):**
+  - **Доступен тестовый prerelease для Vortex:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha1-test-3aca70d (test candidate, **не** финальный релиз; ассеты ASI/UE4SS ZIP, Source ZIP, `SHA256SUMS.txt`, `THIRD_PARTY_NOTICES.md`; публичные URL проверены без авторизации — HTTP 200, размеры/SHA256 совпали).
   - GOG 2.1.0, скрытый рабочий стол (`2bf5cd2`): полная матрица **16/16**
     комбинаций (`ASI`/`UE4SS` × `AutoShadow=0/1` × `ShadowSeconds=3/5` ×
     `Diagnostics=0/1`), окружения восстановлены;
@@ -83,8 +84,11 @@
     101-модовый профиль не выполнены;
   - ограниченные waiver по остаточным P3 и решения владельца для внутреннего
     Alpha 1.2 не закрывают требования стабильного релиза;
-  - публичный релиз, GitHub prerelease и публикация в Nexus не выполнялись;
-    прогресс 79/100 (79%), стадия 3/7, полностью завершены 2/7, B7 1/5.
+  - стабильный релиз и публикация в Nexus не выполнялись; опубликован только
+    тестовый GitHub prerelease `v1.2-alpha1-test-3aca70d` (test candidate,
+    not final release); прогресс 81/100 (81%), стадия 3/7, полностью
+    завершены 2/7, B7 3/5; ожидается GOG-проверка владельца 10–15 минут и
+    вердикт.
 - Подробные отчёты, SHA256 артефактов и статусы ворот — `quality/ACCEPTANCE.md`,
   `quality/TEST_MATRIX.md`, `quality/WORK_PROGRESS.md`, `quality/WORK_ITEMS.md`,
   `quality/DEFECT_REGISTER.md` и `quality/results/`.
@@ -216,6 +220,7 @@ first open, reducing cold PDA page-load lag.
   edition.
 - **Verified on the internal candidate (dev SHA `3aca70d`; separate evidence
   on `2bf5cd2`):**
+  - **Test-candidate prerelease for Vortex:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha1-test-3aca70d (test candidate, **not** a final release; assets: ASI/UE4SS runtime ZIPs, Source ZIP, `SHA256SUMS.txt`, `THIRD_PARTY_NOTICES.md`; public URLs verified unauthenticated — HTTP 200, sizes/SHA256 match).
   - GOG 2.1.0 hidden desktop (`2bf5cd2`): full **16/16** configuration matrix
     (`ASI`/`UE4SS` × `AutoShadow=0/1` × `ShadowSeconds=3/5` ×
     `Diagnostics=0/1`), environment restored after every run;
@@ -248,8 +253,10 @@ first open, reducing cold PDA page-load lag.
     profile were not completed;
   - the limited P3 waivers and owner decisions for internal Alpha 1.2 do not
     satisfy stable-release requirements;
-  - no public release, GitHub prerelease or Nexus publication has been made;
-    progress is 79/100 (79%), stage 3/7 (2/7 fully complete), B7 1/5.
+  - no stable release or Nexus publication has been made; only the test-candidate
+    GitHub prerelease `v1.2-alpha1-test-3aca70d` is published (not a final
+    release); progress is 81/100 (81%), stage 3/7 (2/7 fully complete), B7 3/5;
+    the owner's 10–15 minute GOG test and verdict are awaited.
 - Detailed reports, artifact SHA256 and gate statuses: `quality/ACCEPTANCE.md`,
   `quality/TEST_MATRIX.md`, `quality/WORK_PROGRESS.md`, `quality/WORK_ITEMS.md`,
   `quality/DEFECT_REGISTER.md`, `quality/results/`.

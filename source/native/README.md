@@ -242,7 +242,7 @@ Lua-мост `PDA_LuaShadowTest3/5`/`PDA_LuaShadowAbort`, импорт
 
 ## Статус
 
-- **Текущий статус (2026-12-24, итерация 19, dev-SHA `3aca70d`):**
+- **Текущий статус (2026-12-24, итерация 20, dev-SHA `3aca70d`):**
   `PDAR-018/019/020` **CLOSED** (финальная дельта-ревизия Muse Ember 1.1
   `173ef9f..3aca70d` PASS WITH CONDITIONS принята владельцем; остаточные
   усиления — ограниченный waiver владельца); `PDAR-011/015/016` CLOSED
@@ -252,9 +252,15 @@ Lua-мост `PDA_LuaShadowTest3/5`/`PDA_LuaShadowAbort`, импорт
   REPRO 1.1 не воспроизводились — остаточный риск). GOG hidden G-108a/b
   PASS, G-108c owner-approved early-stop soak PASS (4496,1 с от ready;
   полные 7200 с не выдержаны). Полная 16-матрица/производительность/Steam
-  ASI на `3aca70d` отдельно не измерялись (owner waiver). Прогресс
-  79/100 (79%), стадия 3/7 (завершены 2/7), B7 1/5; публичный релиз/Nexus/
-  prerelease не выпускались. Доказательства — `quality/`.
+  ASI на `3aca70d` отдельно не измерялись (owner waiver). Подготовлена и
+  опубликована предрелизная тестовая сборка 1.2 Alpha 1 для Vortex —
+  GitHub prerelease `v1.2-alpha1-test-3aca70d` (test candidate, not final
+  release; ASI/UE4SS runtime ZIP, Source ZIP, SHA256SUMS, notices; все 5
+  публичных URL проверены без авторизации — HTTP 200, размер/SHA256
+  совпали; локальные копии/`.url` в Downloads и D storage). Прогресс
+  **81/100 (81%)**, стадия 3/7 (завершены 2/7), B7 3/5; стабильный
+  релиз/Nexus не выпускались; ожидается GOG-проверка владельца 10–15 минут
+  и вердикт. Доказательства — `quality/`.
 - **Сделано:** исходники, сборка в CI (clang/lld), 89 host-проверок,
   65 Lua-проверок (включая отказ на неканонических/traversal-путях
   bootstrap), верификация артефактов, обе редакции (ASI/UE4SS) с общим ядром;
