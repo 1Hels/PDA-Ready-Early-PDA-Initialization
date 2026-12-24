@@ -18,8 +18,10 @@ __chkstk:
   retq
 
 # Self-contained MSVC SSP ABI for freestanding /nodefaultlib DLLs.
-# __security_check_cookie receives the saved cookie in RCX (Win64 fastcall)
-# and fail-fasts via int 0x29 (FAST_FAIL_STACK_COOKIE_CHECK_FAILURE=2) on mismatch.
+# The linker seed is replaced per module by __security_init_cookie at
+# DLL_PROCESS_ATTACH before any protected function runs. __security_check_cookie
+# receives the saved cookie in RCX (Win64 fastcall) and fail-fasts via
+# int 0x29 (FAST_FAIL_STACK_COOKIE_CHECK_FAILURE=2) on mismatch.
 .data
 .p2align 3
 .globl __security_cookie

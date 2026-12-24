@@ -2144,8 +2144,13 @@ __declspec(dllexport) int PDA_StartWithEdition(unsigned edition) {
 __declspec(dllexport) int PDA_Status(void) { return (int)atom_load_long(&core_status); }
 __declspec(dllexport) int PDA_Start(void) { return PDA_StartWithEdition(1); }
 
+extern void __security_init_cookie(void);
+__attribute__((no_stack_protector))
 int DllMain(H m, D reason, void* r) {
     (void)r;
-    if (reason == 1) core_module = m;
+    if (reason == 1) {
+        __security_init_cookie();
+        core_module = m;
+    }
     return 1;
 }

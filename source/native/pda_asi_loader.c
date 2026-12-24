@@ -39,9 +39,12 @@ static D launch(void* unused) {
     return 1;
 }
 
+extern void __security_init_cookie(void);
+__attribute__((no_stack_protector))
 int DllMain(H module, D reason, void* reserved) {
     (void)module; (void)reserved;
     if (reason == 1) {
+        __security_init_cookie();
         H t = CreateThread(0, 0, launch, 0, 0, 0);
         if (t) (void)CloseHandle(t);
         else append_log("PDA_BOOTSTRAP_FAILURE ASI LAUNCH_THREAD\r\n", 44);

@@ -20,25 +20,29 @@ done
 
 clang $CFLAGS -c pda_policy.c -o "$WORK/pda_policy.obj"
 clang $CFLAGS -c pda_core.c -o "$WORK/pda_core.obj"
+clang $CFLAGS -fno-stack-protector -c pda_security.c -o "$WORK/pda_security.obj"
+clang $CFLAGS -S pda_core.c -o "$WORK/pda_core.s"
+grep -q '__security_cookie' "$WORK/pda_core.s"
+grep -q '__security_check_cookie' "$WORK/pda_core.s"
 clang -target x86_64-pc-windows-msvc -c win_support.s -o "$WORK/win_support.obj"
 
 mkdir -p "$OUT/win64"
 rm -f "$OUT/win64/PDANativeCore.dll" "$OUT/win64/PDAReadyASI.asi" "$OUT/win64/PDABootstrap.dll"
 lld-link /dll /Brepro /entry:DllMain /nodefaultlib /machine:x64 /dynamicbase /nxcompat \
     "/out:$OUT/win64/PDANativeCore.dll" \
-    "$WORK/pda_core.obj" "$WORK/pda_policy.obj" "$WORK/win_support.obj" \
+    "$WORK/pda_core.obj" "$WORK/pda_policy.obj" "$WORK/pda_security.obj" "$WORK/win_support.obj" \
     "$WORK/kernel32.lib" "$WORK/user32.lib" "$WORK/ntdll.lib"
 
 clang $CFLAGS -c pda_asi_loader.c -o "$WORK/asi_loader.obj"
 lld-link /dll /Brepro /entry:DllMain /nodefaultlib /machine:x64 /dynamicbase /nxcompat \
     "/out:$OUT/win64/PDAReadyASI.asi" \
-    "$WORK/asi_loader.obj" "$WORK/win_support.obj" \
+    "$WORK/asi_loader.obj" "$WORK/pda_security.obj" "$WORK/win_support.obj" \
     "$WORK/PDANativeCore.lib" "$WORK/kernel32.lib" "$WORK/ntdll.lib"
 
 clang $CFLAGS -c pda_ue4ss_loader.c -o "$WORK/ue4ss_loader.obj"
 lld-link /dll /Brepro /entry:DllMain /nodefaultlib /machine:x64 /dynamicbase /nxcompat \
     "/out:$OUT/win64/PDABootstrap.dll" \
-    "$WORK/ue4ss_loader.obj" "$WORK/win_support.obj" "$WORK/kernel32.lib" "$WORK/ntdll.lib"
+    "$WORK/ue4ss_loader.obj" "$WORK/pda_security.obj" "$WORK/win_support.obj" "$WORK/kernel32.lib" "$WORK/ntdll.lib"
 
 STAGE_ASI="$OUT/stage-asi"
 STAGE_UE4SS="$OUT/stage-ue4ss"

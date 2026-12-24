@@ -71,7 +71,10 @@ bad_path:
     return 0;
 }
 
+extern void __security_init_cookie(void);
+__attribute__((no_stack_protector))
 int DllMain(H module, D reason, void* reserved) {
     (void)module; (void)reason; (void)reserved;
+    if (reason == 1) __security_init_cookie();
     return 1;
 }

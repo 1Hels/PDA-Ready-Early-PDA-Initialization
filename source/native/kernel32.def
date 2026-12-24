@@ -6,6 +6,7 @@ EXPORTS
  GetCurrentProcess
  GetCurrentProcessId
  GetCurrentThreadId
+ QueryPerformanceCounter
  ReadProcessMemory
  WriteProcessMemory
  CreateFileW
