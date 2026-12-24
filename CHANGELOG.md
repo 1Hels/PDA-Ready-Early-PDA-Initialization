@@ -49,16 +49,17 @@
 
 - **Не стабильный релиз:** 1.2 Alpha 1 — внутренний/тестовый кандидат;
   стабильный релиз и публикация в Nexus не выполнялись. Первый тестовый
-  prerelease `v1.2-alpha1-test-3aca70d` заменён исправленным
-  **`v1.2-alpha1-test2-3aca70d`** (test candidate, not final release):
-  https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha1-test2-3aca70d
-  — в UE4SS/ASI ZIP добавлен пустой `VortexComboMarker.pak` для корректного
-  combo-развёртывания Vortex (PDAR-021: в первом ZIP Vortex выбирал
-  scripts-установщик и не разворачивал `PDANativeCore.dll`). Прогресс
-  79/100 (79%), стадия 3/7, завершены 2/7; B7 1/5 (2 балла B7 за
-  упаковку/prerelease приостановлены до подтверждения исправленной установки
-  владельцем); ожидается повторная GOG-проверка владельца 10–15 минут и
-  вердикт.
+  prerelease `v1.2-alpha1-test-3aca70d` и test2 заменены исправленным
+  **`v1.2-alpha1-test3-3aca70d`** (test candidate, not final release):
+  https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha1-test3-3aca70d
+  — в UE4SS/ASI ZIP добавлен пустой уникальный combo-маркер
+  `PDAReadyComboMarker.pak` для корректного combo-развёртывания Vortex без
+  конфликта с ESR-ZoneRanking-Bridge (PDAR-021: в test1 ZIP Vortex выбирал
+  scripts-установщик и не разворачивал `PDANativeCore.dll`; в test2 маркер
+  `VortexComboMarker.pak` совпадал с ESR Bridge). Прогресс 79/100 (79%),
+  стадия 3/7, завершены 2/7; B7 1/5 (2 балла B7 за упаковку/prerelease
+  приостановлены до подтверждения исправленной установки владельцем);
+  ожидается повторная GOG-проверка владельца 10–15 минут и вердикт.
 - **Проверено:** GOG 2.1.0 hidden-desktop — полная матрица 16/16 на `2bf5cd2`;
   полный локальный 13-модовый профиль: 2ч+ soak на `2bf5cd2` (7200,2 с) и
   owner-approved early-stop soak на `3aca70d` (4496,1 с от ready без

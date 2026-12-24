@@ -8,7 +8,8 @@ the extension falls back to the `scripts` installer and copies only the
 `Scripts` subtree, dropping `PDANativeCore.dll` (PDAR-021).
 
 This tool takes staged directories produced by CI/build.sh, validates the exact
-runtime layout, adds an empty `Stalker2/Binaries/Win64/VortexComboMarker.pak`
+runtime layout, adds an empty `Stalker2/Binaries/Win64/PDAReadyComboMarker.pak`
+(unique mod-specific filename to avoid file conflicts with other combo mods)
 marker and writes deterministic ZIPs with explicit directory entries so both
 editions install correctly through Vortex (targetPath = game root).
 """
@@ -21,7 +22,7 @@ import zipfile
 from pathlib import Path
 
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
-MARKER = "Stalker2/Binaries/Win64/VortexComboMarker.pak"
+MARKER = "Stalker2/Binaries/Win64/PDAReadyComboMarker.pak"
 ASI_FILES = [
     "Stalker2/Binaries/Win64/PDANativeCore.dll",
     "Stalker2/Binaries/Win64/PDAReadyASI.asi",
@@ -109,7 +110,7 @@ def main() -> int:
     ap.add_argument("--ue4ss-stage", required=True, help="staged UE4SS root containing Stalker2/")
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--version", default="1.2-Alpha1")
-    ap.add_argument("--label", default="test2")
+    ap.add_argument("--label", default="test3")
     args = ap.parse_args()
     asi_files = read_stage(Path(args.asi_stage), ASI_FILES)
     ue_files = read_stage(Path(args.ue4ss_stage), UE4SS_FILES)

@@ -211,12 +211,14 @@ target. После разрешения ядро проверяет layout GUObj
 ## Сборка и проверки
 
 **Vortex-упаковка:** для установки через Vortex оба runtime-ZIP должны
-содержать пустой combo-маркер `Stalker2/Binaries/Win64/VortexComboMarker.pak`
-и явные directory entries: тогда установщик Vortex выбирает
-`stalker2heartofchornobyl-ue4sscombo` (targetPath = корень игры) и сохраняет
-все файлы `Stalker2/...`. Без `.pak`-маркера Vortex выбирает
-`stalker2heartofchornobyl-scripts`, копирует только `Scripts` и теряет
-`PDANativeCore.dll` (PDAR-021). Упаковка выполняется
+содержать пустой combo-маркер с уникальным именем мода
+`Stalker2/Binaries/Win64/PDAReadyComboMarker.pak` и явные directory entries:
+тогда установщик Vortex выбирает `stalker2heartofchornobyl-ue4sscombo`
+(targetPath = корень игры) и сохраняет все файлы `Stalker2/...`. Уникальное
+имя (не общий `VortexComboMarker.pak`) исключает безобидный конфликт с другими
+combo-модами (например, ESR-ZoneRanking-Bridge). Без `.pak`-маркера Vortex
+выбирает `stalker2heartofchornobyl-scripts`, копирует только `Scripts` и
+теряет `PDANativeCore.dll` (PDAR-021). Упаковка выполняется
 `python tools/package_native_vortex.py --asi-stage ... --ue4ss-stage ... --out-dir ...`
 (маркер 0 байт, игрой не используется; runtime-файлы/хэши не меняются).
 
@@ -263,12 +265,14 @@ Lua-мост `PDA_LuaShadowTest3/5`/`PDA_LuaShadowAbort`, импорт
   PASS, G-108c owner-approved early-stop soak PASS (4496,1 с от ready;
   полные 7200 с не выдержаны). Полная 16-матрица/производительность/Steam
   ASI на `3aca70d` отдельно не измерялись (owner waiver). Первый тестовый
-  prerelease `v1.2-alpha1-test-3aca70d` заменён исправленным
-  `v1.2-alpha1-test2-3aca70d` (test candidate, not final release):
-  https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha1-test2-3aca70d
-  — в runtime ZIP добавлен пустой `Stalker2/Binaries/Win64/VortexComboMarker.pak`
-  для combo-установщика Vortex; PDAR-021 (первый ZIP устанавливался как
-  scripts и терял `PDANativeCore.dll`) исправлен в упаковке, требуется
+  prerelease `v1.2-alpha1-test-3aca70d` и test2 заменены исправленным
+  `v1.2-alpha1-test3-3aca70d` (test candidate, not final release):
+  https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha1-test3-3aca70d
+  — в runtime ZIP добавлен пустой уникальный combo-маркер
+  `Stalker2/Binaries/Win64/PDAReadyComboMarker.pak` для combo-установщика
+  Vortex без конфликта с ESR-ZoneRanking-Bridge; PDAR-021 (test1 ZIP
+  устанавливался как scripts и терял `PDANativeCore.dll`; в test2 общий
+  `VortexComboMarker.pak` давал конфликт) исправлен в упаковке, требуется
   подтверждение владельцем в GOG. Прогресс **79/100 (79%)**, стадия 3/7
   (завершены 2/7), B7 1/5 (2 балла B7 за упаковку/prerelease приостановлены
   до подтверждения исправленной установки); стабильный релиз/Nexus не
