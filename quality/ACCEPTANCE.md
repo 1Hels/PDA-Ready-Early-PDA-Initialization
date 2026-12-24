@@ -255,3 +255,35 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
   матрица/Steam soak — NOT RUN/BLOCKED; публичный релиз/Nexus/prerelease не
   одобрялись и не публиковались. Подробности —
   `quality/results/2026-12-24-iteration-11-d04-owner-acceptance-waivers-and-ci-hardening.md`.
+
+## Дополнительное обновление (2026-12-24, G-106p и документация RU/EN)
+
+- **G-106p — PASS длительного пост-простойного контроля (900,4 с):** GOG
+  2.1.0 hidden-desktop, UE4SS 3.0.1, `2bf5cd2`, полный локальный 13-модовый
+  профиль + `PDALifecycleProbe`, `AutoShadow=0, ShadowSeconds=3,
+  Diagnostics=1`, 2 цикла до + 900,4 с простоя + 2 цикла после (workdir
+  `pda_diagidle_UE4SS_a0_s3_d1_20261224-100505`): `Phase=completed`,
+  1145,1 с (от ready 1120,0 с); после простоя тот же экземпляр
+  `406818:143213` открыт (`OPEN` t_s=1090) и закрыт (`CLOSE` 1098, повторно
+  `OPEN` 1111/`CLOSE` 1120); `NEW=1`, `GONE=0`, `PDA_DIAG_VIEW OPEN/CLOSE`
+  5/5, `post_context_stable=true` (`live=1 stable=239`), `PDA_DIAG` 223,
+  215 CSV-сэмплов, 0 ошибок Lua/AOB/CrashContext, `other_stalker_seen=false`;
+  окружение восстановлено (`*Restored=true`, `RuntimeClean=true`,
+  `Leftovers=[]`, `CleanupErrors=[]`, `GameAlive=false`). Остаток G-106c по
+  закрытию/контексту закрыт. Неудачные harness-попытки (`…095129`,
+  `…095537`, `…100003`) остановлены до зондов (неверный wake/порог UI), не
+  зачтены, окружение восстановлено. Баллы не начислялись.
+- **Документация RU/EN:** обновлены `README.md` (текущий статус 1.2 Alpha 1
+  для обеих редакций, установка, конфиги, логи, ограничения),
+  `CHANGELOG.md` (статус внутреннего кандидата) и `docs/TESTING.md`
+  (двухредакционная установка, TurnQueue v2, логи `PDAReady.log`); docs-коммит
+  `554a934` CI push
+  [51529831323](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51529831323)
+  — success. Баллы не менялись.
+- **Взвешенный прогресс остаётся 78/100 (78%)**; веса не менялись; стадия 3/7,
+  полностью завершены 2/7. Остаются: `PDAR-001` **OPEN/P1** (101-модовый профиль
+  ESR-076 и собственный REPRO/root cause 1.1), релизная упаковка/документация
+  prerelease и явное одобрение владельца (B7 1/5), Steam hidden/101/полная
+  матрица/Steam soak — NOT RUN/BLOCKED. Публичный релиз/Nexus/prerelease не
+  одобрялись и не публиковались. Подробности —
+  `quality/results/2026-12-24-iteration-12-docs-and-long-idle-close.md`.

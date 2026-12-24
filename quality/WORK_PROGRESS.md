@@ -761,3 +761,39 @@ D04 не начислен до принятия владельцем; 1 балл
   матрица/Steam soak — NOT RUN/BLOCKED; публичный релиз/Issue закрытие не
   выполнялись. Отчёт:
   `quality/results/2026-12-24-iteration-11-d04-owner-acceptance-waivers-and-ci-hardening.md`.
+
+### 2026-12-24 — Итерация 12: документация RU/EN и G-106p (900 с простоя, закрытие остатка G-106c)
+
+- **ID задач:** `PDA-WI-009` (документация RU/EN; без изменения баллов),
+  `PDA-WI-008b` (дополнительное доказательство G-106p, без баллов).
+- **G-106p — PASS** (GOG 2.1.0 hidden-desktop, UE4SS 3.0.1, `2bf5cd2`,
+  полный локальный 13-модовый профиль + `PDALifecycleProbe`,
+  `AutoShadow=0, ShadowSeconds=3, Diagnostics=1`, 2 цикла до + 900,4 с
+  простоя + 2 цикла после; workdir
+  `pda_diagidle_UE4SS_a0_s3_d1_20261224-100505`):
+  - `Phase=completed`, 1145,1 с (от ready 1120,0 с), мир загружен, wake-раундов
+    8, UI_READY от ready 126,2 с;
+  - после 900,4 с простоя тот же экземпляр `406818:143213` открыт (`OPEN`
+    t_s=1090) и закрыт (`CLOSE` 1098; повторно `OPEN` 1111/`CLOSE` 1120);
+    `NEW=1`, `GONE=0`, `PDA_DIAG_VIEW OPEN/CLOSE=5/5`,
+    `post_context_stable=true` (последний `PDA_DIAG state=0 scan=1 live=1
+    stable=239`);
+  - `PDA_DIAG` 223, 215 CSV-сэмплов, 0 ошибок Lua/AOB/CrashContext,
+    `other_stalker_seen=false`; окружение восстановлено (`*Restored=true`,
+    `PdaLogRemoved=true`, `RuntimeClean=true`, `Leftovers=[]`,
+    `CleanupErrors=[]`, `GameAlive=false`);
+  - остаток G-106c по пост-простойному закрытию/контексту закрыт; неудачные
+    попытки harness (`…095129`, `…095537`, `…100003`) остановлены до зондов
+    из-за неверного wake/порога UI, не зачтены, окружение восстановлено.
+- **Документация RU/EN:** обновлены `README.md`, `CHANGELOG.md`,
+  `docs/TESTING.md` под текущий статус внутреннего кандидата 1.2 Alpha 1
+  (обе редакции ASI/UE4SS, установка, конфиги, `PDAReady.log`, ограничения,
+  D04-решение); docs-коммит `554a934` CI push
+  [51529831323](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51529831323)
+  — success.
+- **Баллы:** без изменений — **78/100 (78%)**; веса не менялись; стадия 3/7,
+  полностью завершены 2/7. `PDAR-001` остаётся **OPEN/P1**; B7 1/5; релизные
+  ворота, prerelease и явное одобрение владельца впереди; публичный
+  релиз/Nexus/prerelease не выполнялись.
+- **Доказательства:** `quality/TEST_MATRIX.md` G-106p, `quality/DEFECT_REGISTER.md`
+  наблюдение G-106p, `quality/results/2026-12-24-iteration-12-docs-and-long-idle-close.md`.
