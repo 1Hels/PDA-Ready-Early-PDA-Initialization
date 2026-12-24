@@ -5,7 +5,7 @@
 `BLOCKED`/`NOT RUN`/`SKIPPED` не засчитываются как `PASS`. Зелёный повтор без
 нового результата не повышает процент.
 
-**Дата:** 2026-12-24 (итерация 11)
+**Дата:** 2026-12-24 (итерация 13)
 **Репозиторий:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization
 **Ветки:** `main` — базовая фиксация/отчётность (`b12c729`); `dev/1.2` — рабочая
 ветка, проверенный runtime-код **`2bf5cd2b0abbbd0d8ce8e51f9be71eb4ded95d1d`**
@@ -797,3 +797,67 @@ D04 не начислен до принятия владельцем; 1 балл
   релиз/Nexus/prerelease не выполнялись.
 - **Доказательства:** `quality/TEST_MATRIX.md` G-106p, `quality/DEFECT_REGISTER.md`
   наблюдение G-106p, `quality/results/2026-12-24-iteration-12-docs-and-long-idle-close.md`.
+
+### 2026-12-24 — Итерация 13: исправление остаточных P3 D04 в исходниках нового dev-SHA
+
+- **ID задач:** `PDA-WI-009` (B7; D04-остаток `PDAR-011/015/016`, без новых
+  баллов), `PDA-WI-007b` (B5; Lua/host-проверки, без новых баллов).
+- **Новый dev-SHA:** **`173ef9fb3a48edf0baf119f88a006dbf49e0a79b`** (коммиты
+  `994e4a5` — логи и Lua, `a9b7de7` — stack protector, `173ef9f` — случайная
+  cookie на модуль). Это **dev-исходники**, а не замена проверенного
+  runtime-артефакта `2bf5cd2`; его SHA256, артефакты и игровые
+  доказательства не менялись.
+- **Что исправлено:**
+  - **PDAR-015:** логирование собирает строку в per-thread слоте (16×1024 Б)
+    и пишет завершённую строку одним `WriteFile` под `log_lock`; фрагменты
+    worker/game/loader-потоков не могут перемешиваться, лок не удерживается
+    между call-site'ами; `names_ok` уже атомарный в `2bf5cd2`.
+  - **PDAR-016:** `ue4ss_main.lua` принимает только каноническую раскладку
+    `...\ue4ss\Mods\<mod>\Scripts` (для absolute source и
+    `package.searchpath`), отклоняет любые `..`-компоненты и неканонические
+    пути, traversal-fallback удалён, голое имя DLL невозможно; добавлены 4
+    negative Lua-проверки вместо 2 fallback-проверок (**65 Lua passed,
+    0 failed** в CI).
+  - **PDAR-011:** включён `-fstack-protector-strong`; `win_support.s`
+    предоставляет self-contained `__security_cookie` и
+    `__security_check_cookie` (Win64 fastcall, fail-fast `int 0x29` с кодом 2
+    при несовпадении); `pda_security.c` инициализирует случайную cookie
+    каждого модуля при `DLL_PROCESS_ATTACH` (время/pid/tid/QPC/стек/адрес,
+    mixing); `DllMain` всех DLL помечен `no_stack_protector`, файл
+    инициализации собирается с `-fno-stack-protector`; `build.sh` проверяет
+    по ассемблеру `pda_core.c`, что clang вставил обращения к cookie/check.
+- **CI/артефакты:**
+  - push 51540573270 (`994e4a5`), 51541002104 (`a9b7de7`), 51541357061
+    (`173ef9f`) — success; dispatch 51541657978 (`173ef9f`) — success;
+  - на `173ef9f`: **89 host, 65 Lua, `NATIVE BUILD OK`,
+    `NATIVE BUILD VERIFY: PASS`**; Offline verify/package/hygiene — success;
+  - Actions artifacts: ASI 33 107 Б SHA256
+    `d96775feebc0a29e7bf4fea4ff0874627edc682843c301fbe36b9b6d43877916`
+    (artifact 17749668562), UE4SS 35 208 Б SHA256
+    `9707a6c6180b4be3d7feb5cc0025d66d9e4fb5a9af2e3b65afd9d156319df882`
+    (artifact 17750075910), корень `Stalker2/`;
+  - stage: `PDANativeCore.dll` 61 440 Б
+    `53e20d4ae53c4a42ea06a6051963e21b7d95bfa5bd532036f03317425b519d14`
+    (одинаков в ASI/UE4SS), `PDAReadyASI.asi` 4 096 Б
+    `f2aa6ea0bc6a9b14fabd08113ba0a8620f535184ae81bca8d62f80d3e46caa70`,
+    `PDABootstrap.dll` 4 608 Б
+    `f1f1ea849c1e61e229aa79b37ee634296d703aed812673ba9618ff2bdcfc84a3`,
+    `main.lua` 3 714 Б
+    `3f447e48254a9c0b625aa0f8fe366ecd93fae029efa5921079172c844b91fb02`.
+- **Windows host-load smoke (не игра):** изолированные временные копии
+  артефактов `173ef9f`, Python 3.15 ctypes: ядро загрузилось, статус
+  `0→1→3` (fail-closed вне игры), `PDAReady.log` с 3 стартовыми строками;
+  `PDAReadyASI.asi` — `PDA_ADAPTER=ASI`, worker/лог, процесс жив;
+  `PDABootstrap.dll` загрузился; событий Application Error/WER для python
+  нет; игра/сохранения/логи игры не затрагивались. Это только host-load
+  проверка, не GAME-PASS.
+- **Баллы:** без изменений — **78/100 (78%)**; веса не менялись; стадия 3/7,
+  полностью завершены 2/7. `PDAR-011/015/016` — **FIXED-SOURCE; HOST-PASS;
+  не CLOSED** до независимой D04-дельта-ревизии нового SHA и игровой
+  проверки. `PDAR-001` остаётся **OPEN/P1** (101-модовый профиль ESR-076,
+  собственный REPRO/root cause 1.1); B7 1/5; релизная упаковка/prerelease/
+  явное одобрение владельца — впереди; публичный релиз/Nexus/prerelease не
+  выполнялись.
+- **Доказательства:** `quality/DEFECT_REGISTER.md` (обновление итерации 13),
+  `quality/TEST_MATRIX.md` OFF-023/OFF-024, `quality/results/2026-12-24-iteration-13-d04-p3-source-fixes.md`,
+  CI 51541357061/51541657978, `source/native/README.md`.

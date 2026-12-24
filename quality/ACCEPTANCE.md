@@ -287,3 +287,38 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
   матрица/Steam soak — NOT RUN/BLOCKED. Публичный релиз/Nexus/prerelease не
   одобрялись и не публиковались. Подробности —
   `quality/results/2026-12-24-iteration-12-docs-and-long-idle-close.md`.
+
+## Дополнительное обновление (2026-12-24, итерация 13: D04-остаток P3 исправлен в исходниках нового dev-SHA)
+
+- **Новый dev-SHA `173ef9fb3a48edf0baf119f88a006dbf49e0a79b`** (коммиты
+  `994e4a5` → `a9b7de7` → `173ef9f`): `PDAR-015` — построчная атомарная
+  запись лога (per-thread буфер + один `WriteFile` под `log_lock`);
+  `PDAR-016` — Lua fallback принимает только каноническую раскладку
+  `...\ue4ss\Mods\<mod>\Scripts`, отклоняет неканонические пути и компоненты
+  `..`, traversal-ветка удалена, 4 negative Lua-проверки; `PDAR-011` —
+  `-fstack-protector-strong`, self-contained `__security_cookie`/
+  `__security_check_cookie` (fail-fast `int 0x29`), случайная cookie на модуль
+  при `DLL_PROCESS_ATTACH`, `DllMain` с `no_stack_protector`, проверка
+  вставки SSP в `build.sh`.
+- **CI:** push-раны 51540573270, 51541002104, 51541357061 — success;
+  dispatch 51541657978 на `173ef9f` — success (Offline verify, Native
+  build/verify, Package); на `173ef9f` **89 host, 65 Lua passed, 0 failed,
+  `NATIVE BUILD VERIFY: PASS`**; артефакты ASI 33 107 Б
+  `d96775fe…`, UE4SS 35 208 Б `9707a6c6…`, корень `Stalker2/`; stage
+  `PDANativeCore.dll` 61 440 Б `53e20d4a…` одинаков в обеих редакциях.
+- **Windows host-load smoke (не игра):** изолированные временные копии
+  артефакта `173ef9f`, Python 3.15 ctypes: `PDANativeCore.dll` загружается,
+  `PDA_Status()=0`, `PDA_StartWithEdition(2)=1`, затем статус `3`
+  (честный fail-closed вне игры), `PDAReady.log` содержит 3 стартовые
+  строки; `PDAReadyASI.asi` загружается и пишет `PDA_ADAPTER=ASI`;
+  `PDABootstrap.dll` загружается; событий Application Error/WER для python
+  нет. Это не заменяет игровые ворота.
+- **Статусы:** `PDAR-011`, `PDAR-015`, `PDAR-016` — **FIXED-SOURCE;
+  HOST-PASS (CI + host-load); не CLOSED** до независимой D04-дельта-ревизии
+  нового SHA и реальной игровой проверки. `PDAR-001` остаётся **OPEN/P1**;
+  исходный 101-модовый профиль ESR-076, Steam hidden/101/полная матрица/
+  Steam soak — NOT RUN/BLOCKED; стабильный релиз/Nexus/prerelease не
+  одобрялись и не публиковались.
+- **Взвешенный прогресс: 78/100 (78%) — без изменения**; веса не менялись;
+  стадия 3/7, полностью завершены 2/7; `2bf5cd2` и его игровые доказательства
+  не менялись. Подробности — `quality/results/2026-12-24-iteration-13-d04-p3-source-fixes.md`.

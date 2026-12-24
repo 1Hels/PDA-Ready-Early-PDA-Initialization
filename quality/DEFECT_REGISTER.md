@@ -235,8 +235,43 @@ CI-раны `51526577188` и `51526891493` (подбор точной верси
 
 ---
 
+## Обновление 2026-12-24 (итерация 13): остаточные P3 D04 исправлены в исходниках (новый dev-SHA)
+
+Новый dev-SHA **`173ef9fb3a48edf0baf119f88a006dbf49e0a79b`** (коммиты
+`994e4a5d5a4994c3176fb946be76f0000d73a8c9`,
+`a9b7de79a567752c6683150db44bc10fefc3dfdf`, `173ef9f`). Он **не заменяет**
+проверенный игровой артефакт `2bf5cd2`: его игровые доказательства остаются
+привязанными к `2bf5cd2`; новый SHA — только dev-исходники/внутренний
+CI-артефакт. Пункты ниже **не закрыты (не CLOSED)**: требуется независимая
+D04-дельта-ревизия нового SHA и реальная игровая проверка; публичный
+релиз/Nexus/prerelease не выпускались.
+
+| ID | D04 | Severity | Статус после исправлений | Доказательство |
+|---|---|---|---|---|
+| PDAR-011 | D04-09 | P3 | **FIXED-SOURCE; HOST-PASS (CI + Windows load smoke); не CLOSED** | `a9b7de7`/`173ef9f`: `-fstack-protector-strong`, self-contained `__security_cookie`/`__security_check_cookie` (Win64 fastcall, fail-fast `int 0x29` при несовпадении), случайная cookie на модуль при `DLL_PROCESS_ATTACH` (`pda_security.c`), `DllMain` с `no_stack_protector`; `build.sh` проверяет вставку SSP в `pda_core.c`. CI push 51541002104/51541357061 и dispatch 51541657978 success; Windows host-load smoke `173ef9f` без падений (см. `quality/TEST_MATRIX.md` OFF-023/024) |
+| PDAR-015 | D04-05 / N-03 | P3 | **FIXED-SOURCE; HOST-PASS (CI + Windows load smoke); не CLOSED** | `994e4a5`: построчная сборка лога в per-thread слотах (16×1024 Б) без удержания лока на фрагментах; завершённая строка пишется одним `WriteFile` под `log_lock`; переполнение не даёт частичной записи под локом. `names_ok` уже атомарный в `2bf5cd2`. CI 51540573270/51541357061 success; host-load smoke `173ef9f`: 3 стартовые строки в `PDAReady.log` корректны (см. OFF-023/024) |
+| PDAR-016 | D04-08 / дельта | P3 | **FIXED-SOURCE; HOST-PASS (65 Lua CI); не CLOSED** | `994e4a5`: `ue4ss_main.lua` принимает только каноническую раскладку `...\ue4ss\Mods\<mod>\Scripts` (и для direct source, и для `package.searchpath`), отклоняет неканонические пути и любые компоненты `..`, traversal-ветка удалена, голое имя DLL не используется; 2 Lua-проверки fallback заменены на 4 negative-проверки (неканонический путь, traversal в канонически выглядящем префиксе, сообщения об отказе). CI 51540573270/51541357061: **65 Lua passed, 0 failed** (см. OFF-023) |
+
+### 2026-12-24 (итерация 13) — дополнительно к статусам выше
+
+- **PDAR-011** остаётся открытым до независимой проверки реализации SSP и
+  повторного подтверждения/исправления; прежний ограниченный waiver владельца
+  распространялся только на `2bf5cd2`/Alpha 1.2 и не переносится автоматически
+  на `173ef9f`. Дополнительно в `173ef9f` сохранены пины GitHub Actions по SHA и
+  точные версии apt-пакетов из `c2625d1`.
+- **PDAR-015** и **PDAR-016** имеют новые исходники/тесты и зелёный CI, но
+  закрытие возможно только после независимой дельта-ревизии D04 и, для
+  игрового статуса, проверки нового SHA в GOG/Steam; `2bf5cd2` не менялся.
+- **PDAR-001** остаётся **OPEN/P1**: исходный 101-модовый профиль ESR-076,
+  собственный REPRO 1.1/root cause и Steam-скрининг не выполнены; новые
+  source-исправления не закрывают PDAR-001. Баллы не начислялись
+  (**78/100 (78%)** без изменения).
+
+---
+
 ## История изменений реестра
 
+- 2026-12-24 (итерация 13): в исходниках нового dev-SHA `173ef9f` исправлены остаточные P3 D04 — `PDAR-015` (построчная атомарная запись лога через per-thread буфер и один `WriteFile` под `log_lock`), `PDAR-016` (канонический Lua-путь, удаление traversal-fallback, 4 negative Lua-проверки, 65 Lua CI PASS), `PDAR-011` (`-fstack-protector-strong`, self-contained canary, случайная cookie на модуль, проверка SSP в сборке). CI push 51541357061 и dispatch 51541657978 success; Windows host-load smoke `173ef9f` без падений. Статусы — FIXED-SOURCE/HOST-PASS, **не CLOSED** до независимой D04-дельта-ревизии и игровой проверки нового SHA; `2bf5cd2` и его доказательства не менялись, баллы прежние (78/100).
 - 2026-12-23 (итерация 8): PDAR-017 переведён в **CLOSED** после G-106h: в реальном UE4SS 3.0.1 на `2bf5cd2` через мост выполнены `PDAShadowTest` и `PDAShadowAbort` (`PDATestOut.txt`: `DONE ... ok=true|err=nil`), ядро зафиксировало `SHADOW_REFUSE controller_used`/`SHADOW_ABORT_IDLE`; fail-before (`a626406`) и pass-after (`2bf5cd2`) сохранены, Issue #3 закрыт. Добавлены наблюдения G-106g (ошибка старого harness без wake до prewarm, не продукт) и G-202d (видимый Steam с корректным `-UserDir`: ядро/reflection/context/prewarm и мост подтверждены, но `AutoShadow` сработал на титульном экране до ввода и корректно завершился `PDA_SHADOW_DEFER hud_not_ready`→`PDA_SHADOW_TIMEOUT`; после нажатия клавиши мир/HUD загрузились, но автопопытка уже была израсходована; окружение восстановлено 219/219). Баллы D04 не начислены (74/100 без изменения).
 - 2026-12-23 (итерация 8): по повторным ревизиям D04 (Muse Ember 1.1) обновлены статусы PDAR-003…PDAR-012 (FIXED/PARTIAL, без окончательного CLOSED до принятия владельцем); зарегистрированы PDAR-013 (N-01, FIXED `2bf5cd2`), PDAR-014 (N-02, FIXED `2bf5cd2`), PDAR-015 (N-03/лог-лок, OPEN P3), PDAR-016 (traversal-ветка Lua fallback, OPEN P3), PDAR-017 (реальный регресс Lua-моста UE4SS, FIXED-SOURCE `2bf5cd2` + GAME-мост G-106e, Issue #3). Баллы D04 не начислены (74/100 без изменения).
 

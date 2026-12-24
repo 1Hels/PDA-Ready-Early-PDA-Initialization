@@ -177,11 +177,18 @@ target. После разрешения ядро проверяет layout GUObj
   глобальных слотов; защита страницы проверяется после восстановления.
 - Путь конфига проверяется на вместимость с NUL до копирования
   (`PDA_CONFIG_PATH_REJECT` при переполнении).
-- `ue4ss_main.lua` загружает ядро только по абсолютному script-relative пути
-  (Win64); если UE4SS передаёт логический путь, путь к `PDANativeCore.dll`
-  выводится из `package.searchpath("PDABootstrap", package.cpath)`
-  (`...\Scripts\PDABootstrap.dll` → `Win64\PDANativeCore.dll`); при неожиданном
-  расположении мост отказывается от загрузки голого имени DLL.
+- Логирование атомарно по строкам: каждый пишущий поток собирает фрагменты
+  строки в собственном слоте буфера, а завершённая строка пишется одним
+  `WriteFile` под `log_lock`; фрагменты worker/game/loader-потоков не могут
+  перемешиваться между строками. Буфер ограничен; переполнение не приводит к
+  частичной записи строки под локом.
+- `ue4ss_main.lua` загружает ядро только из канонической раскладки
+  `...\ue4ss\Mods\<mod>\Scripts\main.lua` → `Win64\PDANativeCore.dll`; если
+  UE4SS передаёт логический путь, путь выводится из
+  `package.searchpath("PDABootstrap", package.cpath)` и принимается только
+  каноническая раскладка `...\ue4ss\Mods\<mod>\Scripts\PDABootstrap.dll`.
+  Нерегулярные пути и любые компоненты `..` отклоняются без загрузки; к голому
+  имени DLL мост не откатывается.
 - Все ответы команд и диагностика пишутся в `PDAReady.log` (не в игровую
   консоль); факт регистрации/ошибки моста видны в `UE4SS.log` как
   `[PDA] Native console command bridged: ...`.
@@ -205,11 +212,16 @@ python3 tools/verify_native_build.py dist/native
 ```
 
 `build.sh` требует `clang`, `lld-link` (LLVM) и собирает PE32+ x64 без CRT
-(`/nodefaultlib`). Stack protector намеренно отключён (`-fno-stack-protector`),
-т.к. freestanding-бинарники без CRT не имеют runtime stack-cookie; это
-компенсируется явными проверками границ (включая путь конфига) и будет
-пересмотрено вместе с self-contained canary при развитии ядра. GitHub Actions
-в `ci.yml` закреплены по полным commit SHA. `verify_native_build.py` проверяет
+(`/nodefaultlib`) со stack protector (`-fstack-protector-strong`). Для
+freestanding-сборки `win_support.s` предоставляет `__security_cookie` и
+`__security_check_cookie` (Win64 fastcall, fail-fast `int 0x29` при
+несовпадении), а `pda_security.c` при `DLL_PROCESS_ATTACH` инициализирует
+отдельную случайную cookie каждого модуля до выполнения защищённых функций
+(`DllMain` помечен `no_stack_protector`; файл инициализации собирается с
+`-fno-stack-protector`). `build.sh` также проверяет по ассемблеру `pda_core.c`,
+что clang действительно вставил обращения к `__security_cookie` и
+`__security_check_cookie`. GitHub Actions в `ci.yml` закреплены по полным
+commit SHA, версии apt-пакетов — точные. `verify_native_build.py` проверяет
 PE, экспорты `PDA_StartWithEdition`/`PDA_Status`/`PDA_Start` и Lua-мост
 `PDA_LuaShadowTest3/5`/`PDA_LuaShadowAbort`, импорт `PDANativeCore.dll` в
 ASI, `luaopen_PDABootstrap` в bootstrap, отсутствие хеш-гейта/BCrypt,
@@ -219,11 +231,21 @@ ASI, `luaopen_PDABootstrap` в bootstrap, отсутствие хеш-гейта
 ## Статус
 
 - **Сделано:** исходники, сборка в CI (clang/lld), 89 host-проверок,
-  верификация артефактов, обе редакции (ASI/UE4SS) с общим ядром; нативная
-  предзагрузка `W_PDABookView_C` и полный теневой цикл `AutoShadow=1` на
-  GOG 2.1.0 hidden-desktop (CI-артефакт `e650438`): UE4SS 3 с и 5 с, ASI 3 с —
-  `PDA_PREWARM_OK`, `SHADOW_BEGIN_3000MS/5000MS`, `PDA_SHADOW_ACTIVE`,
-  `SHADOW_RESTORED reason=closed`, `PDA_SHADOW_DONE`, окружение восстановлено.
+  65 Lua-проверок (включая отказ на неканонических/traversal-путях
+  bootstrap), верификация артефактов, обе редакции (ASI/UE4SS) с общим ядром;
+  нативная предзагрузка `W_PDABookView_C` и полный теневой цикл `AutoShadow=1`
+  на GOG 2.1.0 hidden-desktop (CI-артефакт `e650438`): UE4SS 3 с и 5 с,
+  ASI 3 с — `PDA_PREWARM_OK`, `SHADOW_BEGIN_3000MS/5000MS`,
+  `PDA_SHADOW_ACTIVE`, `SHADOW_RESTORED reason=closed`, `PDA_SHADOW_DONE`,
+  окружение восстановлено.
+- **D04-остаток P3 (`PDAR-011`/`PDAR-015`/`PDAR-016`) — FIXED-SOURCE + CI:**
+  коммиты `994e4a5` (атомарная построчная запись лога; канонический Lua
+  fallback без traversal и с отрицательными Lua-тестами; CI run 51540573270),
+  `a9b7de7` (stack protector и self-contained canary; CI run 51541002104),
+  `173ef9f` (случайная cookie на модуль при `DLL_PROCESS_ATTACH`; CI push
+  51541357061 и dispatch 51541657978 success). Это **новый dev-SHA**, а не
+  артефакт `2bf5cd2`; требуется независимая D04-дельта-ревизия и игровая
+  проверка нового SHA, поэтому пункты не закрыты и в релиз не выпущены.
 - **Проверено в CI (`17a37bf`/`de3b6ba`):** 73 host-проверки, 56 Lua-проверок,
   `verify_native_build.py` PASS (6 экспортов ядра, маркеры команд/диагностики/
   планировщика), CI 51166987695/51167222477 и 51172263600/51172492123 success.
