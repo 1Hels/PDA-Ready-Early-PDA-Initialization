@@ -131,20 +131,25 @@ smoke (`PDA_AUTO_DISABLED`, без prewarm/shadow); `AutoShadow=1` — полн�
 | ASI | 0 | 5 | 0 | **PASS (no-write)** | G-106l, 45,7 с, 0 ошибок, восстановлено |
 | ASI | 0 | 5 | 1 | **PASS (no-write)** | G-106m, 37,7 с, `PDA_DIAG` 6, 0 ошибок, восстановлено |
 | ASI | 1 | 3 | 0 | **PASS** | `cycle_done`, 166,5 с, workdir `…212047`, окружение восстановлено |
-| ASI | 1 | 5 | 0 | **FAIL/TIMEOUT** | `prewarm_ok=1`, `shadow_begin=0`, `timeout=1`, 219,3 с, workdir `…212341`; окружение восстановлено; требуется разбор/повтор |
+| ASI | 1 | 5 | 0 | **PASS** | `cycle_done`, 115,1 с (от ready 103,3 с), workdir `…032621`, `Space` wake, окружение восстановлено |
 | ASI | 1 | 5 | 1 | **PASS** | `cycle_done`, 160,1 с, `SHADOW_BEGIN_5000MS`, `PDA_SHADOW_DONE`, workdir `…212728` |
 | UE4SS | 0 | 3 | 0 | **PASS (no-write)** | `completed`, 47,1 с, workdir `…211453` |
 | UE4SS | 0 | 3 | 1 | **PASS (no-write)** | `completed`, 47,1 с, `PDA_DIAG` 6, workdir `…211549` |
 | UE4SS | 0 | 5 | 0 | **PASS (no-write)** | `completed`, 47,2 с, workdir `…211859` |
 | UE4SS | 0 | 5 | 1 | **PASS (no-write)** | `completed`, 46,1 с, `PDA_DIAG` 6, workdir `…211954` |
-| UE4SS | 1 | 3 | 0 | NOT RUN | остановлено по просьбе владельца (пауза) |
+| UE4SS | 1 | 3 | 0 | **PASS** | `cycle_done`, 113,0 с (от ready 92,4 с), workdir `…032155`, `Space` wake, окружение восстановлено |
 | UE4SS | 1 | 3 | 1 | **PASS** | G-106e, GOG hidden, 174,3 с, 3 строки моста, восстановлено |
-| UE4SS | 1 | 5 | 0 | NOT RUN | остановлено по просьбе владельца (пауза) |
-| UE4SS | 1 | 5 | 1 | NOT RUN | остановлено по просьбе владельца (пауза) |
+| UE4SS | 1 | 5 | 0 | **PASS** | `cycle_done`, 119,2 с (от ready 97,4 с), workdir `…033040`, `Space` wake, восстановлено |
+| UE4SS | 1 | 5 | 1 | **PASS** | `cycle_done`, 116,6 с (от ready 95,5 с), workdir `…033247`, `Space` wake, `PDA_DIAG` 19, восстановлено |
 
-Итого на момент паузы 21:31: **12/16 PASS, 1 FAIL/TIMEOUT (ASI 1,5,0), 3 NOT RUN**
-(UE4SS AutoShadow=1). Батч остановлен по просьбе владельца; последний тест
-штатно завершён и восстановлен; очередь пуста, `Stalker2*` нет.
+**Итого GOG hidden `2bf5cd2`: 16/16 PASS** (8 `AutoShadow=0` no-write
+smoke + 8 `AutoShadow=1` полный цикл; все `other_stalker_seen=false`, 0 ошибок
+Lua/AOB/`ACCESS_VIOLATION`, окружение восстановлено). Промежуточные неудачи
+характера harness: `P`/`Esc` wake-клавиши иногда оставляли открытым реальный
+КПК/`other_view` → корректный `PDA_SHADOW_DEFER` → `PDA_SHADOW_TIMEOUT`
+(fail-closed, без записи; окружение восстановлено); после перехода на
+`Space`-wake (`-WakeEnter`) все 4 оставшихся/повторных цикла прошли.
+Неудачные попытки не являются PASS и сохранены в workdir/логах.
 Отдельно Steam ASI visible остаётся PARTIAL/BLOCKED (G-202f/g; DeskDive
 сессия была paused при физическом вводе владельца — обходить паузу нельзя).
 
@@ -155,6 +160,17 @@ smoke (`PDA_AUTO_DISABLED`, без prewarm/shadow); `AutoShadow=1` — полн�
 
 ## 4. Журнал обновлений матрицы
 
+- 2026-12-24 (до 03:36): GOG hidden матрица `2bf5cd2` завершена — **16/16 PASS**
+  (8 AutoShadow=0 no-write + 8 AutoShadow=1: ASI `1,3,1` 164 с; ASI `1,3,0`
+  166,5 с; ASI `1,5,1` 160,1 с; ASI `1,5,0` 115,1 с; UE4SS `1,3,1` G-106e
+  174,3 с; UE4SS `1,3,0` 113,0 с; UE4SS `1,5,0` 119,2 с; UE4SS `1,5,1`
+  116,6 с; остальные 8 — AutoShadow=0 smoke 37,7–47,2 с). Неудачные попытки
+  характера harness (`P`/`Esc`/`Enter` wake оставляли реальный КПК/`other_view`
+  → `PDA_SHADOW_DEFER`→`PDA_SHADOW_TIMEOUT`, fail-closed) сохранены;
+  после перехода на `Space`-wake (`-WakeEnter`) все повторы PASS. Взвешенный
+  прогресс повышен на +1 (B6: 16→17, всего **75/100**) за полную матрицу
+  конфигураций на точном SHA; D04/Steam ASI/101-профиль/финальный soak/PDAR-001
+  остаются открытыми; релиз не публиковался.
 - 2026-12-23 (переход на TurnQueue v2, 19:20–19:55): harness переведены на v2;
   приватный DeskDive проверен с изолированным HOME (слот-smoke PASS:
   `PRIVATE_DESKDIVE_PID=3468`, status ready, observe ok, stopped true) после

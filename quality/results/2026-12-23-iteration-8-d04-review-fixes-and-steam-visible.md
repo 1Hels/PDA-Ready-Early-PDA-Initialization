@@ -395,3 +395,34 @@
   компьютер; последний тест (`ASI 1,5,1`) успел штатно завершиться
   `cycle_done` и восстановить окружение до остановки; `turn.lock` освобождён,
   очередь пуста, процессов `Stalker2*` нет.
+
+## 7. Итерация 9 (2026-12-24): завершение полной GOG-hidden матрицы `2bf5cd2`
+
+- После возобновления работы по запросу владельца выполнены оставшиеся/повторные
+  комбинации на точном SHA `2bf5cd2b0abbbd0d8ce8e51f9be71eb4ded95d1d` и чистом
+  GOG-окружении (артефакты из `D:\Mods for stalker\ESR-Mods\ExpSystemRanks\releases\PDA-Ready-1.2-Alpha1-2bf5cd2\`).
+- **Итог: 16/16 PASS** (GOG 2.1.0 hidden-desktop):
+  - `AutoShadow=0`: 8/8 no-write smoke PASS (ASI/UE4SS × `ShadowSeconds=3/5` ×
+    `Diagnostics=0/1`), `PDA_AUTO_DISABLED`, prewarm/shadow=0, 37,7–47,2 с;
+  - `AutoShadow=1`: 8/8 `cycle_done`: ASI `(3,1)` 164,0 с, `(3,0)` 166,5 с,
+    `(5,1)` 160,1 с, `(5,0)` 115,1 с; UE4SS `(3,1)` 174,3 с, `(3,0)` 113,0 с,
+    `(5,0)` 119,2 с, `(5,1)` 116,6 с; все — `PDA_PREWARM_OK` →
+    `SHADOW_BEGIN_3000MS/5000MS` → `PDA_SHADOW_ACTIVE` → `SHADOW_RESTORED
+    reason=closed` → `PDA_SHADOW_DONE`, 0 ошибок Lua/AOB/`ACCESS_VIOLATION`,
+    0 конфликтов/таймаутов, `other_stalker_seen=false`, окружения восстановлены
+    (`GOGSavesRestored/SaveCfgUnchanged/S2AeRestored/ModsTxtRestored/UeLogRestored/
+    PdaLogRemoved=true`, `RuntimeClean=true`, `Leftovers=[]`, `CleanupErrors=[]`).
+- **Wake-ввод harness:** первые попытки `ASI (5,0)` и `UE4SS (3,0)` завершались
+  fail-closed таймаутом (`PDA_SHADOW_DEFER real_pda_open/other_view` →
+  `PDA_SHADOW_TIMEOUT`) из-за wake-клавиш `P`/`Esc`/`Enter`, оставлявших
+  реальный КПК/`other_view`; после перехода на `-WakeEnter` (одиночный `Space`)
+  все повторы PASS. Неудачные попытки не зачтены, окружение восстановлено после
+  каждой; это ограничение harness, не подтверждённый дефект ESR-мода.
+- **Баллы:** +1 B6 (`PDA-WI-008b` 12→13/16) за полную матрицу на точном SHA:
+  **75/100 (75%)**, стадия 3/7, полностью завершены 2/7. D04 (PASS WITH
+  CONDITIONS, Muse Ember 1.1), Steam ASI visible (G-202f/g PARTIAL/BLOCKED),
+  G-106c пост-простойный контроль, исходный 101-модовый профиль, финальный soak
+  и PDAR-001 (OPEN/P1) остаются открытыми; релиз/Nexus/prerelease не публиковались.
+- **Хранение:** проверенные артефакты и source-snapshot находятся в
+  `D:\Mods for stalker\ESR-Mods\ExpSystemRanks\releases\PDA-Ready-1.2-Alpha1-2bf5cd2\`;
+  старые версии — в `archives\PDA-Development-History\`.

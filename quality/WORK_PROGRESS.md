@@ -77,7 +77,7 @@
   37 894 Б `0f3e07b4…`, `PDANativeCore.dll` 76 800 Б `d1c74f5f…`); дельта-ревизия
   D04 — PASS WITH CONDITIONS (P0/P1/P2 нет); GOG hidden G-106e PASS, G-106e-neg
   fail-closed PASS; окружение восстановлено.
-**Текущий взвешенный прогресс:** **74% (74/100 баллов)**
+**Текущий взвешенный прогресс:** **75% (75/100 баллов)**
 **Стадия:** 2/7 завершены полностью; этап 3/7 «единое нативное ядро + ASI/UE4SS»
 выполнен частично (D04-ревизия проведена и исправления подтверждены, но балл
 D04 не начислен до принятия владельцем; 1 балл B7 и игровые ворота впереди).
@@ -105,9 +105,9 @@ D04 не начислен до принятия владельцем; 1 балл
 | B3 | 20 | 15 | Clean-room `PDANativeCore.dll` + тонкие ASI/UE4SS загрузчики + динамическое discovery без hash-гейта + CI-сборка/verify (PDA-WI-004a, 8); нативная предзагрузка класса и полный теневой цикл GOG 3 с на ASI+UE4SS и 5 с на UE4SS на CI-артефакте `e650438`, negative conflict guard и восстановление окружения (PDA-WI-004b, 6/12); +1: устойчивость планировщика Tick (`de3b6ba`, PDAR-002, CI+game G-104d/e); Steam/ASI-полный/остальные negative (5) — NOT DONE |
 | B4 | 20 | 10 | Тонкий `main.lua` без Lua-логики + перенос конфига/планировщика в ядро (PDA-WI-005a, 2); +5 (PDA-WI-005b, 5/18): команды `PDAShadowTest*`/`PDAShadowAbort` через нативные экспорты и тонкий UE4SS-мост, `Diagnostics=1`, отказы/abort/one-attempt, game PASS G-104a–e; итерация 6: +3 (WI-005b 8/18): чистый 2ч+ soak PDAR-001 на GOG full-local профиле (`de3b6ba`, G-106a) и безопасная диагностика жизненного цикла `W_PDABookView_C`/`OpenViews` (`5f875f3`, G-106b); PDAR-001 root cause/Steam/исходный 101-модовый профиль/финальная валидация (10) — NOT DONE |
 | B5 | 15 | 13 | Baseline verifier/package/Lua mocks (5, WI-006) + 47 host/45 Lua/native CI verify (5, WI-007a); +3 (WI-007b, 3/5): 73 host-проверки (политика команд/abort/отказов), 56 Lua-проверок (мост/API/символы), маркеры verifier, игровой regression/soak harness создан и применён; финализация harness в репо/полная матрица (2) — NOT DONE |
-| B6 | 20 | 16 | GOG 2.1.0 hidden-desktop smoke discovery/layout/config/loader ASI+UE4SS (`b569d62`, 4, WI-008a); `AutoShadow=1` `e650438` (3 с ASI+UE4SS, 5 с UE4SS, negative conflict, 5/16, WI-008b); +4 после итерации 4–5: GOG hidden `17a37bf`/`de3b6ba` команды+Diagnostics (G-104a–e), `AutoShadow=1`+Diag на `de3b6ba`, полный локальный профиль 540 с negative 1.1 / positive 1.2 (G-105a/b, PDAR-001 OPEN), выборочная матрица конфигов ASI/UE4SS и `PDA_PREWARM_DEFER` (G-104f–j, полный профиль) и короткие CSV-метрики (частично загрязнены); итерация 6: +3 (WI-008b 12/16) — чистый 2ч+ soak PDAR-001 (`de3b6ba`, G-106a): 7200,5 с, 1360 CSV-сэмплов, 0 ошибок/крашей, `other_stalker_seen=false`, и 30-мин диагностический прогон `5f875f3` (G-106b): 25 открытий, `NEW=1`, `GONE=0`; остаётся 4: Steam, исходный 101-модовый профиль, полная 16-комбинационная матрица/чистые метрики производительности |
+| B6 | 20 | 17 | GOG 2.1.0 hidden-desktop smoke discovery/layout/config/loader ASI+UE4SS (`b569d62`, 4, WI-008a); `AutoShadow=1` `e650438` (3 с ASI+UE4SS, 5 с UE4SS, negative conflict, 5/16, WI-008b); +4 после итерации 4–5: GOG hidden `17a37bf`/`de3b6ba` команды+Diagnostics (G-104a–e), `AutoShadow=1`+Diag на `de3b6ba`, полный локальный профиль 540 с negative 1.1 / positive 1.2 (G-105a/b, PDAR-001 OPEN), выборочная матрица конфигов ASI/UE4SS и `PDA_PREWARM_DEFER` (G-104f–j, полный профиль) и короткие CSV-метрики (частично загрязнены); итерация 6: +3 (WI-008b 12/16) — чистый 2ч+ soak PDAR-001 (`de3b6ba`, G-106a): 7200,5 с, 1360 CSV-сэмплов, 0 ошибок/крашей, `other_stalker_seen=false`, и 30-мин диагностический прогон `5f875f3` (G-106b): 25 открытий, `NEW=1`, `GONE=0`; остаётся 3: Steam ASI/видимый полный цикл, исходный 101-модовый профиль ESR-076, чистые метрики/финальный soak; +1 (итерация 9): полная GOG-hidden 16-комбинационная матрица на `2bf5cd2` — 16/16 PASS, окружения восстановлены |
 | B7 | 5 | 0 | NOT STARTED: prerelease/независимая ревизия/одобрение владельца |
-| **Итого** | **100** | **74** | **74%** (инженерная оценка; было 68) |
+| **Итого** | **100** | **75** | **75%** (инженерная оценка; было 68) |
 
 ## Журнал (append-only)
 
@@ -625,6 +625,28 @@ D04 не начислен до принятия владельцем; 1 балл
   HUD/мир не подтверждены, `PDA_SHADOW_TIMEOUT`, env restored) — **PARTIAL/
   BLOCKED, не PASS**. Подробности — раздел 6 отчёта итерации 8.
 - **Релиз/Nexus/prerelease:** не публиковались; только внутренние CI-артефакты и
-  локальные проверенные копии `Downloads/PDA-Ready-1.2-Alpha1-2bf5cd2/`.
-  Текущий взвешенный прогресс — **74/100 (74%)**; стадия 3/7, полностью
+  локальные проверенные копии `Downloads/PDA-Ready-1.2-Alpha1-2bf5cd2/` (перенесены в
+  `D:\Mods for stalker\ESR-Mods\ExpSystemRanks\releases\PDA-Ready-1.2-Alpha1-2bf5cd2\`).
+  Текущий взвешенный прогресс — **75/100 (75%)**; стадия 3/7, полностью
   завершены 2/7.
+
+### 2026-12-24 — Итерация 9: полная 16-комбинационная матрица `2bf5cd2` (GOG hidden)
+
+- **ID задач:** `PDA-WI-008b` (+1 балл B6: 13/16; итого **75/100**).
+- **Матрица:** GOG 2.1.0 hidden-desktop, точный SHA `2bf5cd2b0abbbd0d8ce8e51f9be71eb4ded95d1d`;
+  16/16 комбинаций PASS: ASI/UE4SS × `AutoShadow=1/0` × `ShadowSeconds=3/5` × `Diagnostics=0/1`.
+  - `AutoShadow=0`: 8/8 no-write smoke (`PDA_AUTO_DISABLED`, prewarm=0/shadow=0), 37,7–47,2 с,
+    `other_stalker_seen=false`, 0 ошибок Lua/AOB, окружения восстановлены.
+  - `AutoShadow=1`: 8/8 `cycle_done` (`PDA_PREWARM_OK`→`SHADOW_BEGIN`→`PDA_SHADOW_ACTIVE`→
+    `SHADOW_RESTORED reason=closed`→`PDA_SHADOW_DONE`): ASI 3/1 164 с; ASI 3/0 166,5 с;
+    ASI 5/1 160,1 с; ASI 5/0 115,1 с; UE4SS 3/1 174,3 с (G-106e); UE4SS 3/0 113,0 с;
+    UE4SS 5/0 119,2 с; UE4SS 5/1 116,6 с; все с восстановлением окружения.
+  - **Harness wake-ввод:** первые попытки `ASI 5/0`/`UE4SS 3/0` завершались fail-closed
+    `PDA_SHADOW_DEFER` (`real_pda_open`/`other_view`) → `PDA_SHADOW_TIMEOUT` при wake
+    клавишами `P`/`Esc`/`Enter`; после перехода на `-WakeEnter` (одиночный `Space`) все
+    повторы PASS. Все неудачные попытки сохранены, не зачтены, окружение восстановлено.
+- **Баллы:** +1 B6 (`PDA-WI-008b` 12→13, итого 74→75/100); веса не менялись; D04/Steam
+  ASI/101-профиль/финальный soak/PDAR-001 остаются открытыми; релиз не публиковался.
+- **Доказательства:** workdirs `pda_matrix_*_20261223-*`/`20261224-*`, `quality/TEST_MATRIX.md`
+  §3.3, `quality/results/2026-12-23-iteration-8-d04-review-fixes-and-steam-visible.md`
+  (обновить раздел 7 при следующем коммите).

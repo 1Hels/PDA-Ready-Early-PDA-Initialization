@@ -137,6 +137,19 @@
 полностью завершены 2/7 этапов. Отчёт итерации 8:
 `quality/results/2026-12-23-iteration-8-d04-review-fixes-and-steam-visible.md`.
 
+## Дополнительное обновление (2026-12-24, итерация 9)
+
+- **GOG hidden 16/16 PASS на `2bf5cd2`:** полная матрица ASI/UE4SS ×
+  `AutoShadow=0/1` × `ShadowSeconds=3/5` × `Diagnostics=0/1`; все с
+  восстановлением окружения, `other_stalker_seen=false`, 0 ошибок Lua/AOB.
+- **Взвешенный прогресс: 75/100 (75%)** (+1 B6, `PDA-WI-008b` 13/16) —
+  инженерная оценка; стадия 3/7, полностью завершены 2/7.
+- **Остаются:** Steam ASI visible (G-202f/g PARTIAL/BLOCKED), D04 отчёт/условия
+  (PASS WITH CONDITIONS, ожидает принятия владельцем), G-106c пост-простойный
+  контроль/смена контекста, исходный 101-модовый профиль ESR-076, финальный
+  2ч+ soak на `2bf5cd2`, закрытие PDAR-001 (OPEN/P1). Релиз/Nexus/prerelease не
+  публиковались; артефакты — в `D:\Mods for stalker\ESR-Mods\ExpSystemRanks\releases\PDA-Ready-1.2-Alpha1-2bf5cd2\`.
+
 **Внешний блокер (17:30–17:40):** после освобождения нашего слота в Steam-установке
 остался чужой `Stalker2.exe` PID 35500 / Shipping PID 11796 (запуск 17:30:25,
 `OpenCode-ESR-Bridge`/`D:\ESR-ZBR-Test\zk_steam_ue4ss`) и чужой DeskDive MCP
