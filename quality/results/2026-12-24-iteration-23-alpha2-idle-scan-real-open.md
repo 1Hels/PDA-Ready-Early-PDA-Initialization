@@ -137,24 +137,36 @@ B7 1/5 (2 балла B7 за упаковку/prerelease test3 остаются 
   отсутствуют; `PDA_DIAG_OPENVIEWS count=1 cap=2 ... t_s=281`; 0 ошибок
   Lua/AOB/ACCESS, игра жива, сохранения/S2AE/mods/UE4SS.log и развёрнутый
   test3 восстановлены (`PreExistingRestored=true`, `Leftovers=[]`).
-  Зарегистрирован **PDAR-026** (Issue #9): `scan_step()`/`scan_finish_pass()`
+  Зарегистрирован **PDAR-026** (Issue #9, P1): `scan_step()`/`scan_finish_pass()`
   сбрасывают проход при любом росте `GUObjectArray` (`num != scan.num`);
-  на ~100-модовом профиле с churn проход не успевает завершиться 4 раза.
+  на ~100-модовом профиле с churn проход не успевал завершиться 4 раза.
   Исправление — коммит `cc53fc7` (`pda_scan_registry_compatible`: допускается
   append-only рост при неизменных chunks; уменьшение/смена chunks —
-  fail-closed сброс), host-проверок 108. Повторный GOG hidden на `cc53fc7`
-  (workdir `...20261224-181301`): **PDAR-026 fix подтверждён** —
-  `PDA_CONTEXT_STABLE since_ready_ms=58219`, `PDA_PREWARM_OK 377154:123823`,
-  `PDA_PERF event=prewarm ms=187 since_ready_ms=58531`; но полный цикл не
-  завершён из-за `PDA_SHADOW_TIMEOUT` (120 с): harness прекращал WakeEnter
-  Space при `PDA_PREWARM_OK`, поэтому загрузочный экран не закрылся,
-  `OpenViews count=0`, HUD не готов, 23× `PDA_TICK_SLOT_REJECT`; 0 ошибок
-  Lua/AOB/ACCESS/Crash, окружение/test3 восстановлены. Harness wake-loop
-  исправлен (Space до `SHADOW_BEGIN`/`DONE`/timeout), повторный прогон — в
-  очереди/дополнении. Зарегистрирован **PDAR-026** (Issue #9, P1):
-  `scan_step()`/`scan_finish_pass()` сбрасывают проход при любом росте
-  `GUObjectArray` (`num != scan.num`); на ~100-модовом профиле с churn проход
-  не успевает завершиться 4 раза.
+  fail-closed сброс), host-проверок 108.
+- **GOG hidden, попытка 2 (`cc53fc7`, G-202n, wake-loop ещё старый):
+  PARTIAL.** `PDA_CONTEXT_STABLE since_ready_ms=58219`,
+  `PDA_PREWARM_OK 377154:123823`, `PDA_PERF event=prewarm ms=187` — PDAR-026
+  fix подтверждён; но полный цикл не завершён из-за `PDA_SHADOW_TIMEOUT`
+  (120 с): harness прекращал WakeEnter Space при `PDA_PREWARM_OK`, поэтому
+  загрузочный экран не закрылся, `OpenViews count=0`, HUD не готов,
+  23× `PDA_TICK_SLOT_REJECT`; 0 ошибок Lua/AOB/ACCESS/Crash,
+  окружение/test3 восстановлены.
+- **GOG hidden, попытка 3 (`cc53fc7`, G-202o, wake-loop исправлен:
+  Space до `SHADOW_BEGIN`/`DONE`/timeout; тот же ~100-модовый профиль):
+  PASS (`cycle_done`).** 93,9 с (70,5 с от `PDA_READY`): `PDA_CONTEXT_STABLE`
+  `since_ready_ms=65078`, `PDA_PREWARM_OK 386085:132899`
+  (`PDA_PERF prewarm ms=110`), `SHADOW_BEGIN_3000MS`/`SHADOW_MODE_BACKGROUND`/
+  `PDA_SHADOW_ACTIVE`, 1 транзиентный `PDA_TICK_SLOT_REJECT`,
+  `SHADOW_RESTORED reason=closed` (`PDA_PERF shadow_end ms=3094`),
+  `PDA_SHADOW_DONE`; `PDA_DIAG` 14 (timeout=0, conflict=0), metrics 18
+  (WS max 21 259 МБ, private max 15 105 МБ), 0 ошибок Lua/AOB/reflection/
+  ACCESS/Crash; FMTX/FJ успели добавить вкладки и построить страницы в
+  теневом окне; сохранения/S2AE/mods/UE4SS.log/test3 восстановлены
+  (`PreExistingRestored=true`, `RuntimeClean=true`, `GameAlive=false`).
+  Workdir: `pda_matrix_UE4SS_a1_s3_d1_20261224-181909`. Это GAME-PASS только
+  базового hidden-цикла Alpha 2; целевые сценарии PDAR-022 (`Diagnostics=0`
+  idle-stop после цикла/конфликта) и PDAR-023 (реальное открытие КПК до/во
+  время prewarm) в этом прогоне не выполнялись.
 - **Steam 2.1.5 visible** — NOT RUN для Alpha 2; Visual/DeskDive-проверки не
   выполнялись.
 - Независимая D04-дельта-ревизия `3aca70d..Alpha2` — **NOT RUN**; применимость
@@ -167,9 +179,13 @@ B7 1/5 (2 балла B7 за упаковку/prerelease test3 остаются 
   PE/маркеры/стадии PASS; baseline/Lua-пакет проверок не сломан; первый
   провал CI сохранён и исправлен; артефакты `cc53fc7` подтверждены
   `verify_native_build.py` PASS.
-- **Не подтверждено игрой:** реальное поведение idle-скана, `AUTO_SKIP`/
-  `PDA_SHADOW_SKIP`, `PDA_PERF` и отсутствие регрессий на GOG/Steam для Alpha 2
-  ещё не проверены; закрывать PDAR-022/023 до игровой проверки и ревизии
+- **Не подтверждено игрой для целевых сценариев:** PDAR-022 требует
+  отдельной проверки остановки полного скана при `Diagnostics=0` после
+  `PDA_SHADOW_DONE`/`SH_CONFLICT` (в G-202o использовался `Diagnostics=1` и
+  цикл прервался на `PDA_SHADOW_DONE`); PDAR-023 требует сценария реального
+  открытия КПК до/во время prewarm (`AUTO_SKIP existing_pda`/
+  `PDA_SHADOW_SKIP real_open`); Steam Alpha 2 и D04-дельта-ревизия Alpha 2 не
+  выполнялись. Закрывать PDAR-022/023/026 до этих проверок и принятия/review
   нельзя.
 - **PDAR-024 (OPEN/BLOCKED):** сторонние вкладки FMTX/FJStart/ZoneRanking
   строятся при реальном открытии; ядро это не меняет — нужно решение владельца
@@ -184,11 +200,28 @@ B7 1/5 (2 балла B7 за упаковку/prerelease test3 остаются 
 
 ## Следующая контрольная точка
 
-1. Дождаться/приложить результат GOG hidden-прогона Alpha 2 (если слот
-   выполнится) и разобрать `PDAReady.log`/`UE4SS.log`/метрики.
-2. При необходимости исправить найденные проблемы, повторить CI и игровой
-   прогон.
-3. Провести независимую D04-дельта-ревизию Alpha 2; получить решение владельца
-   по PDAR-024/PDAR-025 и подтверждение PDAR-021.
-4. Только после этого рассматривать упаковку/публикацию нового test candidate
+1. **GOG hidden Alpha 2 базовый цикл — PASS (G-202o, `cc53fc7`, ~100 модов).**
+   Повторять его без нужды не требуется; для закрытия PDAR-022/023 нужны
+   целевые сценарии: (а) `AutoShadow=1, Diagnostics=0`, цикл + удержание
+   после `PDA_SHADOW_DONE` с проверкой остановки скана/CPU worker;
+   (б) реальное открытие КПК до/во время prewarm (`AUTO_SKIP existing_pda`/
+   `PDA_SHADOW_SKIP real_open`, без конфликта).
+2. Провести независимую D04-дельта-ревизию Alpha 2 (`3aca70d..cc53fc7`);
+   получить решение владельца по PDAR-024/PDAR-025 и подтверждение PDAR-021.
+3. Только после этого рассматривать упаковку/публикацию нового test candidate
    (prerelease) и обновление баллов B7 по правилам `quality/ACCEPTANCE.md`.
+
+## Итог на момент отчёта
+
+- **Офлайн/CI:** PDAR-022/023/026 исправлены в исходниках; `cc53fc7` —
+  108 host, 71 Lua, native build/verify PASS, dispatch-артефакты проверены;
+  Windows host-load smoke PASS (без игры).
+- **Игра GOG hidden:** G-202m (`30c0a61`) FAIL/REPRO PDAR-026 (context не
+  стабилизировался); G-202n (`cc53fc7`) PARTIAL (context stable/prewarm
+  подтверждены, shadow timeout из-за wake-harness); **G-202o (`cc53fc7`) PASS
+  `cycle_done`** — полный базовый цикл на ~100-модовом профиле, 0 ошибок,
+  окружение/test3 восстановлены (`PreExistingRestored=true`).
+- **Не выполнено:** целевые сценарии PDAR-022/023, GOG ASI Alpha 2, Steam
+  Alpha 2, D04-дельта-ревизия Alpha 2; PDAR-024/025 открыты; PDAR-021 не
+  закрыт; релиз/тег/prerelease Alpha 2 не публиковались; баллы 79/100 без
+  изменений.

@@ -1310,8 +1310,20 @@ B3 15/20, B4 10/20, B5 13/15, B7 1/5; остаётся повторная GOG-п
   завершён из-за `PDA_SHADOW_TIMEOUT` (harness остановил WakeEnter Space после
   `PDA_PREWARM_OK`, HUD/`OpenViews` не готовы, 23× `PDA_TICK_SLOT_REJECT`),
   0 ошибок/крашей, окружение/test3 восстановлены. Harness wake-loop исправлен
-  (Space до `SHADOW_BEGIN`/`DONE`/timeout); повторный прогон в очереди
-  TurnQueue v2 (результат — в отчёте/дополнении).
+  (Space до `SHADOW_BEGIN`/`DONE`/timeout). Попытка 3 (**G-202o**) —
+  **PASS (`cycle_done`)**: 93,9 с (70,5 от ready), `PDA_CONTEXT_STABLE`
+  `since_ready_ms=65078`, `PDA_PREWARM_OK 386085:132899`
+  (`PDA_PERF prewarm ms=110`), `SHADOW_BEGIN_3000MS`/`SHADOW_MODE_BACKGROUND`/
+  `PDA_SHADOW_ACTIVE`, 1 транзиентный `PDA_TICK_SLOT_REJECT`,
+  `SHADOW_RESTORED reason=closed` (`PDA_PERF shadow_end ms=3094`),
+  `PDA_SHADOW_DONE`; `PDA_DIAG` 14 (timeout/conflict 0), metrics 18
+  (WS max 21 259 МБ, private max 15 105 МБ), 0 ошибок Lua/AOB/ACCESS/Crash;
+  FMTX/FJ добавили вкладки/построили страницы в теневом окне; сохранения/
+  S2AE/mods/UE4SS.log/test3 восстановлены (`PreExistingRestored=true`,
+  `RuntimeClean=true`, `GameAlive=false`). Это GAME-PASS только базового
+  hidden-цикла Alpha 2; PDAR-022 (idle-stop при `Diagnostics=0`) и PDAR-023
+  (реальное открытие КПК/skip), Steam и D04-дельта-ревизия Alpha 2 — NOT RUN/
+  не закрыты.
 - **Игровые проверки/статусы:** Steam Alpha 2 и D04-дельта-ревизия Alpha 2 —
   NOT RUN; `PDAR-022/023/026` — FIXED-SOURCE + HOST-PASS/CI, не CLOSED;
   `PDAR-024` OPEN/BLOCKED; `PDAR-025` OPEN/наблюдение; `PDAR-021` не CLOSED
@@ -1320,7 +1332,7 @@ B3 15/20, B4 10/20, B5 13/15, B7 1/5; остаётся повторная GOG-п
 - **Баллы/статус:** 79/100 (79%) без изменений; веса не менялись; стадия 3/7,
   завершены 2/7; B7 1/5.
 - **Доказательства:** `quality/TEST_MATRIX.md` OFF-031/OFF-032/OFF-033,
-  G-202m, `quality/DEFECT_REGISTER.md` PDAR-022..026, Issues #5–#9,
-  `quality/results/2026-12-24-iteration-23-alpha2-idle-scan-real-open.md`,
+  G-202m/G-202n/G-202o, `quality/DEFECT_REGISTER.md` PDAR-022..026,
+  Issues #5–#9, `quality/results/2026-12-24-iteration-23-alpha2-idle-scan-real-open.md`,
   GitHub Actions runs 51607739252 / 51607913163 / 51608200459 / 51611611562 /
   51611757583.

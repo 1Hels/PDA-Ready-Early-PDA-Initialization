@@ -60,10 +60,15 @@
   - скан допускает append-only рост `GUObjectArray` при неизменных chunks
     (PDAR-026); уменьшение `num`/смена chunks по-прежнему сбрасывают проход
     fail-closed.
-- **Ограничения/статус:** игровые проверки Alpha 2, D04-дельта-ревизия и
-  публикация нового prerelease не выполнены; `PDAR-024` требует кооперации с
-  авторами сторонних модов или waiver владельца; `PDAR-025` требует чистого
-  A/B-замера; баллы не менялись (79/100).
+- **Ограничения/статус:** **GOG hidden Alpha 2 (`cc53fc7`, ~100-модовый профиль,
+  D1) — базовый цикл PASS (`cycle_done`, 93,9 с; context stable 65,1 с,
+  prewarm 110 мс, shadow 3094 мс, 0 ошибок, окружение/test3 восстановлены)**;
+  это позитив после G-202m fail (`30c0a61`, PDAR-026) и G-202n partial
+  (wake-harness). Целевые сценарии PDAR-022 (`Diagnostics=0` idle-stop) и
+  PDAR-023 (реальное открытие КПК/skip), Steam Alpha 2, D04-дельта-ревизия
+  Alpha 2 и публикация нового prerelease не выполнялись; `PDAR-024` требует
+  кооперации с авторами сторонних модов или waiver владельца; `PDAR-025`
+  требует чистого A/B-замера; баллы не менялись (79/100).
 
 ### Кандидат 1.2 Alpha 1 (внутренний, не публичный релиз)
 
@@ -265,9 +270,14 @@ first open, reducing cold PDA page-load lag.
   - scans tolerate append-only `GUObjectArray` growth with unchanged chunks
     (PDAR-026); `num` decrease or chunk relocation still fail-closed resets the
     pass.
-- **Limitations/status:** Alpha 2 game tests, D04 delta review and a new
-  prerelease publication have not been performed; `PDAR-024` needs cooperation
-  with third-party mod authors or an owner waiver; `PDAR-025` needs a clean A/B
+- **Ограничения/status:** **GOG hidden Alpha 2 (`cc53fc7`, ~100-mod profile,
+  D1) — base cycle PASS (`cycle_done`, 93.9 s; context stable 65.1 s, prewarm
+  110 ms, shadow 3094 ms, 0 errors, environment/test3 restored)**; this is the
+  positive after G-202m fail (`30c0a61`, PDAR-026) and G-202n partial
+  (wake harness). Targeted PDAR-022 (`Diagnostics=0` idle-stop) and PDAR-023
+  (real PDA open/skip) scenarios, Steam Alpha 2, Alpha 2 D04 delta review and
+  a new prerelease publication were NOT run; `PDAR-024` needs cooperation with
+  third-party mod authors or an owner waiver; `PDAR-025` needs a clean A/B
   measurement; score unchanged (79/100).
 
 ### 1.2 Alpha 1 candidate (internal, not a public release)

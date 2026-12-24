@@ -701,12 +701,23 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
   завершён из-за `PDA_SHADOW_TIMEOUT` (harness остановил WakeEnter Space после
   `PDA_PREWARM_OK`, HUD/`OpenViews` не готовы, 23× `PDA_TICK_SLOT_REJECT`);
   0 ошибок/крашей, окружение/test3 восстановлены. Wake-loop harness исправлен
-  (Space до `SHADOW_BEGIN`/`DONE`/timeout); третий прогон в очереди.
-- **Статусы/баллы:** PDAR-022/023/026 — FIXED-SOURCE + HOST-PASS/CI (+
-  GAME-PARTIAL для PDAR-026), **не CLOSED** (нужны успешный GOG/Steam-прогон
-  на профиле и D04-дельта-ревизия); PDAR-024 OPEN/BLOCKED; PDAR-025 OPEN;
-  PDAR-021 не CLOSED (логи test3 подтверждают работу ядра, нужно
-  подтверждение владельцем); **79/100 (79%)** без изменений, B7 1/5, стадия
-  3/7 (2/7 завершены); Alpha 2 не опубликован, стабильный релиз/Nexus не
-  одобрены; Steam/D04 Alpha 2 — NOT RUN. Подробности —
+  (Space до `SHADOW_BEGIN`/`DONE`/timeout). Третий GOG hidden прогон
+  (**G-202o**, `cc53fc7`, тот же ~100-модовый профиль) — **PASS `cycle_done`**:
+  93,9 с (70,5 от ready), `PDA_CONTEXT_STABLE` 65078 мс, `PDA_PREWARM_OK`
+  (`prewarm 110 мс`), `SHADOW_BEGIN_3000MS`/`PDA_SHADOW_ACTIVE`/
+  `SHADOW_RESTORED reason=closed` (`shadow 3094 мс`)/`PDA_SHADOW_DONE`,
+  1 транзиентный `PDA_TICK_SLOT_REJECT`, 0 ошибок/конфликтов/timeout,
+  `PDA_DIAG` 14, metrics 18 (WS max 21 259 МБ, private max 15 105 МБ),
+  окружение/test3 восстановлены (`PreExistingRestored=true`); FMTX/FJ
+  добавили вкладки/построили страницы в теневом окне.
+- **Статусы/баллы:** PDAR-022/023 — FIXED-SOURCE + HOST-PASS/CI (+ базовый
+  игровой цикл Alpha 2 PASS в G-202o; целевые сценарии `Diagnostics=0`
+  idle-stop и реального открытия КПК/skip не выполнены), **не CLOSED**;
+  PDAR-026 — FIXED-SOURCE + HOST-PASS/CI + GAME-PASS сценария (G-202m fail
+  `30c0a61` → G-202o pass `cc53fc7`), **не CLOSED** до D04/принятия; PDAR-024
+  OPEN/BLOCKED; PDAR-025 OPEN; PDAR-021 не CLOSED (логи test3 подтверждают
+  работу ядра, нужно подтверждение владельцем); **79/100 (79%)** без
+  изменений, B7 1/5, стадия 3/7 (2/7 завершены); Alpha 2 не опубликован,
+  стабильный релиз/Nexus не одобрены; Steam/D04 Alpha 2 — NOT RUN.
+  Подробности —
   `quality/results/2026-12-24-iteration-23-alpha2-idle-scan-real-open.md`.
