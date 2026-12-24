@@ -1,4 +1,4 @@
-# PDA Native Core 1.2 Alpha 2 (clean-room unified core)
+# PDA Native Core 1.2 Alpha 3 (clean-room unified core)
 
 Этот каталог содержит новую архитектуру PDA Ready — **единое нативное ядро**,
 которое используется двумя тонкими загрузчиками:
@@ -128,6 +128,33 @@ target. После разрешения ядро проверяет layout GUObj
 6. `AutoShadow=0` — автоматическое окно не запускается, `fn(manager,10)` не
    вызывается и `OpenViews` не изменяется; ядро продолжает только чтение
    реестра для готовности контекста/reflection и ручных команд.
+
+### 1.2 Alpha 3 dev: исправления P3 D04 (PDAR-027/028/029)
+
+- **PDAR-027 (R-07):** удалён `scan.pda_any_seen`; в `SH_IDLE` auto-skip
+  выполняется только при реальном открытом КПК в `OpenViews`
+  (`worker_real_pda_open`), а не при существовании любого экземпляра
+  `W_PDABookView_C` (включая собственный предпрогретый вид). Предотвращает
+  пропуск prewarm для нового контроллера после respawn/смены контроллера в
+  том же мире.
+- **PDAR-028 (R-08):** общий кэш `sh.openviews_prop_off`/`ov_prop_known`/
+  `ov_cls` удалён; worker и game-thread jobs используют раздельные кэши
+  (`ovprop_worker_cache`/`ovprop_game_cache`) через `worker_read_openviews`/
+  `read_openviews`; кросс-поточных записей нет. Проверки заголовка/двойного
+  чтения/fail-closed `read_openviews` сохранены.
+- **PDAR-029 (R-09):** CI `package` job добавляет пустой
+  `Stalker2/Binaries/Win64/PDAReadyComboMarker.pak` в обе стадии перед upload;
+  `tools/package_native_vortex.py::read_stage` принимает опциональный пустой
+  маркер в CI-стадии и канонически пересоздаёт его в финальном ZIP; непустой
+  маркер отклоняется. Артефакты Alpha 3: `PDA-Ready-1.2-Alpha3-ASI-stage` и
+  `PDA-Ready-1.2-Alpha3-UE4SS-stage`.
+- **Статус:** dev-коммит `643ab12` (`1.2 Alpha 3`), CI push `51683141653`
+  success (108 host, 71 Lua, `NATIVE BUILD VERIFY: PASS`), dispatch
+  `51683248984` success; stage-артефакты и combo-маркер проверены. PDAR-027/
+  028/029 — FIXED-SOURCE+HOST-PASS/CI, **не CLOSED** до независимой
+  D04-дельта-ревизии/принятия и целевых игровых сценариев; новый prerelease
+  не публиковался. Подробности —
+  `quality/results/2026-12-25-iteration-25-alpha3-dev-p3-fixes.md`.
 
 ### 1.2 Alpha 2: idle-скан, паритет `shadowSeenRealOpen`, темп worker (PDAR-022/023)
 
@@ -283,7 +310,7 @@ freestanding-сборки `win_support.s` предоставляет `__security
 проверяет PE, экспорты `PDA_StartWithEdition`/`PDA_Status`/`PDA_Start` и
 Lua-мост `PDA_LuaShadowTest3/5`/`PDA_LuaShadowAbort`, импорт
 `PDANativeCore.dll` в ASI, `luaopen_PDABootstrap` в bootstrap, отсутствие
-хеш-гейта/BCrypt, версионный маркер `1.2 Alpha 2`, маркеры команд/диагностики/
+хеш-гейта/BCrypt, версионный маркер `1.2 Alpha 3`, маркеры команд/диагностики/
 безопасности (включая `PDA_PERF event=`, `PDA_CONTEXT_LOST`,
 `PDA_SHADOW_SKIP real_open`, `AUTO_SKIP existing_pda`), совпадение ядра в двух
 редакциях, точные layout стадий с корнем `Stalker2/`, а также наличие
@@ -296,7 +323,21 @@ guard-рутины `__security_check_cookie` и прямых `call` к ней в
 
 ## Статус
 
-- **Текущий статус (2026-12-24, итерация 23, dev 1.2 Alpha 2):**
+- **Текущий статус (2026-12-25, итерация 25, dev 1.2 Alpha 3):**
+  исправлены P3 D04 Alpha 2: **PDAR-027** (auto-skip в `SH_IDLE` только по
+  реальному `OpenViews`, поле `scan.pda_any_seen` удалено), **PDAR-028**
+  (раздельные per-thread кэши `OpenViews` worker/game, общие `sh.ov_*`
+  удалены), **PDAR-029** (пустой combo-маркер в обеих CI-стадиях + приём
+  пустого маркера упаковщиком); версия маркера `1.2 Alpha 3`, dev-коммит
+  `643ab12b4a162cb4b02a0197a86400f172246dbe`. CI push `51683141653` success
+  (108 host, 71 Lua, native verify PASS); dispatch `51683248984` success
+  (Alpha3 stage ZIP 34 080 Б `ca6ad6ea…` и 36 297 Б `ebcda2c1…`, после
+  извлечения `Stalker2/` + пустой `PDAReadyComboMarker.pak` 0 Б; core
+  63 488 Б `57eb350171457a92a931c8214559f173c06c7b50f4db3416e7ce01e760bec1ab`).
+  **PDAR-027/028/029 — FIXED-SOURCE+HOST-PASS/CI, не CLOSED** до независимой
+  D04-дельта-ревизии/принятия и целевых игровых сценариев; новый prerelease
+  не публиковался; последний публичный тестовый кандидат — Alpha 2 test1
+  `cc53fc7`. Ранее в Alpha 2:
   исправлены в исходниках **PDAR-022** (остановка полного скана в
   idle/conflict), **PDAR-023** (auto-skip после реального открытия КПК,
   паритет 1.1) и **PDAR-026** (скан допускает append-only рост

@@ -1413,3 +1413,28 @@ B3 15/20, B4 10/20, B5 13/15, B7 1/5; остаётся повторная GOG-п
 - **Доказательства:** `quality/results/2026-12-24-iteration-24-alpha2-test1-prerelease-cc53fc7.md`,
   `quality/TEST_MATRIX.md` OFF-035/G-202p/q/r/s, GitHub Release
   `v1.2-alpha2-test1-cc53fc7`, локальные/D-копии.
+
+## Обновление итерации 25 (2026-12-25): dev 1.2 Alpha 3, PDAR-027/028/029 исправлены в исходниках + CI
+
+- **Runtime:** `643ab12b4a162cb4b02a0197a86400f172246dbe` (`643ab12`, маркер
+  `1.2 Alpha 3`) — PDAR-027 (OpenViews-only auto-skip, удалён
+  `scan.pda_any_seen`), PDAR-028 (раздельные per-thread кэши `OpenViews`),
+  PDAR-029 (пустой combo-маркер в CI-стадиях и приём маркера упаковщиком).
+- **CI/артефакты:** push `51683141653` success (108 host, 71 Lua, native
+  verify PASS); dispatch `51683248984` success; ASI stage ZIP 34 080 Б
+  `ca6ad6ea…`, UE4SS stage ZIP 36 297 Б `ebcda2c1…`; после извлечения
+  `Stalker2/` + пустой `PDAReadyComboMarker.pak` 0 Б; core 63 488 Б
+  `57eb3501…` одинаков в ASI/UE4SS. Это внутренние CI-зеркала, не релиз.
+- **PDAR-027/028/029:** FIXED-SOURCE + HOST-PASS/CI, **не CLOSED** до
+  независимой D04-дельта-ревизии/принятия и целевых игровых сценариев
+  (027 — respawn/смена контроллера; 028 — смена мира; 029 — принятие).
+- **PDAR-030 / A/B:** hidden baseline 1.1 G-204a/a2 — prewarm 25,1–27,0 с
+  (не быстрее Alpha 2 ~22–24 с), shadow `SHADOW_DEFER_HUD_NOT_READY`;
+  видимая попытка G-204v — INVALID/BLOCKED (DeskDive host conflict/paused,
+  не продукт), окружение восстановлено. Видимый A/B остаётся заблокированным
+  внешним DeskDive/видимым тестом.
+- **Баллы/статус:** без изменений — **81/100 (81%)**, B7 3/5, стадия 3/7
+  (2/7 завершены); веса не менялись; новый prerelease не публиковался;
+  последний публичный тест-кандидат — Alpha 2 test1 `cc53fc7`; stable/Nexus
+  не одобрены. Отчёт:
+  `quality/results/2026-12-25-iteration-25-alpha3-dev-p3-fixes.md`.

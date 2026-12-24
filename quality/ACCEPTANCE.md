@@ -786,3 +786,28 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
   (PDAR-022/023/026 не CLOSED; PDAR-024/025 и P3 PDAR-027/028/029 — OPEN).
   Подробности —
   `quality/results/2026-12-24-iteration-24-alpha2-test1-prerelease-cc53fc7.md`.
+
+## Дополнительное обновление (2026-12-25, итерация 25: dev 1.2 Alpha 3, P3 D04 fixes)
+
+- **Dev runtime:** `643ab12b4a162cb4b02a0197a86400f172246dbe` (`1.2 Alpha 3`),
+  исправлены **PDAR-027** (auto-skip только по реальному `OpenViews`, удалён
+  `scan.pda_any_seen`), **PDAR-028** (раздельные per-thread кэши `OpenViews`,
+  общие `sh.ov_*` удалены), **PDAR-029** (пустой combo-маркер в обеих
+  CI-стадиях + приём пустого маркера упаковщиком).
+- **CI:** push `51683141653` success (108 host, 71 Lua, native verify PASS);
+  dispatch `51683248984` success; Alpha3 stage ZIP: ASI 34 080 Б
+  `ca6ad6ea6de3c21c67c93436681679e56ab6fe4784553e990d89a8e48603b6cd`, UE4SS
+  36 297 Б `ebcda2c109046d34a73990e0cb32e457079d124a3255be343f5c37645d8c3fcf`;
+  оба содержат `Stalker2/` и пустой `PDAReadyComboMarker.pak` 0 Б; core
+  63 488 Б `57eb350171457a92a931c8214559f173c06c7b50f4db3416e7ce01e760bec1ab`.
+- **Статусы:** PDAR-027/028/029 — FIXED-SOURCE+HOST-PASS/CI, не CLOSED до
+  независимой D04-дельта-ревизии/принятия и целевых игровых сценариев.
+  PDAR-030 остаётся OPEN: hidden A/B G-204a/a2 (1.1 prewarm 25,1–27,0 с,
+  shadow `SHADOW_DEFER_HUD_NOT_READY`) не показал преимущества 1.1; видимая
+  попытка G-204v заблокирована DeskDive host conflict/paused (не продукт).
+  PDAR-024/025, PDAR-022/023/026 (не CLOSED), Steam/внешние ворота без
+  изменений. **Баллы 81/100 (81%) без изменений**; новый prerelease не
+  публиковался; последний публичный тест-кандидат — Alpha 2 test1 `cc53fc7`.
+- **Доказательства:** `quality/results/2026-12-25-iteration-25-alpha3-dev-p3-fixes.md`,
+  `quality/TEST_MATRIX.md` OFF-036/G-204*, `quality/DEFECT_REGISTER.md`,
+  Issue #10, CI runs 51683141653/51683248984.

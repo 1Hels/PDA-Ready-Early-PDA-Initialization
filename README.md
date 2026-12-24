@@ -31,6 +31,19 @@
 - **1.2 Alpha 1** — внутренний тестовый кандидат, **не публичный релиз**.
   Исходники нативного ядра и загрузчиков находятся в `source/native/`;
   отчёты и результаты проверок — в `quality/`.
+- **1.2 Alpha 3 (dev, не опубликован, 2026-12-25):** runtime
+  `643ab12b4a162cb4b02a0197a86400f172246dbe`; исправлены P3 D04 Alpha 2:
+  **PDAR-027** (auto-skip только по реальному `OpenViews`, удалён
+  `scan.pda_any_seen`), **PDAR-028** (раздельные per-thread кэши `OpenViews`,
+  общие `sh.ov_*` удалены), **PDAR-029** (пустой `PDAReadyComboMarker.pak` в
+  CI-стадиях + приём маркера упаковщиком); маркер версии `1.2 Alpha 3`.
+  CI push `51683141653` success (108 host, 71 Lua, native verify PASS);
+  dispatch `51683248984` success (ASI stage ZIP 34 080 Б `ca6ad6ea…`, UE4SS
+  36 297 Б `ebcda2c1…`; оба содержат `Stalker2/` и пустой combo-маркер;
+  core 63 488 Б `57eb3501…`). PDAR-027/028/029 —
+  FIXED-SOURCE+HOST-PASS/CI, не CLOSED до независимой D04-дельта-ревизии/
+  принятия и целевых игровых сценариев. Это dev, **не опубликован**;
+  последний публичный тестовый кандидат — Alpha 2 test1 `cc53fc7`.
 - **1.2 Alpha 2 test1 (2026-12-24, тестовый prerelease, НЕ финальный релиз):**
   runtime `cc53fc7`; изменения — остановка непрерывного скана `GUObjectArray` в
   idle/`SH_CONFLICT` (PDAR-022), пропуск auto-shadow после реального открытия
@@ -50,7 +63,33 @@
   `PDA_SHADOW_SKIP real_open` prewindow, respawn/смена контроллера). Прогресс
   81/100 (81%), B7 3/5.
 
-### Некст-кандидат 1.2 Alpha 2 (dev, не опубликован)
+### Dev-кандидат 1.2 Alpha 3 (не опубликован)
+
+- **Runtime:** `643ab12b4a162cb4b02a0197a86400f172246dbe` (маркер `1.2 Alpha 3`);
+  **PDAR-027** — в `SH_IDLE` auto-skip только при реальном открытом КПК в
+  `OpenViews` (`worker_real_pda_open`), удалён `scan.pda_any_seen`;
+  **PDAR-028** — раздельные кэши offset'а `OpenViews` для worker и
+  game-thread jobs (`ovprop_worker_cache`/`ovprop_game_cache`), общие
+  `sh.ov_*` удалены; **PDAR-029** — CI `package` job добавляет пустой
+  `PDAReadyComboMarker.pak` в обе стадии, `package_native_vortex.py` принимает
+  пустой маркер в стадии и пересоздаёт канонически. `verify_native_build.py`
+  проверяет маркер `1.2 Alpha 3`.
+- **Проверки:** CI push [51683141653](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51683141653)
+  success (108 host, 71 Lua, native verify PASS); dispatch
+  [51683248984](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51683248984)
+  success: `PDA-Ready-1.2-Alpha3-ASI-stage` ZIP 34 080 Б
+  `ca6ad6ea…`, `PDA-Ready-1.2-Alpha3-UE4SS-stage` ZIP 36 297 Б `ebcda2c1…`;
+  оба после извлечения содержат только `Stalker2/` и пустой
+  `PDAReadyComboMarker.pak` 0 Б; core 63 488 Б `57eb3501…` одинаков в ASI/
+  UE4SS.
+- **Статус:** dev, не публиковался; PDAR-027/028/029 — FIXED-SOURCE+
+  HOST-PASS/CI, не CLOSED до независимой D04-дельта-ревизии/принятия и
+  целевых игровых сценариев. Открытые вопросы: PDAR-030 (видимый A/B 1.1 vs
+  Alpha 2 заблокирован DeskDive host conflict/paused; hidden A/B не показал
+  преимущества 1.1), PDAR-024/025, PDAR-022/023/026 (не CLOSED), Steam/
+  внешние ворота.
+
+### Кандидат 1.2 Alpha 2 (тестовый prerelease, не stable)
 
 - **Что изменено в runtime (относительно `3aca70d`):**
   - полный скан `GUObjectArray` останавливается после стабилизации контекста
@@ -259,6 +298,20 @@ first open, reducing cold PDA page-load lag.
 - **1.2 Alpha 1** is an internal test candidate, **not a public release**.
   Native core and loader sources are in `source/native/`; reports and test
   evidence are in `quality/`.
+- **1.2 Alpha 3 (dev, not published, 2026-12-25):** runtime
+  `643ab12b4a162cb4b02a0197a86400f172246dbe` (version marker `1.2 Alpha 3`);
+  fixes P3 D04 Alpha 2: PDAR-027 (auto-skip only on real `OpenViews` via
+  `worker_real_pda_open`, removed `scan.pda_any_seen`), PDAR-028 (per-thread
+  `OpenViews` offset caches for worker/game jobs, removed shared `sh.ov_*`),
+  PDAR-029 (CI package job adds empty `PDAReadyComboMarker.pak` to both stage
+  mirrors; `package_native_vortex.py` accepts an empty stage marker and
+  re-adds it canonically). CI push `51683141653` success (108 host, 71 Lua,
+  native verify PASS); dispatch `51683248984` success (ASI stage ZIP 34,080 B
+  `ca6ad6ea…`, UE4SS 36,297 B `ebcda2c1…`; both extract to `Stalker2/` with
+  empty combo marker; core 63,488 B `57eb3501…`). PDAR-027/028/029 are
+  FIXED-SOURCE+HOST-PASS/CI, not CLOSED pending independent D04 delta review/
+  acceptance and targeted game scenarios. Dev candidate not published; last
+  public test candidate remains Alpha 2 test1 `cc53fc7`.
 - **1.2 Alpha 2 test1 (2026-12-24, test-candidate prerelease, NOT final release):**
   runtime `cc53fc7`; stops continuous `GUObjectArray` scanning in idle/
   `SH_CONFLICT` (PDAR-022), cancels auto-shadow after a real PDA open and

@@ -1,5 +1,36 @@
 # История изменений / Changelog
 
+## 1.2 Alpha 3 (dev, НЕ опубликован) — 2026-12-25
+
+- **PDAR-027 (R-07 D04):** удалён `scan.pda_any_seen`; авто-пропуск в
+  `SH_IDLE` выполняется только по реальному открытому КПК в `OpenViews`
+  (`worker_real_pda_open`), а не по любому существующему экземпляру
+  `W_PDABookView_C` (включая собственный предпрогретый вид). Устраняет
+  пропуск прогрева при пересоздании контроллера в том же мире.
+- **PDAR-028 (R-08 D04):** общие `sh.openviews_prop_off`/`ov_prop_known`/
+  `ov_cls` удалены; введены раздельные кэши worker (`ovprop_worker_cache` +
+  `worker_read_openviews`, включая `worker_real_pda_open` и
+  `diagnostics_update`) и game-thread (`ovprop_game_cache` + `read_openviews`);
+  кросс-поточных чтений/записей кэша нет, fail-closed проверки сохранены.
+- **PDAR-029 (R-09 D04):** CI `package` job добавляет пустой
+  `Stalker2/Binaries/Win64/PDAReadyComboMarker.pak` в обе стадии перед upload
+  (`PDA-Ready-1.2-Alpha3-ASI-stage`/`-UE4SS-stage`); `package_native_vortex.py`
+  принимает опциональный пустой маркер в CI-стадии и канонически создаёт его
+  в финальном ZIP (непустой отклоняется).
+- Маркер версии `1.2 Alpha 3`; dev-коммит
+  `643ab12b4a162cb4b02a0197a86400f172246dbe`; CI push `51683141653` success
+  (108 host, 71 Lua, native verify PASS); dispatch `51683248984` success:
+  ASI stage ZIP 34 080 Б `ca6ad6ea6de3c21c67c93436681679e56ab6fe4784553e990d89a8e48603b6cd`,
+  UE4SS stage ZIP 36 297 Б `ebcda2c109046d34a73990e0cb32e457079d124a3255be343f5c37645d8c3fcf`;
+  оба после извлечения: `Stalker2/`, пустой combo-маркер 0 Б, core 63 488 Б
+  `57eb350171457a92a931c8214559f173c06c7b50f4db3416e7ce01e760bec1ab`.
+  PDAR-027/028/029 — FIXED-SOURCE+HOST-PASS/CI, не CLOSED (нужна независимая
+  D04-дельта-ревизия/принятие и целевые игровые сценарии); новый prerelease
+  не публиковался. **PDAR-030** остаётся OPEN: hidden A/B 1.1 vs Alpha 2
+  (G-204a/a2: 1.1 prewarm 25,1–27,0 с, shadow `SHADOW_DEFER_HUD_NOT_READY`)
+  не показал преимущества 1.1; видимая попытка G-204v заблокирована DeskDive
+  host conflict/paused (не продукт). Баллы: 81/100 без изменений.
+
 ## 1.2 Alpha 2 (dev, НЕ опубликован как релиз) — 2026-12-24
 
 - **PDAR-022 (idle-скан):** после стабилизации контекста (`stable_passes>=4`)
