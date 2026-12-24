@@ -1039,3 +1039,34 @@ D04 не начислен до принятия владельцем; 1 балл
 - **Доказательства:** `quality/TEST_MATRIX.md` G-108c, `quality/DEFECT_REGISTER.md`
   наблюдение G-108c, `quality/results/2026-12-24-iteration-17-gog-soak-3aca70d-early-stop.md`,
   workdir `pda_soak2_UE4SS_a1_s3_d1_20261224-123659`.
+
+### 2026-12-24 — Итерация 18: Steam 2.1.5 visible 15-мин попытки `3aca70d` (полный цикл не выполнен)
+
+- **ID задач:** `PDA-WI-009` / `PDA-WI-008b` (без новых баллов).
+- **Решение владельца по soak:** G-108c early stop (4496,1 с от ready без
+  тенденций утечки/деградации) считается выполнением 2ч-вопроса.
+- **G-202i/G-202j — Steam 2.1.5 visible UE4SS, artifact `3aca70d`
+  (`dac89e2e…`), текущий Steam-профиль (~100 Vortex-источников / 13
+  UE4SS-модов), `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`, 15 мин:**
+  - G-202i: P отправлен harness до splash, игра осталась на титульном
+    экране, Phase `timeout` 913,7 с; продукт без ошибок;
+  - G-202j: ручной `key p` после splash (14:19:39), экран загрузки/совет
+    №77, затем к 14:22:53 снова титульный экран; мир/HUD не загрузились
+    (`FMTX` 0/169 cells live), полный теневой цикл не выполнен; мод
+    fail-closed: `PDA_READY`, 3 `PDA_REFLECT_FUNCTION`, 3 строки моста,
+    `PDA_CONTEXT_STABLE`, `PDA_PREWARM_OK`, `PDA_SHADOW_DEFER hud_not_ready`
+    → `PDA_SHADOW_TIMEOUT`; 0 ошибок Lua/AOB/reflection/ACCESS;
+  - окружение/сохранения/логи восстановлены (`SavedOriginalUnchanged=true`,
+    `RuntimeClean=true`, `Leftovers=[]`, `CleanupErrors=[]`, `Errors=[]`,
+    `EnvRestored=true`); Steam runtime/`mods.txt` чистые, `Stalker2*` 0,
+    очередь `idle`.
+- **Статусы:** условие «если всё ок» не выполнено; Steam полный цикл,
+  матрица, производительность и `PDAR-001` остаются открытыми; требуется
+  решение владельца — принять ограниченный fail-closed smoke как waiver или
+  диагностировать загрузку текущего 100-модового Steam-профиля/сохранения.
+  `PDAR-018/019/020` ждут принятия финального отчёта Muse Ember 1.1.
+  **Баллы:** без изменений — **78/100 (78%)**; стадия 3/7, завершены 2/7;
+  B7 1/5; релиз не одобрен.
+- **Доказательства:** `quality/TEST_MATRIX.md` G-202i/G-202j,
+  `quality/DEFECT_REGISTER.md` наблюдение G-202i/j,
+  `quality/results/2026-12-24-iteration-18-steam-visible-15min-attempts.md`.

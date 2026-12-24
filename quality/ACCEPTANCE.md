@@ -463,3 +463,35 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
   ждут принятия финального отчёта владельцем. **Баллы:** 78/100 (78%) без
   изменения; стадия 3/7, завершены 2/7; B7 1/5; релиз не одобрен.
   Подробности — `quality/results/2026-12-24-iteration-17-gog-soak-3aca70d-early-stop.md`.
+
+## Дополнительное обновление (2026-12-24, итерация 18: Steam 2.1.5 visible 15-мин попытки `3aca70d`)
+
+- **Решение владельца по soak:** 7200 с на `3aca70d` считаются выполненными
+  по owner-approved early stop G-108c (4496,1 с от ready без тенденций
+  утечки/деградации).
+- **G-202i/G-202j — Steam 2.1.5 visible, UE4SS, `3aca70d` (artifact
+  `dac89e2e…`), текущий Steam-профиль (~100 Vortex-источников / 13
+  UE4SS-модов), `AutoShadow=1, Diagnostics=1`, 15 мин:** полный теневой
+  цикл **не выполнен**. G-202i — P отправлен harness слишком рано до splash,
+  игра осталась на титульном экране, Phase `timeout` 913,7 с; G-202j —
+  ручной `key p` после появления окна (14:19:39), игра показала экран
+  загрузки (совет №77), но к 14:22:53 вернулась на титульный экран
+  «Для продолжения нажмите любую кнопку», мир/HUD не загрузились; `FMTX`
+  heartbeat 0/169 cells live. Наш мод отработал fail-closed: `PDA_READY`,
+  3 `PDA_REFLECT_FUNCTION`, 3 строки моста, `PDA_CONTEXT_STABLE`,
+  `PDA_PREWARM_OK`, `PDA_SHADOW_DEFER hud_not_ready count=0 cap=0` →
+  `PDA_SHADOW_TIMEOUT`; 0 ошибок Lua/AOB/reflection/SNAPSHOT/
+  ACCESS_VIOLATION; `PDAReady.log` 18 043 Б, `UE4SS.log` 116 593 Б.
+  Окружение/сохранения/логи восстановлены (`SavedOriginalUnchanged=true`,
+  `RuntimeClean=true`, `Leftovers=[]`, `CleanupErrors=[]`, `Errors=[]`,
+  `EnvRestored=true`); Steam runtime/`mods.txt` чистые, `Stalker2*` 0,
+  очередь `idle`.
+- **Статусы:** условие владельца «если всё ок» для Steam-цикла не выполнено;
+  Steam 2.1.5 полный цикл (UE4SS/ASI), полная матрица, производительность и
+  `PDAR-001` остаются **NOT RUN/OPEN P1**; `PDAR-018/019/020` ждут принятия
+  финального отчёта Muse Ember 1.1 владельцем. Требуется решение: принять
+  ограниченный fail-closed smoke как waiver либо диагностировать загрузку
+  текущего 100-модового Steam-профиля/сохранения перед повтором. Баллы без
+  изменений — **78/100 (78%)**; стадия 3/7, завершены 2/7; B7 1/5; публичный
+  релиз/Nexus/prerelease не выпускались. Подробности —
+  `quality/results/2026-12-24-iteration-18-steam-visible-15min-attempts.md`.

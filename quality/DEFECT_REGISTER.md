@@ -447,8 +447,49 @@ D04-дельта-ревизия нового SHA и реальная игров�
 
 ---
 
+## Наблюдение 2026-12-24 (G-202i/G-202j, Steam 2.1.5 visible 15 мин `3aca70d`)
+
+- Две видимые 15-минутные попытки Steam 2.1.5 UE4SS на `3aca70d` (artifact
+  `dac89e2e…`) с текущим Steam-профилем владельца (~100 Vortex-источников /
+  13 UE4SS-модов, включая `NoTutorialTab`, `RIP`, `ZoneMessages`,
+  `ZoneRanking`, `DLFR`, `FactionMatrix`, `FJStart`,
+  `FraktionsBeitrittNative`, `iDekMoreQuickSlots`, `InventoryTabs`,
+  `ExpSystemRanks 2.6.1`, `ESRZoneRankingBridge`):
+  - G-202i (`…140056`): ошибка тайминга harness (P отправлен до splash),
+    Phase `timeout` 913,7 с, игра осталась на титульном экране;
+  - G-202j (`…141902`): `key p` через приватный DeskDive после splash
+    (14:19:39), появился экран загрузки/совет №77, но к 14:22:53 снова
+    титульный экран «Для продолжения нажмите любую кнопку»; `FMTX` heartbeat
+    0/169 cells live, мир/HUD не загрузились, Phase `timeout` 903,9 с.
+- Наш мод во втором прогоне отработал fail-closed: `PDA_READY`, 3
+  `PDA_REFLECT_FUNCTION`, 3 строки моста, `PDA_CONTEXT_STABLE`,
+  `PDA_PREWARM_OK`, `PDA_SHADOW_DEFER hud_not_ready count=0 cap=0` →
+  `PDA_SHADOW_TIMEOUT`; 0 ошибок Lua/AOB/reflection/SNAPSHOT/
+  ACCESS_VIOLATION (`PDAReady.log` 18 043 Б, `UE4SS.log` 116 593 Б).
+  Окружение восстановлено (`SavedOriginalUnchanged=true`, `RuntimeClean=true`,
+  `Leftovers=[]`, `CleanupErrors=[]`, `Errors=[]`, `EnvRestored=true`),
+  Steam runtime/`mods.txt` чистые, `Stalker2*` 0, очередь `idle`.
+- Полный теневой цикл на Steam не выполнен; причина возврата на титульный
+  экран не локализована (вероятно, текущий 100-модовый Steam-профиль/
+  сохранение; без нашего мода контроль не запускался). `PDAR-001` остаётся
+  **OPEN/P1**; Steam 2.1.5 на `3aca70d` (UE4SS/ASI), полная матрица,
+  производительность не закрыты. Баллы 78/100 без изменения; требуется
+  решение владельца: принять ограниченный fail-closed smoke как waiver или
+  диагностировать загрузку профиля/сохранения перед повтором.
+
+---
+
 ## История изменений реестра
 
+- 2026-12-24 (итерация 18): Steam 2.1.5 visible 15-мин попытки `3aca70d`
+  (G-202i/G-202j) не завершились полным циклом: G-202i — ошибка тайминга
+  harness; G-202j — после `key p` игра показала загрузку/совет №77, но
+  вернулась/осталась на титульном экране, мир/HUD не загрузились; мод
+  fail-closed `hud_not_ready`→`PDA_SHADOW_TIMEOUT`, 0 ошибок Lua/AOB/
+  reflection/ACCESS; окружение восстановлено. Владелец отдельно считает
+  G-108c early-stop soak (4496,1 с) выполненным. `PDAR-001` OPEN/P1; Steam
+  полный цикл/матрица/производительность не закрыты; баллы 78/100 без
+  изменений.
 - 2026-12-24 (итерация 17): GOG hidden soak `3aca70d` (UE4SS, полный
   локальный профиль, `AutoShadow=1, Diagnostics=1`) остановлен по решению
   владельца после **4496,1 с от ready** (`owner_early_stop`) при отсутствии
