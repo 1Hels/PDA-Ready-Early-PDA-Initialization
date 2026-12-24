@@ -88,19 +88,68 @@ static H logf = (H)-1;
 static H core_module = 0;
 static H self_process = 0;
 
+/* Whole-line log buffering: each logging thread owns a line buffer slot and
+   fragments are assembled off-lock; a complete line is written with one
+   WriteFile call while holding log_lock. This prevents fragment interleaving
+   between the worker, game and loader threads without holding a lock across
+   call sites. Actual log lines are far below LOG_LINE_CAP. */
+#define LOG_LINE_CAP 1024u
+#define LOG_LINE_SLOTS 16
+typedef struct { D tid; D len; char buf[LOG_LINE_CAP]; } LogLine;
+static LogLine log_lines[LOG_LINE_SLOTS];
+static volatile long log_slot_lock = 0;
 static volatile long log_lock = 0;
-static void log_raw(const char* s, D n) {
+
+static void log_write_line(const char* s, D n) {
     int spins = 0;
+    D w = 0;
     if (logf == (H)-1 || !s || !n) return;
     while (!atom_cas_long(&log_lock, 0, 1)) {
         if (++spins >= 200000) return;
         Sleep(0);
     }
-    {
-        D w = 0;
-        (void)WriteFile(logf, s, n, &w, 0);
-    }
+    (void)WriteFile(logf, s, n, &w, 0);
     atom_store_long(&log_lock, 0);
+}
+
+static LogLine* log_line_for_current_thread(void) {
+    D tid = GetCurrentThreadId();
+    int i, free_idx = -1, spins = 0;
+    LogLine* out = 0;
+    while (!atom_cas_long(&log_slot_lock, 0, 1)) {
+        if (++spins >= 200000) return 0;
+        Sleep(0);
+    }
+    for (i = 0; i < LOG_LINE_SLOTS; i++) {
+        if (log_lines[i].tid == tid) { out = &log_lines[i]; break; }
+        if (free_idx < 0 && log_lines[i].tid == 0) free_idx = i;
+    }
+    if (!out && free_idx >= 0) {
+        log_lines[free_idx].tid = tid;
+        log_lines[free_idx].len = 0;
+        out = &log_lines[free_idx];
+    }
+    atom_store_long(&log_slot_lock, 0);
+    return out;
+}
+
+static void log_raw(const char* s, D n) {
+    LogLine* line;
+    D i;
+    if (!s || !n) return;
+    line = log_line_for_current_thread();
+    if (!line) return;
+    for (i = 0; i < n; i++) {
+        char c = s[i];
+        if (c == '\n') {
+            if (line->len + 1u < LOG_LINE_CAP) line->buf[line->len++] = c;
+            if (line->len) log_write_line(line->buf, line->len);
+            line->len = 0;
+        } else if (line->len + 2u < LOG_LINE_CAP) {
+            line->buf[line->len++] = c;
+        }
+        /* Bounded line: excess bytes are dropped, never flushed mid-line. */
+    }
 }
 static void str(const char* s) {
     D n = 0;

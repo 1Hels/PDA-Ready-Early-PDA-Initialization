@@ -1,6 +1,22 @@
 -- PDA Ready 1.2 Alpha 1: loads the unified native core via PDABootstrap and
 -- bridges UE4SS console command names to exported native command entries.
 -- No lifecycle, polling, UI, shadow, config or policy logic is in Lua.
+-- Accepts only canonical UE4SS layout (.../ue4ss/Mods/<mod>/Scripts) and
+-- rejects any parent-directory component; never falls back to a bare DLL name.
+local function has_parent_component(path)
+    if type(path) ~= "string" or path == "" then return true end
+    if path == ".." or path:match("^%.%.[/\\]") or path:match("[/\\]%.%.[/\\]")
+        or path:match("[/\\]%.%.$") then
+        return true
+    end
+    return false
+end
+
+local function core_path_from_win64(win64)
+    if type(win64) ~= "string" or win64 == "" or has_parent_component(win64) then return nil end
+    return win64 .. "\\PDANativeCore.dll"
+end
+
 local function resolve_core_from_bootstrap_path()
     if type(package) ~= "table" or type(package.searchpath) ~= "function" then return nil end
     local ok, dll = pcall(package.searchpath, "PDABootstrap", package.cpath)
@@ -8,16 +24,16 @@ local function resolve_core_from_bootstrap_path()
     local scripts = dll:match("^(.*)[/\\][Pp][Dd][Aa][Bb][Oo][Oo][Tt][Ss][Tt][Rr][Aa][Pp]%.dll$")
     if not scripts then return nil end
     local win64 = scripts:match("^(.*)[/\\][Uu][Ee]4[Ss][Ss][/\\][Mm][Oo][Dd][Ss][/\\][^/\\]+[/\\][Ss][Cc][Rr][Ii][Pp][Tt][Ss]$")
-    if win64 and win64 ~= "" then return win64 .. "\\PDANativeCore.dll" end
-    return scripts .. "\\..\\..\\..\\..\\PDANativeCore.dll"
+    return core_path_from_win64(win64)
 end
 
 local function core_dll_path()
     local ok, info = pcall(debug.getinfo, 1, "S")
     local src = (ok and type(info) == "table" and type(info.source) == "string") and info.source or ""
     if src:sub(1, 1) == "@" then src = src:sub(2) end
-    local prefix = src:match("^(.*)[/\\][Uu][Ee]4[Ss][Ss][/\\][Mm][Oo][Dd][Ss][/\\][^/\\]+[/\\][Ss][Cc][Rr][Ii][Pp][Tt][Ss][/\\][^/\\]+$")
-    if prefix and prefix ~= "" then return prefix .. "\\PDANativeCore.dll" end
+    local win64 = src:match("^(.*)[/\\][Uu][Ee]4[Ss][Ss][/\\][Mm][Oo][Dd][Ss][/\\][^/\\]+[/\\][Ss][Cc][Rr][Ii][Pp][Tt][Ss][/\\][^/\\]+$")
+    local direct = core_path_from_win64(win64)
+    if direct then return direct end
     return resolve_core_from_bootstrap_path()
 end
 
