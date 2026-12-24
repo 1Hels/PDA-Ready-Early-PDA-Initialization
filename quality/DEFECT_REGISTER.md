@@ -648,8 +648,41 @@ D04-дельта-ревизия нового SHA и реальная игров�
 
 ---
 
+## PDAR-026 — Скан контекста сбрасывается при росте `GUObjectArray`; GOG hidden Alpha 2 (~100 модов) не стабилизировался за 338 с (`cycle_timeout`)
+
+| Поле | Значение |
+|---|---|
+| **ID** | PDAR-026 |
+| **Статус** | **OPEN / REPRO** (зарегистрирован 2026-12-24 по GOG hidden-прогону Alpha 2 до исправления) |
+| **Приоритет** | P1 для функциональности раннего прогрева: на рабочем ~100-модовом профиле ядро не стабилизирует контекст и не запускает prewarm/shadow (падений/порчи нет) |
+| **Дата регистрации** | 2026-12-24 |
+| **Источник** | Собственный GOG 2.1.0 hidden-прогон Alpha 2 dev (`30c0a61`, UE4SS stage zip `fd8b3757…`), workdir `pda_matrix_UE4SS_a1_s3_d1_20261224-175833`; сырые логи только локально |
+| **Затронутая версия/сборка** | dev runtime `30c0a61` (1.2 Alpha 2), артефакт `PDA-Ready-1.2-Alpha2-UE4SS-stage.zip` 36 098 Б SHA256 `fd8b3757e9dda1db340b41edf83ab1ad3b4e80bae8adbd479dcacda9e1f200c7` |
+| **Окружение** | Windows, GOG 2.1.0, UE4SS 3.0.1 Beta #0, профиль владельца ~100 модов, hidden desktop, `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`, `-Cycle -WakeEnter`; TurnQueue v2, чужой Stalker2 отсутствовал |
+| **Симптомы** | Мир загрузился (ZoneRanking `new world` 17:59:40, FMTX/FJStart/QuickSlots/HUD работают), но за 337,9 с после `PDA_READY` нет `PDA_CONTEXT_STABLE`/`PDA_PREWARM_OK`: все 68 `PDA_DIAG state=0 ... live=0 stable=0`, `scan=1` в 66 из 68; `PDA_DIAG_OPENVIEWS count=1 cap=2 ... t_s=281` (первый чистый проход с HUD); harness `Phase=cycle_timeout`, игра жива; 0 ошибок Lua/AOB/ACCESS/Crash; сохранения/S2AE/mods/UE4SS.log восстановлены, `PreExistingRestored=true`, `Leftovers=[]` |
+| **Ожидаемое поведение** | После загрузки мира контекст стабилизируется (4 одинаковых прохода с учётом растущего массива объектов), выполняется `PDA_PREWARM_OK` и теневой цикл; как в hidden-прогоне локального 13-модового профиля (`3aca70d`, 91 с от ready) |
+| **Фактическое поведение** | Полный проход скана сбрасывается при любом изменении `num`/`chunks` между шагами/в конце; при медленном проходе на ~100 модах churn не даёт завершить 4 подряд одинаковых прохода |
+| **Причина и уверенность** | **Подтверждена по исходникам (высокая):** `pda_core.c` `scan_step()`/`scan_finish_pass()` требуют `chunks == scan.chunks && num == scan.num`; `scan_step` при несовпадении делает `scan_restart()` (cursor=0). Append-only рост числа объектов — штатное поведение `GUObjectArray`; сброс всего прохода не требуется для безопасности чтения, а удаления/смена chunks должны и далее сбрасывать fail-closed |
+| **Исправление (план)** | Ввести `pda_scan_registry_compatible(start_num, start_chunks, cur_num, cur_chunks)` = `cur_chunks == start_chunks && cur_num >= start_num`; использовать в `scan_step`/`scan_finish_pass`; при росте `num` завершать проход по исходному диапазону/новому? проход сканирует до `scan.num`, новые объекты попадут в следующий проход; при `cur_num < start_num` или смене chunks — прежний сброс/fail-closed; для `Diagnostics=1` монитор после settle ускорить до 20 мс/шаг; host-тесты; пересборка/CI |
+| **Регрессионный тест** | Host-тесты `pda_scan_registry_compatible` (рост/chunks/уменьшение); CI/verify/dispatch; **GOG hidden Alpha 2** на том же ~100-модовом профиле: `PDA_CONTEXT_STABLE`, `PDA_PREWARM_OK`, `SHADOW_*`, `cycle_done`, окружение восстановлено; негативный/pre-fix сохранён в workdir 20261224-175833 |
+| **Критерий закрытия** | Исправление в точном SHA + CI + успешный GOG hidden (и Steam при необходимости) прогон на профиле, где дефект воспроизведён; закрытие после принятия/ревизии; баллы/релиз без отдельного одобрения не меняются |
+| **GitHub Issue** | [#9](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/issues/9) |
+
+---
+
 ## История изменений реестра
 
+- 2026-12-24 (итерация 23, GOG hidden Alpha 2): **PDAR-026 OPEN/REPRO** —
+  GOG 2.1.0 hidden, ~100-модовый профиль, Alpha 2 `30c0a61`
+  (`PDA-Ready-1.2-Alpha2-UE4SS-stage.zip` `fd8b3757…`): мир загрузился, но за
+  337,9 с нет `PDA_CONTEXT_STABLE`/`PDA_PREWARM_OK` (`PDA_DIAG state=0 scan=1
+  live=0 stable=0` в 68 сэмплах; `OpenViews count=1` только на t_s=281),
+  harness `cycle_timeout`; игра жива, 0 ошибок Lua/AOB/ACCESS, окружение и
+  развёрнутый test3 восстановлены (`PreExistingRestored=true`). Причина по
+  исходникам: `scan_step`/`scan_finish_pass` сбрасывают проход при росте
+  `GUObjectArray` (`num != scan.num`). Issue #9 создан; исправление — в
+  следующем dev-коммите; PDAR-022/023 остаются FIXED-SOURCE/CI, но не CLOSED;
+  Alpha 2 не является GAME-PASS и не публикуется.
 - 2026-12-24 (итерация 23, результаты): **PDAR-022/023 переведены в
   FIXED-SOURCE + HOST-PASS/CI** на `30c0a61d681a6da80ba26352c847ede5183dd437`
   (CI push 51607913163 success: 101 host, 71 Lua, native verify PASS; dispatch

@@ -81,13 +81,18 @@ const char* pda_input_reason(int code);
 /* ---- idle scan / worker pacing / real-open auto-skip policy ---- */
 #define PDA_WORKER_SLEEP_PREPARE_MS 5u
 #define PDA_WORKER_SLEEP_PREPARE_IDLE_MS 25u
-#define PDA_WORKER_SLEEP_DIAG_MS 50u
+#define PDA_WORKER_SLEEP_DIAG_MS 20u
 #define PDA_WORKER_SLEEP_ACTIVE_MS 20u
 #define PDA_WORKER_SLEEP_IDLE_MS 50u
 /* Sleep after a worker loop iteration: prepare scan (5 ms), failed scan start
-   (25 ms), slow diagnostics monitor after context settle (50 ms), active
+   (25 ms), slow diagnostics monitor after context settle (20 ms), active
    shadow state without scan (20 ms), idle/conflict settled (50 ms). */
 unsigned pda_worker_sleep_ms(int scan_active, int scan_settled, int shadow_state);
+/* A scan pass may tolerate append-only GUObjectArray growth (same chunks,
+   current num >= start num); chunk relocation or object count decrease still
+   invalidates the pass (fail-closed restart). */
+int pda_scan_registry_compatible(unsigned start_num, pda_u64 start_chunks,
+                                 unsigned cur_num, pda_u64 cur_chunks);
 /* Auto-shadow attempt must skip/cancel when a real PDA view already exists
    (existing_pda_seen from context discovery) or when job_start observes it
    (PDA_PLAN_REAL_PDA_OPEN); manual commands do not use this skip. */

@@ -106,6 +106,13 @@ static void test_worker_pacing(void) {
     CHECK(pda_auto_skip_for_real_open(0, PDA_PLAN_OK) == 0);
     CHECK(pda_auto_skip_for_real_open(0, PDA_PLAN_HUD_NOT_READY) == 0);
     CHECK(pda_auto_skip_for_real_open(0, PDA_PLAN_OTHER_VIEW) == 0);
+    CHECK(pda_scan_registry_compatible(100u, 0x1000ULL, 100u, 0x1000ULL) == 1);
+    CHECK(pda_scan_registry_compatible(100u, 0x1000ULL, 121u, 0x1000ULL) == 1);
+    CHECK(pda_scan_registry_compatible(100u, 0x1000ULL, 99u, 0x1000ULL) == 0);
+    CHECK(pda_scan_registry_compatible(100u, 0x1000ULL, 121u, 0x2000ULL) == 0);
+    CHECK(pda_scan_registry_compatible(100u, 0x1000ULL, 100u, 0x2000ULL) == 0);
+    CHECK(pda_scan_registry_compatible(0u, 0x1000ULL, 10u, 0x1000ULL) == 0);
+    CHECK(pda_scan_registry_compatible(100u, 0ULL, 100u, 0x1000ULL) == 0);
 }
 
 static void test_restore_plan(void) {

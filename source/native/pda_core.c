@@ -1057,7 +1057,8 @@ static int snapshot_same(const Snapshot* a, const Snapshot* b) {
 static void scan_finish_pass(void) {
     u32 num = 0; u64 chunks = 0;
     scan.active = 0;
-    if (!registry_snapshot(&num, &chunks) || chunks != scan.chunks || num != scan.num) {
+    if (!registry_snapshot(&num, &chunks) ||
+        !pda_scan_registry_compatible(scan.num, scan.chunks, num, chunks)) {
         live_valid = 0; stable_passes = 0; cand_valid = 0; scan_settled = 0; return;
     }
     if (scan.mcount == 1 && scan.ecount == 1 && scan.pccount == 1 &&
@@ -1100,8 +1101,9 @@ static void scan_step(void) {
     if (!scan.active) { (void)scan_start(); return; }
     {
         u32 num = 0; u64 chunks = 0;
-        if (!registry_snapshot(&num, &chunks) || chunks != scan.chunks || num != scan.num) {
-            live_valid = 0; stable_passes = 0; cand_valid = 0; scan_restart(); return;
+        if (!registry_snapshot(&num, &chunks) ||
+            !pda_scan_registry_compatible(scan.num, scan.chunks, num, chunks)) {
+            live_valid = 0; stable_passes = 0; cand_valid = 0; scan_settled = 0; scan_restart(); return;
         }
     }
     while (budget && scan.cursor < scan.num) {

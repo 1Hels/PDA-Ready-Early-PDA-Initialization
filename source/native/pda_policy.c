@@ -172,6 +172,14 @@ unsigned pda_worker_sleep_ms(int scan_active, int scan_settled, int shadow_state
     return PDA_WORKER_SLEEP_IDLE_MS;
 }
 
+int pda_scan_registry_compatible(unsigned start_num, pda_u64 start_chunks,
+                                 unsigned cur_num, pda_u64 cur_chunks) {
+    if (!start_chunks || !cur_chunks) return 0;
+    if (cur_chunks != start_chunks) return 0;
+    if (start_num == 0 || cur_num < start_num) return 0;
+    return 1;
+}
+
 int pda_auto_skip_for_real_open(int existing_pda_seen, int plan_code) {
     if (existing_pda_seen) return 1;
     return plan_code == PDA_PLAN_REAL_PDA_OPEN ? 1 : 0;
