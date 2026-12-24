@@ -167,7 +167,8 @@ const char* pda_input_reason(int code) {
 unsigned pda_worker_sleep_ms(int scan_active, int scan_settled, int shadow_state) {
     if (!scan_settled) return scan_active ? PDA_WORKER_SLEEP_PREPARE_MS : PDA_WORKER_SLEEP_PREPARE_IDLE_MS;
     if (scan_active) return PDA_WORKER_SLEEP_DIAG_MS;
-    if (shadow_state != PDA_SH_IDLE) return PDA_WORKER_SLEEP_ACTIVE_MS;
+    if (shadow_state != PDA_SH_IDLE && shadow_state != PDA_SH_CONFLICT)
+        return PDA_WORKER_SLEEP_ACTIVE_MS;
     return PDA_WORKER_SLEEP_IDLE_MS;
 }
 
