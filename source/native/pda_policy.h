@@ -78,6 +78,21 @@ enum {
 int pda_input_policy(int foreground, unsigned idle_ms);
 const char* pda_input_reason(int code);
 
+/* ---- idle scan / worker pacing / real-open auto-skip policy ---- */
+#define PDA_WORKER_SLEEP_PREPARE_MS 5u
+#define PDA_WORKER_SLEEP_PREPARE_IDLE_MS 25u
+#define PDA_WORKER_SLEEP_DIAG_MS 50u
+#define PDA_WORKER_SLEEP_ACTIVE_MS 20u
+#define PDA_WORKER_SLEEP_IDLE_MS 50u
+/* Sleep after a worker loop iteration: prepare scan (5 ms), failed scan start
+   (25 ms), slow diagnostics monitor after context settle (50 ms), active
+   shadow state without scan (20 ms), idle/conflict settled (50 ms). */
+unsigned pda_worker_sleep_ms(int scan_active, int scan_settled, int shadow_state);
+/* Auto-shadow attempt must skip/cancel when a real PDA view already exists
+   (existing_pda_seen from context discovery) or when job_start observes it
+   (PDA_PLAN_REAL_PDA_OPEN); manual commands do not use this skip. */
+int pda_auto_skip_for_real_open(int existing_pda_seen, int plan_code);
+
 /* ---- restore preconditions ---- */
 typedef struct {
     int header_ok;

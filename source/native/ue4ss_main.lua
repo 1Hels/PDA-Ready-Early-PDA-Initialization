@@ -1,4 +1,4 @@
--- PDA Ready 1.2 Alpha 1: loads the unified native core via PDABootstrap and
+-- PDA Ready 1.2 Alpha 2: loads the unified native core via PDABootstrap and
 -- bridges UE4SS console command names to exported native command entries.
 -- No lifecycle, polling, UI, shadow, config or policy logic is in Lua.
 -- Lexical path checks: require an absolute Windows drive/UNC path and reject

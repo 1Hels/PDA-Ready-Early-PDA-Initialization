@@ -93,6 +93,21 @@ static void test_input_policy(void) {
     CHECK(pda_input_policy(PDA_FOREGROUND_OTHER, 0) == PDA_INPUT_ALLOW);
 }
 
+static void test_worker_pacing(void) {
+    CHECK(pda_worker_sleep_ms(1, 0, PDA_SH_IDLE) == PDA_WORKER_SLEEP_PREPARE_MS);
+    CHECK(pda_worker_sleep_ms(0, 0, PDA_SH_IDLE) == PDA_WORKER_SLEEP_PREPARE_IDLE_MS);
+    CHECK(pda_worker_sleep_ms(1, 1, PDA_SH_IDLE) == PDA_WORKER_SLEEP_DIAG_MS);
+    CHECK(pda_worker_sleep_ms(0, 1, PDA_SH_PREWARM) == PDA_WORKER_SLEEP_ACTIVE_MS);
+    CHECK(pda_worker_sleep_ms(0, 1, PDA_SH_ACTIVE) == PDA_WORKER_SLEEP_ACTIVE_MS);
+    CHECK(pda_worker_sleep_ms(0, 1, PDA_SH_IDLE) == PDA_WORKER_SLEEP_IDLE_MS);
+    CHECK(pda_worker_sleep_ms(0, 1, PDA_SH_CONFLICT) == PDA_WORKER_SLEEP_IDLE_MS);
+    CHECK(pda_auto_skip_for_real_open(1, PDA_PLAN_OK) == 1);
+    CHECK(pda_auto_skip_for_real_open(0, PDA_PLAN_REAL_PDA_OPEN) == 1);
+    CHECK(pda_auto_skip_for_real_open(0, PDA_PLAN_OK) == 0);
+    CHECK(pda_auto_skip_for_real_open(0, PDA_PLAN_HUD_NOT_READY) == 0);
+    CHECK(pda_auto_skip_for_real_open(0, PDA_PLAN_OTHER_VIEW) == 0);
+}
+
 static void test_restore_plan(void) {
     PdaRestoreView r;
     memset(&r, 0, sizeof(r));
@@ -209,6 +224,7 @@ int main(void) {
     test_config();
     test_shadow_plan();
     test_input_policy();
+    test_worker_pacing();
     test_restore_plan();
     test_commands();
     test_patterns();

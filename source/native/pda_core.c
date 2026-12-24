@@ -1,5 +1,5 @@
 /* PDA Ready - Early PDA Initialization
-   PDA Native Core 1.2 Alpha 1 (clean-room unified native core)
+   PDA Native Core 1.2 Alpha 2 (clean-room unified native core)
 
    One native core shared by the ASI loader (PDAReadyASI.asi) and the UE4SS
    thin Lua loader (PDABootstrap.dll). No Lua polling/UI logic: discovery,
@@ -179,6 +179,8 @@ static void zero_mem(void* d, U n) { u8* p = (u8*)d; U i; for (i = 0; i < n; i++
 static volatile long core_status = 0; /* 0 cold, 1 starting, 2 ready, 3 failed */
 static volatile long core_adapter = -1;
 static u64 next_shadow_check = 0;
+static u64 diag_ready_tick = 0;
+static void diag_perf_pair(const char* ev, const char* k1, u64 v1, const char* k2, u64 v2);
 
 /* ---------- basic memory helpers ---------- */
 typedef struct { u64 base, allocation; D allocationProtect, pad; u64 region; D state, protect, type, pad2; } MemInfo;
@@ -1011,8 +1013,11 @@ typedef struct {
     u64 pda_id[32];
     u32 pda_seen;
     int pda_overflow;
+    int pda_any_seen;
 } ScanState;
 static ScanState scan;
+static int scan_settled = 0;
+static u64 next_context_watch = 0;
 static int diag_pending = 0;
 static u64 diag_scan_id[32];
 static u32 diag_scan_count = 0;
@@ -1036,7 +1041,7 @@ static int scan_start(void) {
     scan.mcount = 0; scan.ecount = 0; scan.pccount = 0;
     scan.manager.obj = scan.engine.obj = scan.pc.obj = scan.pawn.obj = 0;
     scan.pawn_off = 0; scan.pc_off_known = 0; scan.pc_cls = 0; scan.pc_off = 0;
-    scan.pda_seen = 0; scan.pda_overflow = 0;
+    scan.pda_seen = 0; scan.pda_overflow = 0; scan.pda_any_seen = 0;
     return 1;
 }
 
@@ -1053,7 +1058,7 @@ static void scan_finish_pass(void) {
     u32 num = 0; u64 chunks = 0;
     scan.active = 0;
     if (!registry_snapshot(&num, &chunks) || chunks != scan.chunks || num != scan.num) {
-        live_valid = 0; stable_passes = 0; cand_valid = 0; return;
+        live_valid = 0; stable_passes = 0; cand_valid = 0; scan_settled = 0; return;
     }
     if (scan.mcount == 1 && scan.ecount == 1 && scan.pccount == 1 &&
         valid_binding(&scan.manager) && valid_binding(&scan.engine) &&
@@ -1071,11 +1076,14 @@ static void scan_finish_pass(void) {
                 field_binding("controller=", &s.controller);
                 field_binding("pawn=", &s.pawn);
                 field_binding("engine=", &s.engine);
+                diag_perf_pair("context_stable", "since_ready_ms",
+                               GetTickCount64() - diag_ready_tick, 0, 0);
             }
         }
     } else {
         live_valid = 0; stable_passes = 0; cand_valid = 0;
     }
+    scan_settled = (live_valid && stable_passes >= 4) ? 1 : 0;
     if (config_loaded && cfg.diagnostics) {
         u32 k;
         diag_scan_count = scan.pda_seen;
@@ -1112,6 +1120,7 @@ static void scan_step(void) {
             if (!cls || (flags & 0x30u)) continue;
             type = classify_class(cls);
             if (type == CT_PDAVIEW) {
+                scan.pda_any_seen = 1;
                 if (config_loaded && cfg.diagnostics && !scan.pda_overflow) {
                     Binding pb;
                     if (scan.pda_seen < 32u) {
@@ -1166,6 +1175,20 @@ static void scan_step(void) {
     if (scan.cursor >= scan.num) scan_finish_pass();
 }
 
+/* Lightweight idle watch: once the context is settled and diagnostics are
+   off, full GUObjectArray passes stop; only the cached bindings are validated. */
+static int live_context_still_valid(void) {
+    return live_valid && stable_passes >= 4 &&
+           valid_binding(&live_snap.manager) && valid_binding(&live_snap.controller) &&
+           valid_binding(&live_snap.pawn) && valid_binding(&live_snap.engine);
+}
+
+static void mark_context_lost(void) {
+    live_valid = 0; cand_valid = 0; stable_passes = 0; scan_settled = 0;
+    scan.active = 0;
+    str("PDA_CONTEXT_LOST\r\n");
+}
+
 /* ---------- shadow state machine ---------- */
 enum { SH_IDLE = PDA_SH_IDLE, SH_PREWARM = PDA_SH_PREWARM, SH_WAIT_START = PDA_SH_WAIT_START,
        SH_ACTIVE = PDA_SH_ACTIVE, SH_CONFLICT = PDA_SH_CONFLICT };
@@ -1189,6 +1212,7 @@ typedef struct {
     int abort_requested;
     u64 active_fail_since;
     unsigned active_fail_count;
+    u64 active_started_at;
     char reason[64];
     int conflict_logged;
 } Shadow;
@@ -1441,6 +1465,24 @@ static int read_openviews(const Binding* manager, u64* off_out, OvSnap* s, u64 t
     return 1;
 }
 
+/* Worker-thread only (uses worker-owned class cache). Checks whether a real
+   W_PDABookView_C is currently listed in UIManagerEx.OpenViews; called before
+   shadow insertion, never during our own active window. */
+static int worker_real_pda_open(const Binding* manager) {
+    OvSnap ov;
+    u64 off = 0;
+    u32 i;
+    if (!manager || !valid_binding(manager)) return 0;
+    if (!read_openviews(manager, &off, &ov, 0) || !ov.entries_ok) return 0;
+    for (i = 0; i < ov.count && i < PDA_OPENVIEWS_MAX; i++) {
+        Binding eb;
+        u64 e = ov.entries[i];
+        if (!e) continue;
+        if (capture_binding(e, &eb) && classify_class(eb.cls) == CT_PDAVIEW) return 1;
+    }
+    return 0;
+}
+
 /* ---------- diagnostic view/OpenViews tracking (Diagnostics=1, no UObject refs held) ---------- */
 typedef struct { u64 id; int open; } DiagTrack;
 static DiagTrack diag_track[32];
@@ -1542,6 +1584,16 @@ static void diagnostics_update(void) {
     }
 }
 
+/* Diagnostics-only timing markers (no addresses): never emitted when
+   Diagnostics=0. k1/k2 may be NULL; t_s is seconds since core start. */
+static void diag_perf_pair(const char* ev, const char* k1, u64 v1, const char* k2, u64 v2) {
+    if (!config_loaded || !cfg.diagnostics) return;
+    str("PDA_PERF event="); str(ev);
+    if (k1) { str(" "); str(k1); str("="); dec_u(v1); }
+    if (k2) { str(" "); str(k2); str("="); dec_u(v2); }
+    str(" t_s="); dec_u((GetTickCount64() - diag_start_tick) / 1000ULL); str("\r\n");
+}
+
 /* Verified target writes (read-check-write-readback) executed inside the
    game-thread job; not hardware-atomic CAS, callers must hold game-thread
    exclusivity via the validated Tick job. */
@@ -1587,6 +1639,7 @@ static void set_conflict(const char* msg) {
     sh.abort_requested = 0;
     sh.active_fail_since = 0;
     sh.active_fail_count = 0;
+    sh.active_started_at = 0;
     job_result = 0;
 }
 
@@ -1726,6 +1779,13 @@ static void job_start(void) {
         static u32 defer_last_first = 0xFFFFFFFFu;
         static int defer_last_plan = -1;
         int fg_now = query_foreground();
+        if (pda_auto_skip_for_real_open(0, plan) && sh_run_seconds == 0) {
+            /* 1.1 parity (shadowSeenRealOpen): an automatic attempt must not
+               keep retrying or open a shadow window after a real PDA exists. */
+            str("PDA_SHADOW_SKIP real_open\r\n");
+            job_result = 3;
+            return;
+        }
         if (plan != defer_last_plan || ov.count != defer_last_count ||
             ov.capacity != defer_last_cap || v.first_view_id != defer_last_first ||
             fg_now != defer_last_fg) {
@@ -1892,6 +1952,17 @@ static void shadow_worker_step(u64 now) {
         if (!want_auto && !want_manual) return;
         if (live_valid && stable_passes >= 4) {
             if (consumed_has(&live_snap.controller)) { manual_pending_seconds = 0; return; }
+            if (want_auto && !want_manual &&
+                (pda_auto_skip_for_real_open(scan.pda_any_seen, PDA_PLAN_OK) ||
+                 worker_real_pda_open(&live_snap.manager))) {
+                if (!consumed_add(&live_snap.controller)) {
+                    str("REFUSE_CONTROLLER_LIMIT\r\n"); sh.state = SH_CONFLICT; return;
+                }
+                str("AUTO_SKIP existing_pda controller=");
+                dec_u((u64)live_snap.controller.index); str(":");
+                dec_u((u64)live_snap.controller.serial); str("\r\n");
+                return;
+            }
             if (!reflect_ready()) {
                 if (!want_manual && !refl.pending_logged) {
                     refl.pending_logged = 1;
@@ -1909,6 +1980,7 @@ static void shadow_worker_step(u64 now) {
             sh.prewarm_asset_attempted = 0; sh.prewarm_attempts = 0;
             sh.sched_defer_logged = 0;
             sh.delay_until = 0; sh.retry_deadline = now + 30000ULL; sh.next_tick_at = 0;
+            sh.active_started_at = 0;
             str("AUTO_QUEUED controller="); dec_u((u64)sh.ctx.controller.index); str(":"); dec_u((u64)sh.ctx.controller.serial);
             str(" stable="); dec_u(stable_passes);
             if (sh_run_seconds) { str(" manual_seconds="); dec_u((u64)sh_run_seconds); }
@@ -1918,6 +1990,12 @@ static void shadow_worker_step(u64 now) {
     }
     if (sh.state == SH_PREWARM) {
         int r;
+        u64 op_t0;
+        if (sh_run_seconds == 0 && worker_real_pda_open(&sh.ctx.manager)) {
+            str("PDA_SHADOW_SKIP real_open\r\n");
+            sh.state = SH_IDLE; sh_run_seconds = 0; manual_pending_seconds = 0;
+            return;
+        }
         if (now < sh.delay_until) return;
         if (now > sh.retry_deadline) {
             str("PDA_PREWARM_REJECT timeout\r\n");
@@ -1925,8 +2003,11 @@ static void shadow_worker_step(u64 now) {
             return;
         }
         job_action = ACT_PREWARM; sh.reason[0] = 0;
+        op_t0 = GetTickCount64();
         r = schedule_job(shadow_job, &sh.ctx.engine, 3000);
         if (r == 1) {
+            u64 op_t1 = GetTickCount64();
+            diag_perf_pair("prewarm", "ms", op_t1 - op_t0, "since_ready_ms", op_t1 - diag_ready_tick);
             sh.state = SH_WAIT_START;
             sh.retry_deadline = now + 120000ULL;
             sh.delay_until = now + 250ULL;
@@ -1946,6 +2027,12 @@ static void shadow_worker_step(u64 now) {
         return;
     }
     if (sh.state == SH_WAIT_START) {
+        if (sh_run_seconds == 0 && worker_real_pda_open(&sh.ctx.manager)) {
+            str("PDA_SHADOW_SKIP real_open\r\n");
+            sh.state = SH_IDLE; sh_run_seconds = 0; manual_pending_seconds = 0;
+            sh.abort_requested = 0;
+            return;
+        }
         if (now < sh.delay_until) return;
         if (now > sh.retry_deadline) {
             str("PDA_SHADOW_TIMEOUT\r\n");
@@ -1956,13 +2043,22 @@ static void shadow_worker_step(u64 now) {
         {
             int r = schedule_job(shadow_job, &sh.ctx.engine, 3000);
             if (r == 1) {
+                sh.active_started_at = GetTickCount64();
+                diag_perf_pair("shadow_start", "since_ready_ms",
+                               sh.active_started_at - diag_ready_tick, 0, 0);
                 sh.state = SH_ACTIVE;
                 sh.next_tick_at = now + 100ULL;
                 sh.active_fail_since = 0;
                 sh.active_fail_count = 0;
                 str("PDA_SHADOW_ACTIVE\r\n");
+            } else if (r == 3) {
+                sh.state = SH_IDLE;
+                sh_run_seconds = 0; manual_pending_seconds = 0;
+                sh.abort_requested = 0;
+                sh.active_started_at = 0;
             } else if (sh.state == SH_CONFLICT) {
                 sh_run_seconds = 0; manual_pending_seconds = 0;
+                sh.active_started_at = 0;
                 if (!sh.conflict_logged) { sh.conflict_logged = 1; str("PDA_CONFLICT_DISABLED\r\n"); }
             } else {
                 sh.delay_until = now + 250ULL;
@@ -1979,9 +2075,12 @@ static void shadow_worker_step(u64 now) {
                 if (r == 1) {
                     str("PDA_SHADOW_ABORTED\r\n");
                     sh.abort_requested = 0; sh_run_seconds = 0; manual_pending_seconds = 0;
-                    sh.state = SH_IDLE; sh.active_fail_since = 0; sh.active_fail_count = 0; scan_restart();
+                    sh.state = SH_IDLE; sh.active_fail_since = 0; sh.active_fail_count = 0;
+                    sh.active_started_at = 0;
+                    scan_restart();
                 } else if (sh.state == SH_CONFLICT) {
                     sh.abort_requested = 0; sh_run_seconds = 0; manual_pending_seconds = 0;
+                    sh.active_started_at = 0;
                     if (!sh.conflict_logged) { sh.conflict_logged = 1; str("PDA_CONFLICT_DISABLED\r\n"); }
                 } else {
                     active_sched_fail(now);
@@ -1994,15 +2093,25 @@ static void shadow_worker_step(u64 now) {
         {
             int r = schedule_job(shadow_job, &sh.ctx.engine, 3000);
             if (r == 1) {
+                u64 done_at = GetTickCount64();
+                if (sh.active_started_at && done_at >= sh.active_started_at)
+                    diag_perf_pair("shadow_end", "ms", done_at - sh.active_started_at,
+                                   "since_ready_ms", done_at - diag_ready_tick);
                 str("PDA_SHADOW_DONE\r\n");
                 sh.state = SH_IDLE; sh_run_seconds = 0; manual_pending_seconds = 0; sh.abort_requested = 0;
                 sh.active_fail_since = 0; sh.active_fail_count = 0;
+                sh.active_started_at = 0;
                 scan_restart();
             } else if (r == 2) {
                 sh.active_fail_since = 0; sh.active_fail_count = 0;
                 sh.next_tick_at = now + 100ULL;
+            } else if (r == 3) {
+                /* defensive: job_start skip for auto mode (normally handled above) */
+                sh.state = SH_IDLE; sh_run_seconds = 0; manual_pending_seconds = 0;
+                sh.abort_requested = 0; sh.active_started_at = 0;
             } else if (sh.state == SH_CONFLICT) {
                 sh_run_seconds = 0; manual_pending_seconds = 0;
+                sh.active_started_at = 0;
                 if (!sh.conflict_logged) { sh.conflict_logged = 1; str("PDA_CONFLICT_DISABLED\r\n"); }
             } else {
                 /* bounded retry on scheduler/job failure */
@@ -2066,7 +2175,7 @@ static int worker_init(void) {
         f = CreateFileW(path, 4, 3, 0, 4, 0x80, 0);
         if (f != (H)-1) logf = f;
     }
-    str("PDA Native Core 1.2 Alpha 1\r\n");
+    str("PDA Native Core 1.2 Alpha 2\r\n");
     str("PDA_ADAPTER="); str(atom_load_long(&core_adapter) == 1 ? "ASI" : "UE4SS"); str("\r\n");
     str("PDA_LOG_FILE=PDAReady.log\r\n");
     if (!image_base) { str("PDA_REJECT executable image\r\n"); return 0; }
@@ -2079,6 +2188,7 @@ static int worker_init(void) {
     (void)reflect_names_init();
     load_config_from_dir();
     if (!eng.ok) return 0;
+    diag_ready_tick = GetTickCount64();
     str("PDA_READY; unified native core; ASI/UE4SS thin wrappers; dynamic discovery\r\n");
     return 1;
 }
@@ -2089,7 +2199,13 @@ static D worker_thread(void* unused) {
     atom_store_long(&core_status, 2);
     for (;;) {
         u64 now = GetTickCount64();
-        scan_step();
+        int scan_wanted = !scan_settled || (config_loaded && cfg.diagnostics);
+        if (scan_wanted) {
+            scan_step();
+        } else if (now >= next_context_watch) {
+            next_context_watch = now + 500ULL;
+            if (live_valid && !live_context_still_valid()) mark_context_lost();
+        }
         if (diag_pending) {
             diag_pending = 0;
             diagnostics_update();
@@ -2098,7 +2214,7 @@ static D worker_thread(void* unused) {
             next_shadow_check = now + 50ULL;
             shadow_worker_step(now);
         }
-        Sleep(scan.active ? ((sh.state == SH_IDLE && consumed_count) ? 20 : 5) : 25);
+        Sleep((D)pda_worker_sleep_ms(scan.active ? 1 : 0, scan_settled ? 1 : 0, sh.state));
     }
 }
 

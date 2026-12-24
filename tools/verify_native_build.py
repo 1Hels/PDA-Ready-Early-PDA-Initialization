@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify a built PDA Native Core 1.2 Alpha 1 stage (PE x64, exports, imports,
+"""Verify a built PDA Native Core 1.2 Alpha 2 stage (PE x64, exports, imports,
 version marker, dynamic-only strings, Vortex-compatible stage layouts)."""
 from __future__ import annotations
 
@@ -162,15 +162,16 @@ def main() -> int:
     need("luaopen_PDABootstrap" in boot["exports"], "PDABootstrap exports luaopen_PDABootstrap")
     need("PDANativeCore.dll" in asi["imports"], "PDAReadyASI imports PDANativeCore.dll")
     blob = core["data"]
-    for token in [b"PDA Native Core 1.2 Alpha 1", b"PDA_DISCOVERY_OK", b"PDA_ADAPTER=",
+    for token in [b"PDA Native Core 1.2 Alpha 2", b"PDA_DISCOVERY_OK", b"PDA_ADAPTER=",
                   b"PDA_READY; unified native core", b"PDA_REFLECTION_NAMES_OK",
                   b"PDA_REFLECT_FUNCTION", b"PDA_ASSET_REGISTRY_OK", b"PDA_ASSET_LOADED",
                   b"SHADOW_QUEUED seconds=", b"SHADOW_REFUSE ", b"PDA_SHADOW_ABORTED",
                   b"PDA_DIAG state=", b"PDA_PREWARM_DEFER schedule_reject",
                   b"PDA_TICK_SLOT_REJECT count=", b"PDA_TICK_TIMEOUT_INFLIGHT",
                   b"PDA_CONFIG_PATH_REJECT", b"SHADOW_CONFLICT_SCHEDULE_TIMEOUT_EXIT_GAME",
-                  b"PDA_DIAG_VIEW event=",
-                  b"PDA_DIAG_OPENVIEWS count="]:
+                  b"PDA_DIAG_VIEW event=", b"PDA_DIAG_OPENVIEWS count=",
+                  b"PDA_PERF event=", b"PDA_CONTEXT_LOST", b"PDA_SHADOW_SKIP real_open",
+                  b"AUTO_SKIP existing_pda"]:
         need(token in blob, f"core marker: {token.decode()}")
     for forbidden in [b"PROFILE_SELECTED_GOG", b"PROFILE_SELECTED_STEAM", b"PROFILE_OK_SHA256",
                       b"BCryptOpenAlgorithmProvider"]:

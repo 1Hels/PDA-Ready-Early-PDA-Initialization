@@ -164,6 +164,18 @@ const char* pda_input_reason(int code) {
     }
 }
 
+unsigned pda_worker_sleep_ms(int scan_active, int scan_settled, int shadow_state) {
+    if (!scan_settled) return scan_active ? PDA_WORKER_SLEEP_PREPARE_MS : PDA_WORKER_SLEEP_PREPARE_IDLE_MS;
+    if (scan_active) return PDA_WORKER_SLEEP_DIAG_MS;
+    if (shadow_state != PDA_SH_IDLE) return PDA_WORKER_SLEEP_ACTIVE_MS;
+    return PDA_WORKER_SLEEP_IDLE_MS;
+}
+
+int pda_auto_skip_for_real_open(int existing_pda_seen, int plan_code) {
+    if (existing_pda_seen) return 1;
+    return plan_code == PDA_PLAN_REAL_PDA_OPEN ? 1 : 0;
+}
+
 int pda_plan_restore(const PdaRestoreView* v) {
     if (!v) return PDA_RESTORE_CONFLICT_ARRAY;
     if (!v->header_ok || !v->entries_readable || v->data_ptr != v->saved_data ||

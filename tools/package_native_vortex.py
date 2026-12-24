@@ -109,7 +109,7 @@ def main() -> int:
     ap.add_argument("--asi-stage", required=True, help="staged ASI root containing Stalker2/")
     ap.add_argument("--ue4ss-stage", required=True, help="staged UE4SS root containing Stalker2/")
     ap.add_argument("--out-dir", required=True)
-    ap.add_argument("--version", default="1.2-Alpha1")
+    ap.add_argument("--version", default="1.2-Alpha2")
     ap.add_argument("--label", default="test3")
     args = ap.parse_args()
     asi_files = read_stage(Path(args.asi_stage), ASI_FILES)
