@@ -566,7 +566,7 @@ D04-дельта-ревизия нового SHA и реальная игров�
 | Поле | Значение |
 |---|---|
 | **ID** | PDAR-022 |
-| **Статус** | **OPEN** (зарегистрирован до исправления 2026-12-24; исправление — в следующей dev-версии) |
+| **Статус** | **FIXED-SOURCE + HOST-PASS/CI** (`30c0a61d681a6da80ba26352c847ede5183dd437`, CI 51607913163 success, 101 host); **не CLOSED** — ожидает игровой проверки и D04-ревизии |
 | **Приоритет** | P2 (фоновая производительность/нагрузка worker; возможный вклад в просадку FPS/лаги не доказан — см. PDAR-025) |
 | **Дата регистрации** | 2026-12-24 |
 | **Источник** | Анализ логов GOG-сессии владельца на test3 (`3aca70d`), только чтение; сообщения владельца о просадке FPS/лагах |
@@ -577,9 +577,11 @@ D04-дельта-ревизия нового SHA и реальная игров�
 | **Фактическое поведение** | `scan_step()` при `!scan.active` автоматически запускает новый проход; worker loop `Sleep(scan.active ? ((sh.state == SH_IDLE && consumed_count) ? 20 : 5) : 25)` не останавливает скан; при `SH_CONFLICT` Sleep=5 мс → непрерывные чтения объектов (тысячи RPM/с) |
 | **Причина и уверенность** | **Подтверждена по исходникам (высокая):** `source/native/pda_core.c` — `scan_step`, `scan_finish_pass`, `worker_thread`; `stable_passes`/`consumed_count`/`SH_CONFLICT` не переводят скан в idle. Логи содержат `PDA_DIAG state=4 ... scan=1` до конца сессии |
 | **Исправление (план)** | Остановить полный скан после стабилизации контекста при `Diagnostics=0`; лёгкая валидация `live_snap` bindings раз в ~500 мс и перезапуск скана при новом мире/контроллере; при `Diagnostics=1` — медленный мониторинговый скан; увеличить Sleep в idle/conflict; версия `1.2 Alpha 2` |
-| **Регрессионный тест** | Host/CI-проверки новой политики worker Sleep/скан-режима; GOG/Steam: при `Diagnostics=0` после `PDA_SHADOW_DONE`/`PDA_CONFLICT` нет постоянного скана; новый мир/контроллер обнаруживается и prewarm выполняется; worker CPU/метрики до/после |
+| **Исправление (выполнено 2026-12-24, Alpha 2)** | `source/native/pda_core.c`/`pda_policy.*`: после `stable_passes>=4` при `Diagnostics=0` полный скан остановлен; лёгкая проверка bindings раз в ~500 мс, при изменении `PDA_CONTEXT_LOST` и перезапуск скана; при `Diagnostics=1` медленный монитор (шаг 1024 объекта + 50 мс); `pda_worker_sleep_ms` 5/25/50/20/50 мс. Коммиты `6626732`, `30c0a61`; CI 51607913163 success; dispatch 51608200459 success (ASI stage 33 881 Б `66f3ced6…`, UE4SS 36 098 Б `fd8b3757…`, core 63 488 Б `28cdb51b…`); host-load smoke PASS (без игры). GOG/Steam Alpha 2 — см. отчёт итерации 23 |
+| **Регрессионный тест** | Host/CI-проверки новой политики worker Sleep/скан-режима (101 check, PASS); GOG/Steam: при `Diagnostics=0` после `PDA_SHADOW_DONE`/`PDA_CONFLICT` нет постоянного скана; новый мир/контроллер обнаруживается и prewarm выполняется; worker CPU/метрики до/после — **GAME-NOT-RUN/ожидает** |
 | **Критерий закрытия** | Код исправлен, host/CI зелёные на точном SHA; в реальной игре подтверждено отсутствие непрерывного скана в idle/conflict и корректное обнаружение нового мира; Issue закрыт после проверки |
 | **GitHub Issue** | [#5](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/issues/5) |
+| **Попытки/история** | • 2026-12-24 (iteration 23): Issue #5 создан до исправления; CI run 51607739252 на `6626732` — **FAIL** host-тест ожидал `SH_CONFLICT`=50 мс, политика возвращала 20 мс (1/101); исправлено `30c0a61`; CI run 51607913163 — **success**; dispatch 51608200459 — success; host-load smoke PASS; игровая проверка Alpha 2 — ожидается |
 
 ---
 
@@ -588,7 +590,7 @@ D04-дельта-ревизия нового SHA и реальная игров�
 | Поле | Значение |
 |---|---|
 | **ID** | PDAR-023 |
-| **Статус** | **OPEN** (зарегистрирован до исправления 2026-12-24; исправление — в следующей dev-версии) |
+| **Статус** | **FIXED-SOURCE + HOST-PASS/CI** (`30c0a61`, CI 51607913163 success); **не CLOSED** — ожидает игровой проверки и D04-ревизии |
 | **Приоритет** | P2 (лишний late-shadow/hitch и терминальное отключение auto на сессию; память/сохранения не повреждаются) |
 | **Дата регистрации** | 2026-12-24 |
 | **Источник** | Анализ логов GOG-сессий владельца на test3 (`3aca70d`), только чтение; сообщение владельца о задержке вкладок после перезагрузки |
@@ -598,9 +600,11 @@ D04-дельта-ревизия нового SHA и реальная игров�
 | **Ожидаемое поведение** | Как в 1.1: при существующем реальном КПК auto-режим потребляет контроллер (`AUTO_SKIP existing_pda`) и не греет/не пишет; при `PDA_PLAN_REAL_PDA_OPEN`/реальном открытии в prewindow auto-попытка отменяется (`PDA_SHADOW_SKIP real_open`) без вставки в `OpenViews`; ручные команды сохраняют контракт defer/timeout |
 | **Причина и уверенность** | **Подтверждена по исходникам/логам (высокая):** в 1.1 был `shadowSeenRealOpen` и consume `existing_pda` (`runtime/1.1/.../main.lua`), в 1.2 в `pda_core.c` нет проверки реального КПК в `SH_IDLE` и отмены auto при `PDA_PLAN_REAL_PDA_OPEN`; `job_start`/worker повторяют попытку до `PDA_SHADOW_TIMEOUT` |
 | **Исправление (план)** | В `SH_IDLE` (auto) проверять OpenViews/`pda_any_seen` на реальный КПК → `AUTO_SKIP existing_pda`; в `SH_PREWARM`/`SH_WAIT_START` и `job_start` (auto) при реальном открытии завершать попытку `PDA_SHADOW_SKIP real_open` без записи; manual-путь не менять; версия `1.2 Alpha 2` |
-| **Регрессионный тест** | Host/CI-тесты политики; GOG/Steam сценарий «открыть КПК до/во время prewarm»: нет `SHADOW_BEGIN` после реального открытия, нет конфликта, `PDA_SHADOW_SKIP`/`AUTO_SKIP` в логе; повторный мир/ручные команды работают |
+| **Исправление (выполнено 2026-12-24, Alpha 2)** | `pda_core.c`: `AUTO_SKIP existing_pda` в `SH_IDLE` (по `scan.pda_any_seen`/`OpenViews`) без prewarm/shadow; `PDA_SHADOW_SKIP real_open` в `SH_PREWARM`/`SH_WAIT_START` и `job_start` при `PDA_PLAN_REAL_PDA_OPEN` (auto, `job_result=3`); ручной путь не изменён; `pda_auto_skip_for_real_open` вынесена в `pda_policy` и покрыта host-тестами (101 check). Коммит `6626732`, CI 51607913163 success; GOG/Steam Alpha 2 — см. отчёт итерации 23 |
+| **Регрессионный тест** | Host/CI-тесты политики (PASS); GOG/Steam сценарий «открыть КПК до/во время prewarm»: нет `SHADOW_BEGIN` после реального открытия, нет конфликта, `PDA_SHADOW_SKIP`/`AUTO_SKIP` в логе; повторный мир/ручные команды работают — **GAME-NOT-RUN/ожидает** |
 | **Критерий закрытия** | Исправление в точном SHA + CI; GOG/Steam подтверждение отсутствия late shadow и корректного skip; Issue закрыт после проверки |
 | **GitHub Issue** | [#6](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/issues/6) |
+| **Попытки/история** | • 2026-12-24 (iteration 23): Issue #6 создан; исправление `6626732`; CI 51607739252 — fail на pacing-тесте (см. PDAR-022), CI 51607913163 на `30c0a61` — success; host-load PASS; игровая проверка Alpha 2 — ожидается |
 
 ---
 
@@ -646,6 +650,17 @@ D04-дельта-ревизия нового SHA и реальная игров�
 
 ## История изменений реестра
 
+- 2026-12-24 (итерация 23, результаты): **PDAR-022/023 переведены в
+  FIXED-SOURCE + HOST-PASS/CI** на `30c0a61d681a6da80ba26352c847ede5183dd437`
+  (CI push 51607913163 success: 101 host, 71 Lua, native verify PASS; dispatch
+  51608200459 success: ASI stage `66f3ced6…`, UE4SS `fd8b3757…`, core 63 488 Б
+  `28cdb51b…`, SSP 35/1/2; host-load smoke PASS без игры). Первый CI run
+  51607739252 на `6626732` — fail host-теста pacing `SH_CONFLICT` (сохранён);
+  исправлено `30c0a61`. `PDAR-024` (сторонние вкладки) остаётся OPEN/BLOCKED,
+  `PDAR-025` (FPS) — OPEN/наблюдение; `PDAR-021` не CLOSED (логи test3
+  подтверждают работу ядра, ждём подтверждения владельцем). Релиз/Nexus/
+  prerelease Alpha 2 не публиковались; баллы 79/100 без изменений.
+  Отчёт: `quality/results/2026-12-24-iteration-23-alpha2-idle-scan-real-open.md`.
 - 2026-12-24 (итерация 23, до исправления): зарегистрированы **PDAR-022**
   (непрерывный полный скан `GUObjectArray` в idle/conflict — регресс против
   1.1 `IDLE_LIGHTWEIGHT`; Issue #5), **PDAR-023** (auto-shadow не отменяется

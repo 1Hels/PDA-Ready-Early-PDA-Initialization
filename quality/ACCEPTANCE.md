@@ -663,3 +663,34 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
   изменений (2 B7 приостановлены, B7 1/5), стадия 3/7 (завершены 2/7);
   стабильный релиз/Nexus не публиковались. Подробности —
   `quality/results/2026-12-24-iteration-22-unique-combo-marker-test3.md`.
+
+## Дополнительное обновление (2026-12-24, итерация 23: 1.2 Alpha 2 dev — PDAR-022/023 fix, PDAR-024/025)
+
+- **Основание/регистрация:** после замеров памяти/GC и анализа GOG-логов
+  владелец поручил разработку следующей версии; до изменения runtime
+  зарегистрированы **PDAR-022** (Issue #5, непрерывный скан `GUObjectArray` в
+  idle/conflict), **PDAR-023** (Issue #6, auto-shadow не отменяется после
+  реального КПК/late shadow/конфликт), **PDAR-024** (Issue #7, сторонние
+  вкладки FMTX/FJStart/ZoneRanking строятся при реальном открытии — OPEN/
+  BLOCKED), **PDAR-025** (Issue #8, наблюдение снижения FPS, причина не
+  подтверждена — OPEN).
+- **Изменения Alpha 2 (dev, не опубликован):** полный скан останавливается
+  после стабилизации контекста при `Diagnostics=0`; лёгкая проверка bindings
+  раз в ~500 мс и `PDA_CONTEXT_LOST`/перезапуск скана при новом мире/
+  контроллере; при `Diagnostics=1` медленный диагностический монитор +
+  `PDA_PERF event=...`; `AUTO_SKIP existing_pda`/`PDA_SHADOW_SKIP real_open`
+  (паритет `shadowSeenRealOpen` 1.1, job result 3); `pda_worker_sleep_ms`
+  5/25/50/20/50 мс; версия `1.2 Alpha 2`; host-проверок 101.
+- **CI/артефакты:** первый CI run 51607739252 на `6626732` — FAIL pacing-теста
+  `SH_CONFLICT` (1/101, сохранён); после `30c0a61` CI run 51607913163 —
+  success (101 host, 71 Lua, native verify PASS); dispatch run 51608200459 —
+  success (ASI stage `66f3ced6…`, UE4SS stage `fd8b3757…`, core 63 488 Б
+  `28cdb51b…`, SSP 35/1/2); Windows host-load smoke PASS без игры.
+- **Статусы/баллы:** PDAR-022/023 — FIXED-SOURCE + HOST-PASS/CI, **не
+  CLOSED** (нужны GOG/Steam-проверка и D04-дельта-ревизия); PDAR-024 OPEN/
+  BLOCKED; PDAR-025 OPEN; PDAR-021 не CLOSED (логи test3 подтверждают работу
+  ядра, нужно подтверждение владельцем); **79/100 (79%)** без изменений,
+  B7 1/5, стадия 3/7 (2/7 завершены); Alpha 2 не опубликован, стабильный
+  релиз/Nexus не одобрены. GOG hidden-прогон Alpha 2 поставлен в очередь
+  TurnQueue v2; Steam/D04 Alpha 2 — NOT RUN. Подробности —
+  `quality/results/2026-12-24-iteration-23-alpha2-idle-scan-real-open.md`.

@@ -5,13 +5,15 @@
 `BLOCKED`/`NOT RUN`/`SKIPPED` не засчитываются как `PASS`. Зелёный повтор без
 нового результата не повышает процент.
 
-**Дата:** 2026-12-24 (итерация 22)
+**Дата:** 2026-12-24 (итерация 23)
 **Репозиторий:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization
 **Ветки:** `main` — базовая фиксация/отчётность (`b12c729`); `dev/1.2` — рабочая
-ветка, актуальный проверенный dev-runtime-код
-**`3aca70ddd99ad750b351f345b2ef7dad11cdd492`** (включает `de3b6ba`, `17a37bf`,
-`5f875f3`, исправления D04 `a626406`, `2bf5cd2`, `173ef9f`, `3aca70d`),
-протокол очереди агентов `9e1d5ca`, затем отчётные docs-коммиты.
+ветка, актуальный dev-runtime-код **1.2 Alpha 2**
+**`30c0a61d681a6da80ba26352c847ede5183dd437`** (runtime `6626732` + fix
+`30c0a61`; включает `de3b6ba`, `17a37bf`, `5f875f3`, `a626406`, `2bf5cd2`,
+`173ef9f`, `3aca70d`), протокол очереди агентов `9e1d5ca`, затем отчётные
+docs-коммиты; `3aca70d` остаётся runtime последнего опубликованного test
+candidate.
 **Опубликованный исправленный тестовый prerelease:** `v1.2-alpha1-test3-3aca70d`
 (annotated tag → `88cc696`; **test candidate, not final release**; GitHub
 prerelease id `496143394`; уникальный combo-маркер `PDAReadyComboMarker.pak`
@@ -1268,3 +1270,42 @@ B3 15/20, B4 10/20, B5 13/15, B7 1/5; остаётся повторная GOG-п
   `quality/DEFECT_REGISTER.md` PDAR-021, Issue #4,
   `quality/results/2026-12-24-iteration-22-unique-combo-marker-test3.md`,
   GitHub Release `v1.2-alpha1-test3-3aca70d`.
+
+### 2026-12-24 — Итерация 23: 1.2 Alpha 2 (dev) — PDAR-022/023 исправлены в исходниках, PDAR-024/025 зарегистрированы
+
+- **ID задачи:** `PDA-WI-009` (B7, без изменения баллов — 79/100; B7 1/5,
+  2 балла упаковки/prerelease приостановлены), `PDA-WI-007b` (B5, host-тесты
+  101; без баллов до игровых проверок).
+- **Основание:** поручение владельца «приступай к разработке следующей версии
+  мода» после замеров памяти/GC (КПК открыт/закрыт) и анализа GOG-логов;
+  зарегистрированы PDAR-022..025 до изменения runtime (коммит `6169e65`,
+  Issues #5–#8).
+- **Runtime-изменения (1.2 Alpha 2):** остановка полного скана `GUObjectArray`
+  после `stable_passes>=4` при `Diagnostics=0` с лёгкой проверкой bindings раз
+  в ~500 мс (`PDA_CONTEXT_LOST`, перезапуск скана); при `Diagnostics=1`
+  медленный диагностический монитор + `PDA_PERF event=...`; auto-skip
+  `AUTO_SKIP existing_pda`/`PDA_SHADOW_SKIP real_open` (паритет
+  `shadowSeenRealOpen` 1.1, PDAR-023); `pda_worker_sleep_ms` 5/25/50/20/50 мс;
+  маркер `1.2 Alpha 2`; `verify_native_build.py`/CI/доки обновлены.
+  Коммиты `6626732`, `30c0a61`.
+- **CI/отрицательные результаты:** первый push CI run `51607739252` на
+  `6626732` — FAIL host-теста pacing (`SH_CONFLICT` ожидался 50 мс, политика
+  возвращала 20 мс; 1/101); исправлено `30c0a61`; push CI run `51607913163`
+  на `30c0a61d681a6da80ba26352c847ede5183dd437` — **success** (101 host,
+  71 Lua, native build/verify PASS). Dispatch run `51608200459` — success:
+  ASI stage 33 881 Б `66f3ced6…`, UE4SS stage 36 098 Б `fd8b3757…`, core
+  63 488 Б `28cdb51b…`, SSP 35/1/2, layout/markers PASS; Windows host-load
+  smoke PASS без игры (core/ASI загружены, логи Alpha 2/adapters).
+- **Игровые проверки:** GOG hidden-прогон Alpha 2 поставлен в очередь
+  TurnQueue v2 (с бэкапом/восстановлением развёрнутого test3); Steam Alpha 2 и
+  D04-дельта-ревизия Alpha 2 — NOT RUN; `PDAR-022/023` — FIXED-SOURCE +
+  HOST-PASS/CI, не CLOSED; `PDAR-024` OPEN/BLOCKED; `PDAR-025` OPEN/наблюдение;
+  `PDAR-021` не CLOSED (логи test3 подтверждают работу ядра, но нужно
+  подтверждение владельца). Стабильный релиз/Nexus/prerelease Alpha 2 не
+  публиковались.
+- **Баллы/статус:** 79/100 (79%) без изменений; веса не менялись; стадия 3/7,
+  завершены 2/7; B7 1/5.
+- **Доказательства:** `quality/TEST_MATRIX.md` OFF-031/OFF-032,
+  `quality/DEFECT_REGISTER.md` PDAR-022..025, Issues #5–#8,
+  `quality/results/2026-12-24-iteration-23-alpha2-idle-scan-real-open.md`,
+  GitHub Actions runs 51607739252 / 51607913163 / 51608200459.

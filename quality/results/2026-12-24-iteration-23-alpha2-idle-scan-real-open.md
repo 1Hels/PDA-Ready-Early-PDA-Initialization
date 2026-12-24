@@ -1,0 +1,145 @@
+# Итерация 23 — 1.2 Alpha 2 (dev): остановка idle-скана, отмена auto-shadow после реального КПК, PDAR-022..025
+
+Дата: 2026-12-24
+Стадия: 3/7 (разработка runtime-кандидата; завершены 2/7 этапов)
+Оценочный взвешенный прогресс: **79/100 (79%)** — без изменения баллов;
+B7 1/5 (2 балла B7 за упаковку/prerelease test3 остаются приостановленными
+до подтверждения владельцем). `PDAR-024`/`PDAR-025` — открытые ограничения/
+наблюдения; новых баллов нет.
+Рекомендуемый уровень размышлений: **высокий**.
+
+## ID задач и границы
+
+- `PDA-WI-009` (B7, prerelease/документация) и `PDA-WI-007b` (B5, тесты
+  политики/негативные проверки) — развитие следующей dev-версии **1.2 Alpha 2**.
+- Зарегистрированы до изменения runtime: **PDAR-022** (Issue #5), **PDAR-023**
+  (Issue #6), **PDAR-024** (Issue #7), **PDAR-025** (Issue #8).
+- Изменения только в исходниках ядра/политики/тестов/доков; релиз, тег,
+  prerelease и Nexus не публиковались, существующие test1/test2/test3 и
+  локальные копии не изменялись.
+
+## Что фактически сделано
+
+1. **PDAR-022 — остановка полного скана `GUObjectArray` в idle/conflict.**
+   - `source/native/pda_core.c`: после `stable_passes >= 4` при `Diagnostics=0`
+     полный скан останавливается; worker раз в ~500 мс проверяет bindings
+     `live_snap` (`manager`/`controller`/`pawn`/`engine`) и при изменении
+     пишет `PDA_CONTEXT_LOST`, перезапуская скан для нового мира/контроллера.
+   - При `Diagnostics=1` сохранён медленный диагностический монитор
+     (`PDA_DIAG`/`PDA_DIAG_VIEW`/`PDA_DIAG_OPENVIEWS`): шаг 1024 объекта +
+     пауза 50 мс; это не влияет на штатный `Diagnostics=0`.
+   - Добавлена `pda_worker_sleep_ms` (5 мс — активная подготовка; 25 мс —
+     неудачный старт скана; 50 мс — диагностический монитор; 20 мс — активное
+     shadow-состояние без скана; 50 мс — idle/`SH_CONFLICT`).
+2. **PDAR-023 — паритет `shadowSeenRealOpen` 1.1.**
+   - В `SH_IDLE` auto-режим проверяет существующий `W_PDABookView_C`
+     (`scan.pda_any_seen`/`OpenViews`): при наличии потребляет контроллер и
+     пишет `AUTO_SKIP existing_pda controller=<index>:<serial>`, без prewarm
+     и без shadow.
+   - В `SH_PREWARM`/`SH_WAIT_START` и в `job_start` при `PDA_PLAN_REAL_PDA_OPEN`
+     auto-попытка завершается `PDA_SHADOW_SKIP real_open` без записи в
+     `OpenViews` (`job_result=3`); ручные команды `PDAShadowTest*` сохраняют
+     прежний контракт `defer`/`timeout`.
+3. **Диагностика времени (только `Diagnostics=1`).**
+   - `PDA_PERF event=context_stable|prewarm|shadow_start|shadow_end ...` с
+     `ms`/`since_ready_ms`/`t_s` (без адресов). При `Diagnostics=0` строки
+     `PDA_PERF` не пишутся.
+4. **Версия/сборка/документация.**
+   - Runtime-маркер `1.2 Alpha 2`; обновлены `source/native/README.md`,
+     `README.md`, `CHANGELOG.md`, конфиг-комментарий, имена стадий CI,
+     `tools/verify_native_build.py` (маркеры `PDA_PERF`, `PDA_CONTEXT_LOST`,
+     `PDA_SHADOW_SKIP real_open`, `AUTO_SKIP existing_pda`),
+     `tools/package_native_vortex.py` (default `1.2-Alpha2`).
+   - Host-тесты: `source/native/tests/test_policy.c` +12 проверок (итого
+     **101 check**): `pda_worker_sleep_ms` (включая `SH_CONFLICT` → 50 мс),
+     `pda_auto_skip_for_real_open`.
+5. **GitHub Issues:** созданы #5 (PDAR-022), #6 (PDAR-023), #7 (PDAR-024),
+   #8 (PDAR-025) после проверки отсутствия дублей.
+
+## Коммиты и CI
+
+- `6169e65` — регистрация PDAR-022..025 до исправлений.
+- `6626732` — основные изменения Alpha 2 (runtime/тесты/CI/verifier/package).
+- `30c0a61` — исправление политики worker pacing для `SH_CONFLICT` (idle 50 мс)
+  по результату первого CI-прогона.
+- **Отрицательный результат (сохранён):** push CI run
+  [51607739252](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51607739252)
+  на `6626732` — `Offline verify` success, `Native core build and verification`
+  **failure** на шаге host-тестов: `test_policy.c:103:
+  pda_worker_sleep_ms(0,1,PDA_SH_CONFLICT) == PDA_WORKER_SLEEP_IDLE_MS` (1 из
+  101 проверок). Причина — тест/политика расходились в трактовке `SH_CONFLICT`;
+  исправлено в `30c0a61` (conflict считается idle-состоянием).
+- **Положительный результат:** push CI run
+  [51607913163](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51607913163)
+  на `30c0a61d681a6da80ba26352c847ede5183dd437` — **success**:
+  `Offline verify` (baseline/package/Lua mocks), `Native core build and
+  verification` (101 host проверка, clang/lld сборка ASI+UE4SS,
+  `verify_native_build.py` PASS).
+- **workflow_dispatch** run
+  [51608200459](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/actions/runs/51608200459)
+  на `30c0a61` — **success**; внутренние CI-артефакты (не релиз):
+  - `PDA-Ready-1.2-Alpha2-ASI-stage.zip` 33 881 Б SHA256
+    `66f3ced6acf4790d969056d66b204669f42284190f13c2c9cff6e99c605a207d`;
+  - `PDA-Ready-1.2-Alpha2-UE4SS-stage.zip` 36 098 Б SHA256
+    `fd8b3757e9dda1db340b41edf83ab1ad3b4e80bae8adbd479dcacda9e1f200c7`.
+  - Скачаны и проверены после распаковки: `PDANativeCore.dll` 63 488 Б SHA256
+    `28cdb51b98b876d919d3894dc2ddf89b478eb145a028a9ba502c9e22209fef3b`
+    (байт-в-байт в ASI/UE4SS), `PDAReadyASI.asi` 4 096 Б
+    `f2aa6ea0bc6a9b14fabd08113ba0a8620f535184ae81bca8d62f80d3e46caa70`,
+    `PDABootstrap.dll` 4 608 Б
+    `f1f1ea849c1e61e229aa79b37ee634296d703aed812673ba9618ff2bdcfc84a3`,
+    `main.lua` 4 148 Б
+    `edb9d1582f88d0b3766b50eb97833c798f773572c88905438ebba26f7626b662`,
+    `PDAShadowConfig.txt` 162 Б
+    `98debcd4d260525ad06a620acbf9fc58f69978c13465b8aa9c37dc6f8172aa41`;
+    `verify_native_build.py`: **NATIVE BUILD VERIFY: PASS**, SSP guard calls
+    35/1/2 (core/ASI/bootstrap), экспорты/импорты/маркеры/layout PASS.
+- **Windows host-load smoke** (`pda_alpha2_30c0a61`, изолированные temp-копии,
+  Python 3.15 ctypes, без запуска игры): `PDANativeCore.dll` загружена,
+  `status_before=0`, `start_ret=1`, `status_after=3` (ожидаемо без
+  executable-образа игры, без падения), лог `PDA Native Core 1.2 Alpha 2`,
+  `PDA_ADAPTER=UE4SS`; `PDAReadyASI.asi` загружена, `alive=1`, лог
+  `PDA_ADAPTER=ASI`. Это host smoke, не игровая проверка.
+
+## Игровая проверка Alpha 2
+
+- **GOG 2.1.0 hidden-desktop** — запускается отдельно через TurnQueue v2
+  (изолированный слот `OpenCode-PDA`, с предварительным бэкапом и
+  восстановлением развёрнутого test3 в GOG, сохранений и runtime); результат
+  и доказательства фиксируются отдельным дополнением/после завершения слота.
+- **Steam 2.1.5 visible** — NOT RUN для Alpha 2; Visual/DeskDive-проверки не
+  выполнялись.
+- Независимая D04-дельта-ревизия `3aca70d..Alpha2` — **NOT RUN**; применимость
+  прежних D04-отчётов ограничена `3aca70d`; новый SHA требует отдельной
+  read-only ревизии до любых релизных выводов.
+
+## Отрицательные/положительные результаты и что осталось
+
+- **Подтверждено офлайн:** исправления компилируются, host-проверки 101/101,
+  PE/маркеры/стадии PASS; baseline/Lua-пакет проверок не сломан; первый
+  провал CI сохранён и исправлен.
+- **Не подтверждено игрой:** реальное поведение idle-скана, `AUTO_SKIP`/
+  `PDA_SHADOW_SKIP`, `PDA_PERF` и отсутствие регрессий на GOG/Steam для Alpha 2
+  ещё не проверены; закрывать PDAR-022/023 до игровой проверки и ревизии
+  нельзя.
+- **PDAR-024 (OPEN/BLOCKED):** сторонние вкладки FMTX/FJStart/ZoneRanking
+  строятся при реальном открытии; ядро это не меняет — нужно решение владельца
+  (кооперация с модами или waiver).
+- **PDAR-025 (OPEN):** снижение FPS 17:27–17:34 не имеет доказанной причины;
+  после остановки скана нужен чистый A/B на одном сохранении/локации.
+- **PDAR-021:** исправление упаковки test3 подтверждено логами (ядро
+  запускалось в GOG), но закрытие всё ещё требует явного подтверждения
+  владельцем; баллы B7 не восстановлены.
+- **Релиз:** не готов; стабильный релиз/Nexus/prerelease Alpha 2 не
+  публиковались; веса и баллы не менялись.
+
+## Следующая контрольная точка
+
+1. Дождаться/приложить результат GOG hidden-прогона Alpha 2 (если слот
+   выполнится) и разобрать `PDAReady.log`/`UE4SS.log`/метрики.
+2. При необходимости исправить найденные проблемы, повторить CI и игровой
+   прогон.
+3. Провести независимую D04-дельта-ревизию Alpha 2; получить решение владельца
+   по PDAR-024/PDAR-025 и подтверждение PDAR-021.
+4. Только после этого рассматривать упаковку/публикацию нового test candidate
+   (prerelease) и обновление баллов B7 по правилам `quality/ACCEPTANCE.md`.

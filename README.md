@@ -31,6 +31,35 @@
 - **1.2 Alpha 1** — внутренний тестовый кандидат, **не публичный релиз**.
   Исходники нативного ядра и загрузчиков находятся в `source/native/`;
   отчёты и результаты проверок — в `quality/`.
+- **1.2 Alpha 2 (dev, 2026-12-24, НЕ опубликован):** следующий кандидат в
+  исходниках `source/native/`; изменения — остановка непрерывного скана
+  `GUObjectArray` в idle/`SH_CONFLICT` (PDAR-022), пропуск auto-shadow после
+  реального открытия КПК и паритет `shadowSeenRealOpen` 1.1 (PDAR-023),
+  `PDA_PERF`-маркеры при `Diagnostics=1`. **PDAR-024** (сторонние вкладки
+  FMTX/FJStart/ZoneRanking строятся только при реальном открытии) и
+  **PDAR-025** (наблюдение просадки FPS, причина не подтверждена) остаются
+  открытыми. Alpha 2 ещё не проверялся в игре и не проходил независимую
+  D04-дельта-ревизию; последний опубликованный test candidate —
+  `v1.2-alpha1-test3-3aca70d` (Alpha 1).
+
+### Некст-кандидат 1.2 Alpha 2 (dev, не опубликован)
+
+- **Что изменено в runtime (относительно `3aca70d`):**
+  - полный скан `GUObjectArray` останавливается после стабилизации контекста
+    при `Diagnostics=0`; worker проверяет bindings раз в ~500 мс и
+    перезапускает скан при `PDA_CONTEXT_LOST` (новый мир/контроллер);
+  - при `Diagnostics=1` сохраняется медленный диагностический монитор
+    (`PDA_DIAG`/`PDA_DIAG_VIEW`/`PDA_DIAG_OPENVIEWS`) и добавляются
+    `PDA_PERF event=... ms=...` для замера стабилизации/prewarm/shadow;
+  - auto-shadow не запускается и не повторяется после реального открытия КПК:
+    `AUTO_SKIP existing_pda` в `SH_IDLE` или `PDA_SHADOW_SKIP real_open` в
+    prewindow/job_start; ручные команды `PDAShadowTest*` сохраняют контракт;
+  - темп worker: 5/25 мс на подготовке, 50 мс для диагностического монитора,
+    20 мс в активном shadow, 50 мс в idle/`SH_CONFLICT`.
+- **Ограничения/статус:** игровые проверки Alpha 2, D04-дельта-ревизия и
+  публикация нового prerelease не выполнены; `PDAR-024` требует кооперации с
+  авторами сторонних модов или waiver владельца; `PDAR-025` требует чистого
+  A/B-замера; баллы не менялись (79/100).
 
 ### Кандидат 1.2 Alpha 1 (внутренний, не публичный релиз)
 
@@ -124,7 +153,7 @@
 Формат файла (пример для тестового сохранения):
 
 ```ini
-# PDA Shadow Open 1.2 Alpha 1. Test on a disposable save.
+# PDA Shadow Open 1.2 Alpha 2. Test on a disposable save.
 AutoShadow=1
 ShadowSeconds=3
 Diagnostics=0
@@ -205,6 +234,34 @@ first open, reducing cold PDA page-load lag.
 - **1.2 Alpha 1** is an internal test candidate, **not a public release**.
   Native core and loader sources are in `source/native/`; reports and test
   evidence are in `quality/`.
+- **1.2 Alpha 2 (dev, 2026-12-24, NOT published):** next candidate in
+  `source/native/` — stops continuous `GUObjectArray` scanning in idle/
+  `SH_CONFLICT` (PDAR-022), cancels auto-shadow after a real PDA open and
+  restores 1.1 `shadowSeenRealOpen` parity (PDAR-023), and adds `PDA_PERF`
+  markers under `Diagnostics=1`. **PDAR-024** (third-party FMTX/FJStart/
+  ZoneRanking tabs build only on a real open) and **PDAR-025** (observed FPS
+  drop, cause unconfirmed) remain open. Alpha 2 has not yet been game-tested
+  or gone through independent D04 delta review; the latest published test
+  candidate is still `v1.2-alpha1-test3-3aca70d` (Alpha 1).
+
+### 1.2 Alpha 2 candidate (dev, not published)
+
+- **Runtime changes vs `3aca70d`:**
+  - full `GUObjectArray` scans stop after context stabilisation when
+    `Diagnostics=0`; the worker validates cached bindings every ~500 ms and
+    restarts scanning on `PDA_CONTEXT_LOST` (new world/controller);
+  - `Diagnostics=1` keeps the slow diagnostic monitor (`PDA_DIAG`/
+    `PDA_DIAG_VIEW`/`PDA_DIAG_OPENVIEWS`) and adds `PDA_PERF event=... ms=...`
+    timings for context stabilisation/prewarm/shadow;
+  - auto-shadow does not start or retry after a real PDA open: `AUTO_SKIP
+    existing_pda` in `SH_IDLE` or `PDA_SHADOW_SKIP real_open` in prewindow/
+    job_start; manual `PDAShadowTest*` commands keep their contract;
+  - worker sleep: 5/25 ms during preparation, 50 ms for diagnostic monitor,
+    20 ms in active shadow, 50 ms in idle/`SH_CONFLICT`.
+- **Limitations/status:** Alpha 2 game tests, D04 delta review and a new
+  prerelease publication have not been performed; `PDAR-024` needs cooperation
+  with third-party mod authors or an owner waiver; `PDAR-025` needs a clean A/B
+  measurement; score unchanged (79/100).
 
 ### 1.2 Alpha 1 candidate (internal, not a public release)
 
@@ -289,7 +346,7 @@ Configuration file:
 - **ASI:** `Stalker2/Binaries/Win64/PDAShadowConfig.txt`.
 
 ```ini
-# PDA Shadow Open 1.2 Alpha 1. Test on a disposable save.
+# PDA Shadow Open 1.2 Alpha 2. Test on a disposable save.
 AutoShadow=1
 ShadowSeconds=3
 Diagnostics=0

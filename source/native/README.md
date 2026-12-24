@@ -1,4 +1,4 @@
-# PDA Native Core 1.2 Alpha 1 (clean-room unified core)
+# PDA Native Core 1.2 Alpha 2 (clean-room unified core)
 
 Этот каталог содержит новую архитектуру PDA Ready — **единое нативное ядро**,
 которое используется двумя тонкими загрузчиками:
@@ -36,9 +36,9 @@
   `ShadowSeconds=3`, `Diagnostics=0`).
 - `*.def`, `win_support.s`, `build.sh` — кросс-сборка Clang/LLD под Windows x64
   (Ubuntu CI); допускается сборка MSVC вручную.
-- `tests/test_policy.c`, `tests/run_host_tests.sh` — 89 host-проверок
-  (политика конфига/команд/плана вставки-восстановления, паттернов, границ
-  путей и дедлайнов планировщика).
+- `tests/test_policy.c`, `tests/run_host_tests.sh` — 101 host-проверка
+  (политика конфига/команд/плана вставки-восстановления, темпа worker/скана,
+  auto-skip реального КПК, паттернов, границ путей и дедлайнов планировщика).
 
 ## Динамическое разрешение (без привязки к версии игры)
 
@@ -127,6 +127,38 @@ target. После разрешения ядро проверяет layout GUObj
 6. `AutoShadow=0` — автоматическое окно не запускается, `fn(manager,10)` не
    вызывается и `OpenViews` не изменяется; ядро продолжает только чтение
    реестра для готовности контекста/reflection и ручных команд.
+
+### 1.2 Alpha 2: idle-скан, паритет `shadowSeenRealOpen`, темп worker (PDAR-022/023)
+
+- **Остановка полного скана (PDAR-022):** после `stable_passes >= 4` и при
+  `Diagnostics=0` полный проход `GUObjectArray` останавливается; worker только
+  раз в ~500 мс проверяет валидность bindings `live_snap`
+  (`manager`/`controller`/`pawn`/`engine`). При их изменении пишется
+  `PDA_CONTEXT_LOST`, скан перезапускается и находит новый мир/контроллер.
+  Это возвращает lightweight-idle-поведение, аналогичное `IDLE_LIGHTWEIGHT`
+  1.1, и исключает непрерывные `ReadProcessMemory` в idle/`SH_CONFLICT`.
+  При `Diagnostics=1` сохраняется медленный мониторинговый скан (шаг 1024
+  объекта + пауза 50 мс) для `PDA_DIAG_VIEW`/`PDA_DIAG_OPENVIEWS`.
+- **Темп worker:** `pda_worker_sleep_ms` — 5 мс при активной подготовке
+  контекста, 25 мс при неудачном старте скана, 50 мс для медленного
+  диагностического монитора, 20 мс в активных состояниях shadow без скана,
+  50 мс в idle/`SH_CONFLICT`.
+- **Пропуск auto-shadow при реальном КПК (PDAR-023, паритет 1.1):**
+  в `SH_IDLE` auto-режим проверяет наличие существующего `W_PDABookView_C`
+  (по скану/`OpenViews`) и при наличии потребляет контроллер с
+  `AUTO_SKIP existing_pda controller=<index>:<serial>` без prewarm/shadow.
+  В `SH_PREWARM`/`SH_WAIT_START` и в `job_start` при `PDA_PLAN_REAL_PDA_OPEN`
+  auto-попытка завершается `PDA_SHADOW_SKIP real_open` без записи в
+  `OpenViews` (job возвращает 3). Ручные команды `PDAShadowTest*` сохраняют
+  прежний контракт ожидания/таймаута и этот skip не используют.
+- **Диагностика производительности (`Diagnostics=1`):** дополнительные строки
+  `PDA_PERF event=context_stable|prewarm|shadow_start|shadow_end ...` с
+  `ms`/`since_ready_ms`/`t_s` (без адресов). При `Diagnostics=0` не пишутся.
+  `PDA_PERF` помогает измерить время стабилизации контекста, prewarm и
+  теневого окна в реальной игре.
+- **Важно:** `Diagnostics=0` — режим по умолчанию; `PDA_DIAG`/`PDA_DIAG_VIEW`/
+  `PDA_PERF` пишутся только при `Diagnostics=1`. `PDA_CONTEXT_LOST`,
+  `AUTO_SKIP existing_pda`, `PDA_SHADOW_SKIP real_open` пишутся всегда.
 
 ## Команды консоли, AutoShadow=0, Diagnostics
 
@@ -223,7 +255,7 @@ combo-модами (например, ESR-ZoneRanking-Bridge). Без `.pak`-м�
 (маркер 0 байт, игрой не используется; runtime-файлы/хэши не меняются).
 
 ```bash
-bash source/native/tests/run_host_tests.sh   # 89 host-проверок
+bash source/native/tests/run_host_tests.sh   # 101 host-проверка
 bash source/native/build.sh            # выход: dist/native/{win64,stage-asi,stage-ue4ss}
 python3 tools/verify_native_build.py dist/native
 ```
@@ -243,10 +275,12 @@ freestanding-сборки `win_support.s` предоставляет `__security
 проверяет PE, экспорты `PDA_StartWithEdition`/`PDA_Status`/`PDA_Start` и
 Lua-мост `PDA_LuaShadowTest3/5`/`PDA_LuaShadowAbort`, импорт
 `PDANativeCore.dll` в ASI, `luaopen_PDABootstrap` в bootstrap, отсутствие
-хеш-гейта/BCrypt, версионный маркер, маркеры команд/диагностики/безопасности,
-совпадение ядра в двух редакциях, точные layout стадий с корнем `Stalker2/`,
-а также наличие guard-рутины `__security_check_cookie` и прямых `call` к ней
-в `.text` всех трёх финальных PE (core/ASI/bootstrap; на `3aca70d` — 33/1/2).
+хеш-гейта/BCrypt, версионный маркер `1.2 Alpha 2`, маркеры команд/диагностики/
+безопасности (включая `PDA_PERF event=`, `PDA_CONTEXT_LOST`,
+`PDA_SHADOW_SKIP real_open`, `AUTO_SKIP existing_pda`), совпадение ядра в двух
+редакциях, точные layout стадий с корнем `Stalker2/`, а также наличие
+guard-рутины `__security_check_cookie` и прямых `call` к ней в `.text` всех
+трёх финальных PE (core/ASI/bootstrap).
 Остаточные усиления (CSPRNG-энтропия cookie, ручная MSVC-сборка, per-TU
 проверка `pda_policy.c`, стресс-тест конкурентного лога) — по решению
 владельца 2026-12-24 ограниченный waiver для внутреннего Alpha 1.2; для
@@ -254,7 +288,18 @@ Lua-мост `PDA_LuaShadowTest3/5`/`PDA_LuaShadowAbort`, импорт
 
 ## Статус
 
-- **Текущий статус (2026-12-24, итерация 20, dev-SHA `3aca70d`):**
+- **Текущий статус (2026-12-24, итерация 23, dev 1.2 Alpha 2):**
+  исправляются **PDAR-022** (остановка полного скана в idle/conflict) и
+  **PDAR-023** (auto-skip после реального открытия КПК, паритет 1.1); runtime
+  переведён на маркер `1.2 Alpha 2`, host-проверок 101. **PDAR-024** (сторонние
+  вкладки FMTX/FJStart/ZoneRanking строятся при реальном открытии — вне
+  универсального контроля ядра) и **PDAR-025** (наблюдение снижения FPS,
+  причина не подтверждена) остаются открытыми; **PDAR-021** (упаковка Vortex)
+  исправлен в test3 и ждёт подтверждения владельцем. Игровая проверка Alpha 2,
+  независимая D04-дельта-ревизия нового SHA и публикация нового prerelease ещё
+  не выполнены; последний опубликованный test candidate — Alpha 1 test3
+  (`3aca70d`), не стабильный релиз. Прогресс 79/100 без изменения баллов.
+- **Предыдущий статус (2026-12-24, итерация 20, dev-SHA `3aca70d`):**
   `PDAR-018/019/020` **CLOSED** (финальная дельта-ревизия Muse Ember 1.1
   `173ef9f..3aca70d` PASS WITH CONDITIONS принята владельцем; остаточные
   усиления — ограниченный waiver владельца); `PDAR-011/015/016` CLOSED
