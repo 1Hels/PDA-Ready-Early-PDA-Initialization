@@ -594,3 +594,44 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
   негативный REPRO 1.1, полная 16-матрица/производительность/Steam ASI)
   сохраняются; как измеренные не заявляются. Подробности —
   `quality/results/2026-12-24-iteration-20-prerelease-v1.2-alpha1-test-3aca70d.md`.
+
+## Дополнительное обновление (2026-12-24, итерация 21: PDAR-021 — Vortex-упаковка test1, исправление и test2)
+
+- **Сообщение владельца (GOG-тест):** 3 теста prerelease
+  `v1.2-alpha1-test-3aca70d` (UE4SS, Vortex), после загрузки мира сразу
+  открывал КПК — вкладки прогружались после открытия, вылетов нет. По логам
+  GOG/Vortex мод не загружал ядро: `PDAReady.log` 39 Б только
+  `PDA_BOOTSTRAP_FAILURE UE4SS CORE_LOAD`; `UE4SS.log`: 3×
+  `[PDA] Native command symbol missing` + `Native bootstrap invoked`;
+  `PDANativeCore.dll` отсутствует; Vortex определил ZIP как
+  `stalker2heartofchornobyl-scripts`, развернул только
+  `Scripts/{main.lua,PDABootstrap.dll,ShadowConfig.txt}` (`added=3`).
+  Причина: в первом UE4SS ZIP не было `.pak` combo-маркера, поэтому
+  установщик scripts отбросил `PDANativeCore.dll` (и `enabled.txt`).
+  Зарегистрированы **PDAR-021** и [Issue #4](https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/issues/4);
+  добавлен **G-202l — FAIL (упаковка/Vortex, не native crash)**.
+- **Исправление:** добавлен `tools/package_native_vortex.py` (пустой
+  `Stalker2/Binaries/Win64/VortexComboMarker.pak` + явные directory entries +
+  проверка условий combo-установщика); runtime-код `3aca70d` не менялся.
+  Опубликован **новый** prerelease `v1.2-alpha1-test2-3aca70d` (tag
+  `93fc1303…` → `13cfc63`, CI 51588188659 success; release id `496108852`,
+  `prerelease=true`, «TEST CANDIDATE 2 … NOT FINAL RELEASE», заменяет test1):
+  UE4SS ZIP 35 133 Б `9f18f26f…`, ASI ZIP 32 295 Б `33d1f4ae…`, Source ZIP
+  430 475 Б `3e7efaa2…`, SHA256SUMS 400 Б `d6d79072…`, notices `eb552c81…`;
+  все 5 публичных URL проверены без авторизации (HTTP 200, размер/SHA256
+  совпали). Локальные/D-копии + `.url`:
+  `Downloads\PDA-Ready-1.2-Alpha1-test2-3aca70d` и
+  `D:\Mods for stalker\ESR-Mods\ExpSystemRanks\releases\PDA-Ready-1.2-Alpha1-test2-3aca70d`;
+  test1 и его папки сохранены без изменений. **PDAR-021: FIXED-PACKAGING, не
+  CLOSED** до проверки владельцем в GOG.
+- **Цель мода:** убрать/сократить задержку первого (холодного) открытия КПК
+  за счёт раннего прогрева вида `W_PDABookView` и связанных виджетов до
+  первого открытия; мод не добавляет вкладки/контент, не меняет баланс и
+  сохранения, работает fail-closed. В тестах test1 prewarm не выполнялся из-за
+  `CORE_LOAD`, поэтому вкладки ожидаемо собирались только при открытии.
+- **Баллы/статус:** 2 балла B7 за упаковку/prerelease временно приостановлены
+  до подтверждения исправленной установки владельцем: **79/100 (79%)** (было
+  81), B7 1/5; веса не менялись; стадия 3/7, завершены 2/7. Стабильный
+  релиз/Nexus не публиковались; ранее зафиксированные ограничения/waiver
+  сохраняются. Подробности —
+  `quality/results/2026-12-24-iteration-21-pdar-021-vortex-packaging-fix-test2.md`.

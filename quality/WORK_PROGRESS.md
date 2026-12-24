@@ -5,16 +5,17 @@
 `BLOCKED`/`NOT RUN`/`SKIPPED` не засчитываются как `PASS`. Зелёный повтор без
 нового результата не повышает процент.
 
-**Дата:** 2026-12-24 (итерация 20)
+**Дата:** 2026-12-24 (итерация 21)
 **Репозиторий:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization
 **Ветки:** `main` — базовая фиксация/отчётность (`b12c729`); `dev/1.2` — рабочая
 ветка, актуальный проверенный dev-runtime-код
 **`3aca70ddd99ad750b351f345b2ef7dad11cdd492`** (включает `de3b6ba`, `17a37bf`,
 `5f875f3`, исправления D04 `a626406`, `2bf5cd2`, `173ef9f`, `3aca70d`),
 протокол очереди агентов `9e1d5ca`, затем отчётные docs-коммиты.
-**Опубликованный тестовый prerelease:** `v1.2-alpha1-test-3aca70d` (annotated
-tag → `c1c6eb6`; **test candidate, not final release**; GitHub prerelease id
-`496084951`).
+**Опубликованный исправленный тестовый prerelease:** `v1.2-alpha1-test2-3aca70d`
+(annotated tag → `13cfc63`; **test candidate, not final release**; GitHub
+prerelease id `496108852`). Первый prerelease `v1.2-alpha1-test-3aca70d`
+сохранён, но заменён из-за PDAR-021 (Vortex не разворачивал `PDANativeCore.dll`).
 **Проверенные SHA и CI:**
 - `ef1072aea8b98d5cf3db976357a9e03ab60e5d64` — baseline 1.1, CI run 51112413207 success.
 - `7648ddbe76c3a8d25db1ed022128326f631c3f78` — отчётные поля, CI run 51113050399 success.
@@ -101,14 +102,17 @@ tag → `c1c6eb6`; **test candidate, not final release**; GitHub prerelease id
   размер/SHA256 совпали); локальные копии + `.url` в Downloads и D storage;
   предыдущая папка `2bf5cd2` не изменялась; стабильный релиз/Nexus не
   публиковались.
-**Текущий взвешенный прогресс:** **81% (81/100 баллов)**
-**Стадия:** 3/7; полностью завершены 2/7. D04-дельта и PDAR-018/019/020
-закрыты, PDAR-001 закрыт по решению/waiver владельца, B6 20/20; B7 3/5
-(выполнены D04-ревизия/принятие, релизная упаковка RU/EN и проверенный
-GitHub prerelease/публичные URL). Незакрытые веса — B3 15/20, B4 10/20,
-B5 13/15, B7 3/5; остаётся GOG-проверка владельца 10–15 минут и его вердикт,
-финальные ворота и явное одобрение стабильного релиза/Nexus. Стабильный
-релиз и Nexus не публиковались; опубликован только тестовый prerelease.
+**Текущий взвешенный прогресс:** **79% (79/100 баллов)**
+**Стадия:** 3/7; полностью завершены 2/7. `PDAR-018/019/020` и `PDAR-001`
+закрыты по решению/waiver владельца, B6 20/20. **PDAR-021** (Vortex-упаковка
+test1 не разворачивала `PDANativeCore.dll`): исправлена упаковка, опубликован
+и проверен по публичным URL `v1.2-alpha1-test2-3aca70d`, но 2 балла B7 за
+упаковку/prerelease временно приостановлены до подтверждения владельцем в GOG;
+B7 1/5. Незакрытые веса — B3 15/20, B4 10/20, B5 13/15, B7 1/5; остаётся
+повторная GOG-проверка владельца (удалить test1, установить test2) и его
+вердикт, финальные ворота и явное одобрение стабильного релиза/Nexus.
+Стабильный релиз и Nexus не публиковались; опубликованы только тестовые
+prerelease (действующий — test2).
 **Рекомендуемый уровень размышлений:** high
 
 ## Фиксированные блоки и веса (цель — допуск кандидата 1.2 к боевому тесту и релизу)
@@ -134,8 +138,8 @@ B5 13/15, B7 3/5; остаётся GOG-проверка владельца 10–
 | B4 | 20 | 10 | Тонкий `main.lua` без Lua-логики + перенос конфига/планировщика в ядро (PDA-WI-005a, 2); +5 (PDA-WI-005b, 5/18): команды `PDAShadowTest*`/`PDAShadowAbort` через нативные экспорты и тонкий UE4SS-мост, `Diagnostics=1`, отказы/abort/one-attempt, game PASS G-104a–e; итерация 6: +3 (WI-005b 8/18): чистый 2ч+ soak PDAR-001 на GOG full-local профиле (`de3b6ba`, G-106a) и безопасная диагностика жизненного цикла `W_PDABookView_C`/`OpenViews` (`5f875f3`, G-106b); PDAR-001 root cause/Steam/исходный 101-модовый профиль/финальная валидация (10) — NOT DONE |
 | B5 | 15 | 13 | Baseline verifier/package/Lua mocks (5, WI-006) + 47 host/45 Lua/native CI verify (5, WI-007a); +3 (WI-007b, 3/5): 73 host-проверки (политика команд/abort/отказов), 56 Lua-проверок (мост/API/символы), маркеры verifier, игровой regression/soak harness создан и применён; финализация harness в репо/полная матрица (2) — NOT DONE |
 | B6 | 20 | 20 | GOG 2.1.0 hidden-desktop smoke discovery/layout/config/loader ASI+UE4SS (`b569d62`, 4, WI-008a); `AutoShadow=1` `e650438` (3 с ASI+UE4SS, 5 с UE4SS, negative conflict, 5/16, WI-008b); +4 после итерации 4–5: GOG hidden `17a37bf`/`de3b6ba` команды+Diagnostics (G-104a–e), `AutoShadow=1`+Diag на `de3b6ba`, полный локальный профиль 540 с negative 1.1 / positive 1.2 (G-105a/b, PDAR-001 OPEN), выборочная матрица конфигов ASI/UE4SS и `PDA_PREWARM_DEFER` (G-104f–j, полный профиль) и короткие CSV-метрики (частично загрязнены); итерация 6: +3 (WI-008b 12/16) — чистый 2ч+ soak PDAR-001 (`de3b6ba`, G-106a): 7200,5 с, 1360 CSV-сэмплов, 0 ошибок/крашей, `other_stalker_seen=false`, и 30-мин диагностический прогон `5f875f3` (G-106b): 25 открытий, `NEW=1`, `GONE=0`; остаётся 3: Steam ASI/видимый полный цикл, исходный 101-модовый профиль ESR-076, чистые метрики/финальный soak; +1 (итерация 9): полная GOG-hidden 16-комбинационная матрица на `2bf5cd2` — 16/16 PASS, окружения восстановлены; +1 (итерация 10): финальный 2ч+ soak на `2bf5cd2` (G-106o) — 7200,2 с, 1349 CSV-сэмплов, полный цикл в загруженном мире, 0 ошибок/крашей, окружение восстановлено; +1 (итерация 19): Steam 2.1.5 visible 15-мин G-202k PASS на `3aca70d` (100-модовый Steam-профиль владельца с ключевыми модами инцидента, ручной ввод владельца, полный цикл, 0 ошибок, окружение восстановлено) — `PDA-WI-008b` 16/16; `PDAR-001` CLOSED по решению/waiver владельца (исходный GOG 101-профиль/негативный REPRO 1.1 не воспроизводились — ограничение); полная 16-матрица/производительность/Steam ASI — owner waiver, не измерялись |
-| B7 | 5 | 3 | Независимая D04-ревизия (Muse Ember 1.1, read-only) проведена; отчёт `5f875f3` FAIL→`a626406` PASS WITH CONDITIONS→`2bf5cd2` PASS WITH CONDITIONS→финальная дельта `173ef9f..3aca70d` PASS WITH CONDITIONS; **отчёты и условия приняты владельцем 2026-12-24: ограниченный waiver P3 PDAR-011/015/016, затем PDAR-018/019/020 CLOSED; PDAR-001 CLOSED по решению/waiver владельца**; CI apt-пакеты запинены, Lua-ветка fallback покрыта тестами (63 Lua PASS, CI 51527179114 success); GOG G-108a/b/c и Steam G-202k PASS; +1 B7; итерация 20: +2 B7 — релизная упаковка RU/EN (Vortex ZIP ASI/UE4SS + Source ZIP, notices, SHA256SUMS, `verify_native_build.py` PASS) и опубликованный GitHub prerelease `v1.2-alpha1-test-3aca70d` (test candidate, release id 496084951) с проверкой публичных URL без авторизации (HTTP 200, размеры/SHA256 совпали), локальные копии/`.url` в Downloads и D storage; остаются GOG-проверка владельца 10–15 мин/вердикт, финальные ворота и явное одобрение стабильного релиза/Nexus — NOT DONE |
-| **Итого** | **100** | **81** | **81%** (инженерная оценка; было 68) |
+| B7 | 5 | 1 | Независимая D04-ревизия (Muse Ember 1.1, read-only) проведена; отчёт `5f875f3` FAIL→`a626406` PASS WITH CONDITIONS→`2bf5cd2` PASS WITH CONDITIONS→финальная дельта `173ef9f..3aca70d` PASS WITH CONDITIONS; **отчёты и условия приняты владельцем 2026-12-24: ограниченный waiver P3 PDAR-011/015/016, затем PDAR-018/019/020 CLOSED; PDAR-001 CLOSED по решению/waiver владельца**; CI apt-пакеты запинены, Lua-ветка fallback покрыта тестами (63 Lua PASS, CI 51527179114 success); GOG G-108a/b/c и Steam G-202k PASS; +1 B7. Итерация 20: упаковка/prerelease test1 (`+2 B7`) → итерация 21: **PDAR-021** (Vortex определял UE4SS ZIP как scripts, не разворачивал `PDANativeCore.dll`; G-202l FAIL, не native crash) — эти 2 балла B7 **приостановлены** до подтверждения исправленной установки владельцем; исправленная упаковка (`tools/package_native_vortex.py`, combo-маркер) и новый prerelease `v1.2-alpha1-test2-3aca70d` опубликованы, публичные URL проверены; остаются повторная GOG-проверка владельца/вердикт, финальные ворота и явное одобрение стабильного релиза/Nexus — NOT DONE |
+| **Итого** | **100** | **79** | **79%** (инженерная оценка; было 68, ранее 81 до приостановки 2 B7) |
 
 ## Журнал (append-only)
 
@@ -1187,3 +1191,41 @@ B5 13/15, B7 3/5; остаётся GOG-проверка владельца 10–
   `quality/ACCEPTANCE.md`, `quality/WORK_ITEMS.md`, GitHub Release
   `v1.2-alpha1-test-3aca70d`, локальные/D-копии,
   `quality/results/2026-12-24-iteration-20-prerelease-v1.2-alpha1-test-3aca70d.md`.
+
+### 2026-12-24 — Итерация 21: PDAR-021 (Vortex test1 не разворачивал ядро), исправление упаковки и test2
+
+- **ID задачи:** `PDA-WI-009` (B7; 2 балла упаковки/prerelease приостановлены:
+  81→79/100); runtime-код не менялся (`3aca70d`).
+- **Сообщение владельца/логи:** 3 GOG-теста prerelease
+  `v1.2-alpha1-test-3aca70d` (UE4SS, Vortex) — вкладки КПК грузились только
+  после открытия; `PDAReady.log` 39 Б `PDA_BOOTSTRAP_FAILURE UE4SS CORE_LOAD`;
+  `UE4SS.log`: 3× `Native command symbol missing` + `Native bootstrap invoked`;
+  Vortex определил ZIP как `stalker2heartofchornobyl-scripts` (`instructions=3`,
+  `added=3`) и не развернул `PDANativeCore.dll`. Зарегистрированы **PDAR-021**,
+  GitHub Issue #4 и **G-202l — FAIL (упаковка/Vortex, не native crash)**.
+- **Исправление:** `tools/package_native_vortex.py` добавляет пустой
+  `Stalker2/Binaries/Win64/VortexComboMarker.pak` (0 Б) и явные directory
+  entries, проверяет условия combo-установщика Vortex (`.lua`/`Binaries`+`.pak`+
+  `Stalker2`). Опубликован новый prerelease `v1.2-alpha1-test2-3aca70d`
+  (tag `93fc1303…` → commit `13cfc63`, CI 51588188659 success; release id
+  `496108852`, `prerelease=true`, «TEST CANDIDATE 2 — NOT FINAL RELEASE»):
+  ASI ZIP 32 295 Б `33d1f4ae…`, UE4SS ZIP 35 133 Б `9f18f26f…`, Source ZIP
+  430 475 Б `3e7efaa2…`, SHA256SUMS 400 Б `d6d79072…`, notices `eb552c81…`;
+  все 5 публичных URL проверены без авторизации (HTTP 200/размер/SHA256),
+  страница релиза HTTP 200. Локальные/D-копии + `.url`:
+  `Downloads\PDA-Ready-1.2-Alpha1-test2-3aca70d` и
+  `D:\Mods for stalker\ESR-Mods\ExpSystemRanks\releases\PDA-Ready-1.2-Alpha1-test2-3aca70d`;
+  test1 и его папки сохранены без изменений.
+- **Цель мода (зафиксировано):** ранний prewarm вида `W_PDABookView`/виджетов
+  до первого открытия КПК, чтобы убрать/сократить задержку первого открытия;
+  без новых вкладок/контента, без изменения баланса/сохранений, fail-closed.
+- **Баллы/статус:** 79/100 (79%); B7 1/5 (2 балла упаковки/prerelease
+  приостановлены до подтверждения владельцем); стадия 3/7, завершены 2/7;
+  `PDAR-021` — FIXED-PACKAGING, не CLOSED; стабильный релиз/Nexus не
+  публиковались. Остаётся: удалить/отключить test1 в Vortex, установить test2
+  (UE4SS/ASI), GOG-тест 10–15 минут, проверить `PDA_DISCOVERY_BEGIN` →
+  `PDA_DISCOVERY_OK` → `PDA_READY`/`PDA_PREWARM_OK` без `CORE_LOAD`.
+- **Доказательства:** `quality/TEST_MATRIX.md` OFF-029/G-202l,
+  `quality/DEFECT_REGISTER.md` PDAR-021, Issue #4,
+  `quality/results/2026-12-24-iteration-21-pdar-021-vortex-packaging-fix-test2.md`,
+  GitHub Release `v1.2-alpha1-test2-3aca70d`.

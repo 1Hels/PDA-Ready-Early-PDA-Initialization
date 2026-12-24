@@ -116,3 +116,19 @@ VERIFY: PASS`:
 - Runtime CI: 51551636305 / 51551851855 (success); tag commit CI: 51582767560 (success)
 - Локальные ассеты/проверка: workdir `C:\Users\РусланПК\AppData\Local\Temp\opencode\pda_prerelease_3aca70d_build\` (`assets\`, `verified_public\`, `release_notes.md`, `local_readme.md`)
 - Документы: `quality/TEST_MATRIX.md` OFF-027/OFF-028, `quality/ACCEPTANCE.md`, `quality/WORK_PROGRESS.md`, `quality/WORK_ITEMS.md`, `quality/DEFECT_REGISTER.md`.
+
+## Обновление итерации 21 (2026-12-24)
+
+- Первый prerelease `v1.2-alpha1-test-3aca70d` **заменён**: 3 GOG-теста
+  владельца показали, что Vortex выбирал `stalker2heartofchornobyl-scripts`
+  и не разворачивал `PDANativeCore.dll` (`PDA_BOOTSTRAP_FAILURE UE4SS
+  CORE_LOAD`), поэтому prewarm не выполнялся. Зарегистрирован **PDAR-021**
+  (Issue #4, G-202l FAIL — упаковка/Vortex, не native crash).
+- Исправление: `tools/package_native_vortex.py` + combo-маркер
+  `VortexComboMarker.pak` (0 Б); новый prerelease `v1.2-alpha1-test2-3aca70d`
+  (release id `496108852`, tag→`13cfc63`, CI 51588188659 success) — ASI
+  32 295 Б `33d1f4ae…`, UE4SS 35 133 Б `9f18f26f…`, Source 430 475 Б
+  `3e7efaa2…`; публичные URL проверены без авторизации (HTTP 200/размер/SHA256).
+- 2 балла B7 за упаковку/prerelease приостановлены: **79/100 (79%)**, B7 1/5;
+  PDAR-021 не CLOSED до повторной проверки владельцем. Отчёт:
+  `quality/results/2026-12-24-iteration-21-pdar-021-vortex-packaging-fix-test2.md`.
