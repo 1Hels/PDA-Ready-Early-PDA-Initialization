@@ -345,6 +345,12 @@ guard-рутины `__security_check_cookie` и прямых `call` к ней в
   подтвердил FIXED и выявил процессную P3 N-03 (незакоммиченные статусы) →
   PDAR-033, исправлен коммитом/пушем `82a2027`; runtime-SHA остаётся `643ab12`,
   отчёты в `quality/results/2026-12-25-D04-ai-security-review-alpha3-643ab12*.md`.
+  **G-205b PASS** hidden-цикла Alpha 3 (`643ab12`, UE4SS, GOG ~100 модов, D1):
+  `cycle_done` 208,6 с, context stable 64 469 мс, prewarm 390 мс, shadow
+  3 с `closed` (3734 мс), tick reject/conflict/timeout=0, 0 ошибок
+  Lua/AOB/ACCESS/Crash; FMTX/FJ строили страницы в теневом окне; runtime/сейвы
+  восстановлены. G-205a — hidden HUD not ready (`SHADOW_TIMEOUT`, PARTIAL, не
+  product FAIL). Целевые сценарии/Steam/ASI/soak/видимый A/B — NOT RUN.
   Ранее в Alpha 2:
   исправлены в исходниках **PDAR-022** (остановка полного скана в
   idle/conflict), **PDAR-023** (auto-skip после реального открытия КПК,

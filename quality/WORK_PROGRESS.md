@@ -1438,3 +1438,17 @@ B3 15/20, B4 10/20, B5 13/15, B7 1/5; остаётся повторная GOG-п
   последний публичный тест-кандидат — Alpha 2 test1 `cc53fc7`; stable/Nexus
   не одобрены. Отчёт:
   `quality/results/2026-12-25-iteration-25-alpha3-dev-p3-fixes.md`.
+## Дополнение итерации 25 (2026-12-25): G-205b — базовый hidden-цикл Alpha 3 PASS
+- `643ab12` (CI artifact UE4SS stage `ebcda2c1…`, core `57eb3501…`), GOG 2.1.0
+  hidden, UE4SS 3.0.1, ~100 модов, D1: `G-205a` — hidden HUD не поднялся
+  (`hud_not_ready`→timeout; 0 ошибок, окружение восстановлено; не product FAIL);
+  `G-205b` (workdir `pda_matrix_UE4SS_a1_s3_d1_20261225-022203`) — **PASS
+  `cycle_done`** 208,6 с: `PDA Native Core 1.2 Alpha 3`, context stable
+  64 469 мс, prewarm 390 мс, shadow 3 с (`reason=closed`, `shadow_end ms=3734`),
+  tick reject/conflict/timeout=0, 0 ошибок Lua/AOB/ACCESS/Crash; FMTX/FJ
+  строили страницы в теневом окне; runtime/сейвы восстановлены.
+- Это только базовый hidden-цикл; целевые сценарии Alpha 3, Steam/ASI, soak,
+  производительность и видимый A/B PDAR-030 — NOT RUN/BLOCKED. PDAR-027/028/
+  029/031/032/033 не CLOSED; D04 Alpha 3 + addendum ожидают принятия
+  владельцем; Alpha 3 не публиковался; баллы 81/100 без изменений. Отчёт:
+  `quality/results/2026-12-25-alpha3-hidden-smoke-g205.md`.

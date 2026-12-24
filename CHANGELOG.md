@@ -37,7 +37,13 @@
   N-03 → PDAR-033 (незакоммиченные статусы), исправлен `82a2027`; runtime
   `643ab12` не менялся. Отчёты:
   `quality/results/2026-12-25-D04-ai-security-review-alpha3-643ab12.md` и
-  `...-addendum.md`. Баллы: 81/100 без изменений.
+  `...-addendum.md`. **G-205b PASS** hidden-цикла Alpha 3 (`643ab12`, UE4SS,
+  GOG ~100 модов, D1: `cycle_done` 208,6 с, context stable 64 469 мс,
+  prewarm 390 мс, shadow 3 с closed 3734 мс, 0 tick reject/conflict/timeout/
+  ошибок, FMTX/FJ строили страницы в теневом окне, runtime/сейвы
+  восстановлены); G-205a — hidden HUD not ready (`SHADOW_TIMEOUT`, PARTIAL, не
+  product FAIL). Баллы: 81/100 без изменений; целевые сценарии/видимый A/B/
+  Steam/ASI/soak — NOT RUN.
 
 ## 1.2 Alpha 2 (dev, НЕ опубликован как релиз) — 2026-12-24
 

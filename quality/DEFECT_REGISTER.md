@@ -833,6 +833,22 @@ D04-дельта-ревизия нового SHA и реальная игров�
 
 ## История изменений реестра
 
+- 2026-12-25 (итерация 25, Alpha 3 hidden smoke): **G-205a** — первая
+  попытка hidden smoke Alpha 3 (`643ab12`, UE4SS, ~100 модов, D1):
+  `PDA_PREWARM_OK` достигнут (`prewarm ms=485`), но hidden HUD не поднялся
+  (`PDA_SHADOW_DEFER hud_not_ready` → `PDA_SHADOW_TIMEOUT`), harness timeout
+  223 с, 0 конфликтов/ошибок Lua/AOB/ACCESS/Crash, окружение/сейвы
+  восстановлены — PARTIAL/BLOCKED, не product FAIL. **G-205b** (повтор,
+  workdir `pda_matrix_UE4SS_a1_s3_d1_20261225-022203`) — **PASS `cycle_done`**
+  208,6 с: `PDA Native Core 1.2 Alpha 3`, context stable 64 469 мс, prewarm
+  390 мс, `SHADOW_BEGIN_3000MS`/`PDA_SHADOW_ACTIVE`/`SHADOW_RESTORED
+  reason=closed` (`shadow_end ms=3734`)/`PDA_SHADOW_DONE`, tick reject=0,
+  conflict=0, timeout=0, 0 ошибок, FMTX/FJ строили страницы в теневом окне;
+  runtime/сейвы восстановлены (`GOGSavesRestored=true`,
+  `PreExistingRestored=true`). GAME-PASS только базового hidden-цикла Alpha 3;
+  PDAR-027/028/029/031/032/033 и PDAR-030 не CLOSED/OPEN; Alpha3 не
+  публиковался; баллы 81/100 без изменений. Отчёт:
+  `quality/results/2026-12-25-alpha3-hidden-smoke-g205.md`.
 - 2026-12-25 (итерация 25, PDAR-033/N-03 fix): ожидавшие статусы PDAR-031/032
   и addendum D04 Alpha 3 закоммичены и запушены в `82a2027`; worktree чист,
   remote HEAD `82a2027` содержит PDAR-031/032 FIXED-статусы и отчёт-addendum;
