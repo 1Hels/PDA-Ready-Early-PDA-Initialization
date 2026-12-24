@@ -34,6 +34,7 @@
 | OFF-022 | Решение владельца по D04 + CI-hardening + Lua-тест fallback-ветки | 2026-12-24; `.github/workflows/ci.yml`, `tests/lua/run_tests.lua`; CI push run 51527179114 на `c2625d1b68adfca8c2f7133d70d5d9b9e6150069` | **HOST-PASS + OWNER-ACCEPTANCE (D04 принят для Alpha 1.2)** | Владелец принял отчёт/условия и выдал ограниченный waiver P3 `PDAR-011/015/016` (не разрешение на релиз/будущие сборки). CI: `ubuntu-24.04`, pinned apt `lua5.4=5.4.6-3build2`, `liblua5.4-0=5.4.6-3build2`, `lld=1:18.0-59~exp2`, `lld-18=1:18.1.3-1ubuntu1`; 89 host, **63 Lua passed, 0 failed** (+2 fallback tests), `NATIVE BUILD VERIFY: PASS`; промежуточные неудачные CI-раны 51526577188/51526891493 сохранены. Runtime/артефакты `2bf5cd2` не менялись; +1 B7, итого 78/100 (см. `quality/results/2026-12-24-iteration-11-d04-owner-acceptance-waivers-and-ci-hardening.md`) |
 | OFF-023 | D04-остаток P3: per-line атомарный лог, канонический Lua fallback без traversal, freestanding SSP/random canary; CI build/verify + artifact layout | 2026-12-24; `994e4a5` → `a9b7de7` → `173ef9f`; CI push runs 51540573270, 51541002104, 51541357061; dispatch 51541657978 (`173ef9f`) | **HOST-PASS (CI); не CLOSED (нужна независимая D04-дельта-ревизия + игра)** | 89 host, **65 Lua passed, 0 failed**, `NATIVE BUILD OK`, `NATIVE BUILD VERIFY: PASS` на `173ef9f`; build.sh подтверждает вставку `__security_cookie`/`__security_check_cookie` в ассемблер `pda_core.c`. Artifact ZIP: ASI 33 107 байт SHA256 `d96775feebc0a29e7bf4fea4ff0874627edc682843c301fbe36b9b6d43877916` (artifact 17749668562), UE4SS 35 208 байт SHA256 `9707a6c6180b4be3d7feb5cc0025d66d9e4fb5a9af2e3b65afd9d156319df882` (artifact 17750075910), корень `Stalker2/`; stage-файлы: `PDANativeCore.dll` 61 440 байт `53e20d4ae53c4a42ea06a6051963e21b7d95bfa5bd532036f03317425b519d14` (одинаков в ASI/UE4SS), `PDAReadyASI.asi` 4 096 байт `f2aa6ea0bc6a9b14fabd08113ba0a8620f535184ae81bca8d62f80d3e46caa70`, `PDABootstrap.dll` 4 608 байт `f1f1ea849c1e61e229aa79b37ee634296d703aed812673ba9618ff2bdcfc84a3`, `main.lua` 3 714 байт `3f447e48254a9c0b625aa0f8fe366ecd93fae029efa5921079172c844b91fb02`; это внутренний CI-артефакт, не публичный релиз/candidate |
 | OFF-024 | Windows host-load smoke нового `173ef9f` (изолированные temp-копии, Python 3.15 ctypes, без запуска игры) | `pda_hostload_173ef9f` (локально, 2026-12-24); артефакт OFF-023 | **HOST-PASS (ограниченно: только загрузка/инициализация/старт worker)** | `PDANativeCore.dll`: load OK, `PDA_Status()=0`, `PDA_StartWithEdition(2)=1`, далее статус `3` (честный fail-closed вне игры, PE Python не подходит), `PDAReady.log` создан с 3 стартовыми строками, без fastfail; `PDAReadyASI.asi`: load OK, `PDA_ADAPTER=ASI`, worker/лог, процесс жив; `PDABootstrap.dll`: load OK, процесс жив; 0 событий Application Error/Windows Error Reporting для python; игра/сохранения/логи игры не затрагивались. Не является game-тестом и не проверяет shadow-логику |
+| OFF-025 | Независимая D04-дельта-ревизия `2bf5cd2..173ef9f` (Muse Ember 1.1, отдельная модель/агент, read-only; без сборки/игры) | 2026-12-24; `quality/results/2026-12-24-D04-ai-security-review-173ef9f-delta.md`; HEAD `e7f9052` (runtime-дифф `173ef9f..HEAD` пуст) | **PASS WITH CONDITIONS** (не разрешение на релиз) | Новых P0/P1/P2 нет; `PDAR-015`/`PDAR-016`/`PDAR-011` исправлены в объёме дельты (source+CI+host+GOG hidden G-107a/b); остаточные P3-наблюдения R-04/R-05/R-06 зарегистрированы как PDAR-018/019/020 (OPEN, исправить или waiver до стабильного релиза). CI/артефакты ревизором заново не перезапускались; Steam 2.1.5/2ч+ soak/полная матрица на `173ef9f` и PDAR-001 OPEN/P1 остаются внешними воротами; закрытие PDAR-011/015/016 — после принятия отчёта владельцем; баллы 78/100 без изменений |
 
 ## 2. Снимок окружения (2026-12-22, read-only)
 
@@ -170,6 +171,15 @@ Lua/AOB/`ACCESS_VIOLATION`, окружение восстановлено). Пр
 
 ## 4. Журнал обновлений матрицы
 
+- 2026-12-24 (итерация 15): добавлена **OFF-025 — независимая
+  D04-дельта-ревизия `2bf5cd2..173ef9f`** (Muse Ember 1.1, отдельная
+  модель/агент, read-only; отчёт
+  `quality/results/2026-12-24-D04-ai-security-review-173ef9f-delta.md`):
+  **PASS WITH CONDITIONS**, новых P0/P1/P2 нет; `PDAR-015/016/011`
+  исправлены в объёме дельты, но не CLOSED до принятия отчёта владельцем;
+  остаточные наблюдения R-04/R-05/R-06 зарегистрированы как
+  PDAR-018/019/020 (OPEN P3); внешние ворота Steam 2.1.5/2ч+ soak/полная
+  матрица на `173ef9f`, PDAR-001 OPEN/P1; баллы **78/100** без изменений.
 - 2026-12-24 (итерация 14, GOG hidden):
   - **G-107a — PASS** на dev-SHA `173ef9f` (UE4SS artifact ZIP
     `9707a6c6…`), GOG 2.1.0 hidden-desktop, полный локальный 13-модовый
