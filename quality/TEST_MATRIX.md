@@ -30,7 +30,8 @@
 | OFF-018 | Native PE build/verify `5f875f3`: безопасная диагностика `PDA_DIAG_VIEW`/`PDA_DIAG_OPENVIEWS` при `Diagnostics=1`, маркеры verifier, ZIP-артефакты | CI push 51294565844 + `workflow_dispatch` 51294821482 | HOST-PASS | 73 host, 56 Lua, `NATIVE BUILD VERIFY: PASS` (включая новые маркеры); UE4SS ZIP 34 643 байта SHA256 `cd4553640b65dd49784ce09f4951da91c6eedba47dabd7efc050a9ddc86e380a` (artifact 17645867088), ASI ZIP 32 939 байт SHA256 `b2719e35f7d8e70d6f5ff387ec52b34e03255ddb23d50df8db4b79e728ff61a9` (artifact 17645393214), `PDANativeCore.dll` 65 024 байта SHA256 `92e9a31241f66c2d8c9ca3f9a9d3b72fe04337769a305d40599ea35a3101b965` (одинаков в ASI/UE4SS); корень `Stalker2/`; `source/native/README.md`; `quality/results/2026-12-23-iteration-6-soak-and-view-lifecycle.md` |
 | OFF-019 | Native PE build/verify `a626406`: исправления D04 (path bounds, scheduler deadline/quarantine, verified-write, безопасные логи, Lua strict path), 89 host/59 Lua | CI push 51330940695 + `workflow_dispatch` 51331250305 | HOST-PASS | 89 host, 59 Lua, `NATIVE BUILD VERIFY: PASS`; `PDANativeCore.dll` 76 800 байт SHA256 `193e0505…59f6de`, UE4SS ZIP 39 640 байт `8abb8df2…5cecf6fc` (artifact 17662805268), ASI ZIP 37 900 байт `dd56fa56…f821188` (artifact 17661419278), `main.lua` 2 456 байт `af94729d…0c471ab`, корень `Stalker2/`; `quality/results/2026-12-23-D04-ai-security-review-a626406.md` (повторная ревизия PASS WITH CONDITIONS) |
 | OFF-020 | Native PE build/verify `2bf5cd2`: исправление логического Lua-пути через `package.searchpath`, guard враппера, восстановление защиты в reject-ветке; 89 host/61 Lua | CI push 51348160694 + `workflow_dispatch` 51348399448 | HOST-PASS | 89 host, 61 Lua, `NATIVE BUILD VERIFY: PASS`; `PDANativeCore.dll` 76 800 байт SHA256 `d1c74f5f…4d896cbee` (одинаков в ASI/UE4SS), UE4SS ZIP 39 775 байт `99bdb7c0…acfd90b` (artifact 17668353565), ASI ZIP 37 894 байта `0f3e07b4…e4000e6c` (artifact 17669251783), `main.lua` 3 188 байт `2d7290d5…9198278d`, `PDAReadyASI.asi` 3 072 байта `6c29573c…6a86ff`, `PDABootstrap.dll` 3 584 байта `a9b08dca…90e6`, корень `Stalker2/`; локальные копии `Downloads/PDA-Ready-1.2-Alpha1-2bf5cd2/`; дельта-ревизия D04 — `quality/results/2026-12-23-D04-ai-security-review-2bf5cd2.md` (PASS WITH CONDITIONS; P0/P1/P2 нет) |
-| OFF-021 | Независимая AI security-ревизия D04 (Muse Ember 1.1, отдельный агент/модель, read-only) | `5f875f3` → `a626406` → `2bf5cd2`, отчёты в `quality/results/` | **HOST-PASS (аудит); FAIL → PASS WITH CONDITIONS** | Первичная ревизия `5f875f3`: FAIL/NEEDS CORRECTION (P2 ×3, P3 ×7; P0/P1 нет); повторная на `a626406`: PASS WITH CONDITIONS (N-01…N-03 P3); дельта на `2bf5cd2`: PASS WITH CONDITIONS (N-01/02 fixed, N-03 частично, traversal-ветка — P3). Не заменяет игровые ворота и не закрывает D04 без принятия владельцем; балл не начислен |
+| OFF-021 | Независимая AI security-ревизия D04 (Muse Ember 1.1, отдельный агент/модель, read-only) | `5f875f3` → `a626406` → `2bf5cd2`, отчёты в `quality/results/` | **HOST-PASS (аудит); FAIL → PASS WITH CONDITIONS** | Первичная ревизия `5f875f3`: FAIL/NEEDS CORRECTION (P2 ×3, P3 ×7; P0/P1 нет); повторная на `a626406`: PASS WITH CONDITIONS (N-01…N-03 P3); дельта на `2bf5cd2`: PASS WITH CONDITIONS (N-01/02 fixed, N-03 частично, traversal-ветка — P3). Не заменяет игровые ворота и не закрывает D04 без принятия владельцем; на момент отчёта балл не начислен; 2026-12-24 отчёт принят владельцем — см. OFF-022 |
+| OFF-022 | Решение владельца по D04 + CI-hardening + Lua-тест fallback-ветки | 2026-12-24; `.github/workflows/ci.yml`, `tests/lua/run_tests.lua`; CI push run 51527179114 на `c2625d1b68adfca8c2f7133d70d5d9b9e6150069` | **HOST-PASS + OWNER-ACCEPTANCE (D04 принят для Alpha 1.2)** | Владелец принял отчёт/условия и выдал ограниченный waiver P3 `PDAR-011/015/016` (не разрешение на релиз/будущие сборки). CI: `ubuntu-24.04`, pinned apt `lua5.4=5.4.6-3build2`, `liblua5.4-0=5.4.6-3build2`, `lld=1:18.0-59~exp2`, `lld-18=1:18.1.3-1ubuntu1`; 89 host, **63 Lua passed, 0 failed** (+2 fallback tests), `NATIVE BUILD VERIFY: PASS`; промежуточные неудачные CI-раны 51526577188/51526891493 сохранены. Runtime/артефакты `2bf5cd2` не менялись; +1 B7, итого 78/100 (см. `quality/results/2026-12-24-iteration-11-d04-owner-acceptance-waivers-and-ci-hardening.md`) |
 
 ## 2. Снимок окружения (2026-12-22, read-only)
 
@@ -163,6 +164,17 @@ Lua/AOB/`ACCESS_VIOLATION`, окружение восстановлено). Пр
 
 ## 4. Журнал обновлений матрицы
 
+- 2026-12-24 (09:35): добавлен **OFF-022 — D04 принят владельцем**:
+  отчёт/условия приняты для Alpha 1.2, выдан ограниченный waiver P3
+  `PDAR-011/015/016` (не разрешение на релиз и не на будущие сборки; записи
+  реестра сохранены). CI-hardening: раннеры `ubuntu-24.04`, apt-пакеты
+  запинены (`lua5.4=5.4.6-3build2`, `liblua5.4-0=5.4.6-3build2`,
+  `lld=1:18.0-59~exp2`, `lld-18=1:18.1.3-1ubuntu1`), добавлены 2 Lua-проверки
+  fallback-ветки (**63 Lua passed, 0 failed**), 89 host, native verify PASS;
+  CI run 51527179114 на `c2625d1` — success; неудачные промежуточные
+  CI-раны 51526577188/51526891493 сохранены. Runtime и артефакты `2bf5cd2` не
+  менялись; +1 B7 (`PDA-WI-009` 1/5), итого **78/100 (78%)**; релизные ворота
+  и `PDAR-001` остаются открытыми, релиз не публиковался.
 - 2026-12-24 (08:25): добавлен **G-106o — PASS финального 2ч+ soak
   `2bf5cd2`** (workdir `…062304`, полный локальный 13-модовый профиль +
   `PDALifecycleProbe`, `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`):
