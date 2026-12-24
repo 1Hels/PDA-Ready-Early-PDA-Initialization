@@ -635,3 +635,31 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
   релиз/Nexus не публиковались; ранее зафиксированные ограничения/waiver
   сохраняются. Подробности —
   `quality/results/2026-12-24-iteration-21-pdar-021-vortex-packaging-fix-test2.md`.
+
+## Дополнительное обновление (2026-12-24, итерация 22: уникальный combo-маркер `PDAReadyComboMarker.pak`, test3)
+
+- **Основание:** владелец увидел в Vortex безобидный конфликт одного файла
+  (`VortexComboMarker.pak`) между test2 и `ESR-ZoneRanking-Bridge` и попросил
+  дать маркеру уникальное имя по названию мода.
+- **Изменение:** `tools/package_native_vortex.py` теперь добавляет
+  `Stalker2/Binaries/Win64/PDAReadyComboMarker.pak` (0 Б) — уникальный маркер,
+  не пересекающийся с ESR Bridge; общий `VortexComboMarker.pak` в test3
+  отсутствует; условия combo-установщика Vortex выполнены, runtime-файлы
+  `3aca70d` не менялись.
+- **Публикация:** новый prerelease `v1.2-alpha1-test3-3aca70d` (tag `2c046f37…`
+  → commit `88cc696`, CI 51593017312 success; release id `496143394`,
+  `prerelease=true`, «TEST CANDIDATE 3 … NOT FINAL RELEASE», заменяет test1 и
+  test2): UE4SS ZIP 35 137 Б `bd6e2d9f…`, ASI ZIP 32 299 Б `4527d62e…`,
+  Source ZIP 441 214 Б `334331cd…`, SHA256SUMS 400 Б `361c419c…`, notices
+  `eb552c81…`; все 5 публичных URL проверены без авторизации (HTTP 200,
+  размер/SHA256 совпали). Локальные/D-копии + `.url`:
+  `Downloads\PDA-Ready-1.2-Alpha1-test3-3aca70d` и
+  `D:\Mods for stalker\ESR-Mods\ExpSystemRanks\releases\PDA-Ready-1.2-Alpha1-test3-3aca70d`;
+  test1/test2 и их папки сохранены без изменений.
+- **Статус/баллы:** по логу Vortex test2 установился корректно как
+  `ue4sscombo` (`instructions=6`) и развернул `PDANativeCore.dll` в GOG; test3
+  заменяет его для устранения лишнего конфликта. `PDAR-021` остаётся
+  FIXED-PACKAGING/не CLOSED до проверки владельцем в GOG; **79/100 (79%)** без
+  изменений (2 B7 приостановлены, B7 1/5), стадия 3/7 (завершены 2/7);
+  стабильный релиз/Nexus не публиковались. Подробности —
+  `quality/results/2026-12-24-iteration-22-unique-combo-marker-test3.md`.

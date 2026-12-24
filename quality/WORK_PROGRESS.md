@@ -5,17 +5,19 @@
 `BLOCKED`/`NOT RUN`/`SKIPPED` не засчитываются как `PASS`. Зелёный повтор без
 нового результата не повышает процент.
 
-**Дата:** 2026-12-24 (итерация 21)
+**Дата:** 2026-12-24 (итерация 22)
 **Репозиторий:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization
 **Ветки:** `main` — базовая фиксация/отчётность (`b12c729`); `dev/1.2` — рабочая
 ветка, актуальный проверенный dev-runtime-код
 **`3aca70ddd99ad750b351f345b2ef7dad11cdd492`** (включает `de3b6ba`, `17a37bf`,
 `5f875f3`, исправления D04 `a626406`, `2bf5cd2`, `173ef9f`, `3aca70d`),
 протокол очереди агентов `9e1d5ca`, затем отчётные docs-коммиты.
-**Опубликованный исправленный тестовый prerelease:** `v1.2-alpha1-test2-3aca70d`
-(annotated tag → `13cfc63`; **test candidate, not final release**; GitHub
-prerelease id `496108852`). Первый prerelease `v1.2-alpha1-test-3aca70d`
-сохранён, но заменён из-за PDAR-021 (Vortex не разворачивал `PDANativeCore.dll`).
+**Опубликованный исправленный тестовый prerelease:** `v1.2-alpha1-test3-3aca70d`
+(annotated tag → `88cc696`; **test candidate, not final release**; GitHub
+prerelease id `496143394`; уникальный combo-маркер `PDAReadyComboMarker.pak`
+0 Б). Предыдущие `v1.2-alpha1-test-3aca70d` (scripts-установщик терял ядро) и
+`v1.2-alpha1-test2-3aca70d` (общий маркер конфликтовал с ESR Bridge) сохранены
+как история и заменены test3.
 **Проверенные SHA и CI:**
 - `ef1072aea8b98d5cf3db976357a9e03ab60e5d64` — baseline 1.1, CI run 51112413207 success.
 - `7648ddbe76c3a8d25db1ed022128326f631c3f78` — отчётные поля, CI run 51113050399 success.
@@ -105,14 +107,15 @@ prerelease id `496108852`). Первый prerelease `v1.2-alpha1-test-3aca70d`
 **Текущий взвешенный прогресс:** **79% (79/100 баллов)**
 **Стадия:** 3/7; полностью завершены 2/7. `PDAR-018/019/020` и `PDAR-001`
 закрыты по решению/waiver владельца, B6 20/20. **PDAR-021** (Vortex-упаковка
-test1 не разворачивала `PDANativeCore.dll`): исправлена упаковка, опубликован
-и проверен по публичным URL `v1.2-alpha1-test2-3aca70d`, но 2 балла B7 за
-упаковку/prerelease временно приостановлены до подтверждения владельцем в GOG;
-B7 1/5. Незакрытые веса — B3 15/20, B4 10/20, B5 13/15, B7 1/5; остаётся
-повторная GOG-проверка владельца (удалить test1, установить test2) и его
-вердикт, финальные ворота и явное одобрение стабильного релиза/Nexus.
-Стабильный релиз и Nexus не публиковались; опубликованы только тестовые
-prerelease (действующий — test2).
+test1 не разворачивала `PDANativeCore.dll`): исправлена упаковка; test3
+`v1.2-alpha1-test3-3aca70d` с уникальным combo-маркером
+`PDAReadyComboMarker.pak` (без конфликта с ESR-ZoneRanking-Bridge) опубликован
+и проверен по публичным URL, но 2 балла B7 за упаковку/prerelease временно
+приостановлены до подтверждения владельцем в GOG; B7 1/5. Незакрытые веса —
+B3 15/20, B4 10/20, B5 13/15, B7 1/5; остаётся повторная GOG-проверка
+владельца (удалить test1/test2, установить test3) и его вердикт, финальные
+ворота и явное одобрение стабильного релиза/Nexus. Стабильный релиз и Nexus не
+публиковались; опубликованы только тестовые prerelease (действующий — test3).
 **Рекомендуемый уровень размышлений:** high
 
 ## Фиксированные блоки и веса (цель — допуск кандидата 1.2 к боевому тесту и релизу)
@@ -1229,3 +1232,39 @@ prerelease (действующий — test2).
   `quality/DEFECT_REGISTER.md` PDAR-021, Issue #4,
   `quality/results/2026-12-24-iteration-21-pdar-021-vortex-packaging-fix-test2.md`,
   GitHub Release `v1.2-alpha1-test2-3aca70d`.
+
+### 2026-12-24 — Итерация 22: уникальный combo-маркер `PDAReadyComboMarker.pak` (test3), без конфликта с ESR Bridge
+
+- **ID задачи:** `PDA-WI-009` (B7; без изменения баллов — 79/100, 2 балла B7
+  остаются приостановленными до подтверждения владельцем); runtime `3aca70d`
+  не менялся.
+- **Основание:** владелец увидел безобидный конфликт `VortexComboMarker.pak`
+  между test2 и ESR-ZoneRanking-Bridge и попросил уникальное имя маркера по
+  названию мода.
+- **Изменение:** `tools/package_native_vortex.py` теперь добавляет пустой
+  уникальный `Stalker2/Binaries/Win64/PDAReadyComboMarker.pak` (0 Б); общий
+  `VortexComboMarker.pak` в test3 отсутствует; условия combo-установщика
+  выполнены; runtime-файлы/хэши `3aca70d` не менялись.
+- **Публикация:** test3 `v1.2-alpha1-test3-3aca70d` (tag `2c046f37…` →
+  commit `88cc696`, CI 51593017312 success; release id `496143394`,
+  `prerelease=true`, «TEST CANDIDATE 3 … NOT FINAL RELEASE», заменяет test1 и
+  test2): ASI ZIP 32 299 Б `4527d62e…`, UE4SS ZIP 35 137 Б `bd6e2d9f…`,
+  Source ZIP 441 214 Б `334331cd…`, SHA256SUMS 400 Б `361c419c…`, notices
+  `eb552c81…`; все 5 публичных URL проверены без авторизации (HTTP 200/
+  размер/SHA256). Локальные/D-копии + `.url`:
+  `Downloads\PDA-Ready-1.2-Alpha1-test3-3aca70d` и
+  `D:\Mods for stalker\ESR-Mods\ExpSystemRanks\releases\PDA-Ready-1.2-Alpha1-test3-3aca70d`;
+  test1/test2 и их папки сохранены.
+- **Наблюдение по Vortex:** test2 ранее установился правильно как
+  `stalker2heartofchornobyl-ue4sscombo` (`instructions=6`) и развернул
+  `PDANativeCore.dll` в GOG; test3 заменяет его ради устранения лишнего
+  конфликта правила.
+- **Статус/баллы:** 79/100 (79%) без изменений; B7 1/5; стадия 3/7,
+  завершены 2/7; `PDAR-021` не CLOSED до проверки владельцем; стабильный
+  релиз/Nexus не публиковались. Остаётся: удалить/отключить test1/test2,
+  установить test3 (UE4SS/ASI), GOG-тест 10–15 минут и проверка
+  `PDA_DISCOVERY_BEGIN` → `PDA_DISCOVERY_OK` → `PDA_READY`/`PDA_PREWARM_OK`.
+- **Доказательства:** `quality/TEST_MATRIX.md` OFF-030,
+  `quality/DEFECT_REGISTER.md` PDAR-021, Issue #4,
+  `quality/results/2026-12-24-iteration-22-unique-combo-marker-test3.md`,
+  GitHub Release `v1.2-alpha1-test3-3aca70d`.

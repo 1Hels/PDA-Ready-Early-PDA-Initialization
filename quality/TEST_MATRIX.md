@@ -41,6 +41,8 @@
 
 | OFF-029 | PDAR-021 fix: Vortex combo-упаковка (`tools/package_native_vortex.py`, пустой `VortexComboMarker.pak` 0 Б + directory entries), новый prerelease `v1.2-alpha1-test2-3aca70d` и проверка публичных URL | 2026-12-24; tool `package_native_vortex.py`; tag `v1.2-alpha1-test2-3aca70d` → `13cfc63` (CI 51588188659 success); release id `496108852` | **HOST-PASS (packaging/public URLs); GAME-проверка test2 ожидается** | Условия combo-установщика Vortex выполнены для обоих ZIP (ASI/UE4SS: `.lua`/`Binaries` + `.pak` + `Stalker2`); runtime-файлы не менялись (`3aca70d`, core 60 928 Б `790a64ab…`); `PDA-Ready-1.2-Alpha1-UE4SS-test2.zip` 35 133 Б `9f18f26f…`, `ASI-test2.zip` 32 295 Б `33d1f4ae…`, Source 430 475 Б `3e7efaa2…`, SHA256SUMS 400 Б `d6d79072…`, notices `eb552c81…`; все 5 публичных URL без авторизации HTTP 200/размер/SHA256 совпали; локальные копии/`.url` в Downloads и D storage; test1 сохранён; PDAR-021 и Issue #4 открыты до подтверждения владельцем (удалить старый test1, установить test2, проверить `PDA_READY`/`PDA_PREWARM_OK`) |
 
+| OFF-030 | Уникальный combo-маркер `PDAReadyComboMarker.pak` (test3) и проверка публичных URL | 2026-12-24; `tools/package_native_vortex.py`; tag `v1.2-alpha1-test3-3aca70d` → `88cc696` (CI 51593017312 success); release id `496143394` | **HOST-PASS (packaging/public URLs); GAME-проверка test3 ожидается** | В test3 оба runtime-ZIP содержат только уникальный маркер `Stalker2/Binaries/Win64/PDAReadyComboMarker.pak` (0 Б), общий `VortexComboMarker.pak` отсутствует (пересечения с ESR-ZoneRanking-Bridge нет); условия combo-установщика выполнены; runtime-файлы `3aca70d` без изменений; `PDA-Ready-1.2-Alpha1-UE4SS-test3.zip` 35 137 Б `bd6e2d9f…`, `ASI-test3.zip` 32 299 Б `4527d62e…`, Source 441 214 Б `334331cd…`, SHA256SUMS `361c419c…`, notices `eb552c81…`; все 5 публичных URL без авторизации HTTP 200/размер/SHA256 совпали; локальные/D-копии test3; test1/test2 сохранены; PDAR-021/Issue #4 открыты до подтверждения владельцем |
+
 ## 2. Снимок окружения (2026-12-22, read-only)
 
 | Компонент | Наблюдение |
@@ -183,6 +185,19 @@ Lua/AOB/`ACCESS_VIOLATION`, окружение восстановлено). Пр
 
 ## 4. Журнал обновлений матрицы
 
+- 2026-12-24 (итерация 22): по запросу владельца combo-маркер переименован в
+  уникальный `PDAReadyComboMarker.pak` (0 Б), чтобы не было конфликта правила
+  Vortex с `ESR-ZoneRanking-Bridge` (`VortexComboMarker.pak`); опубликован
+  test3 `v1.2-alpha1-test3-3aca70d` (release id `496143394`, tag→`88cc696`,
+  `prerelease=true`, test candidate not final release): ASI 32 299 Б
+  `4527d62e…`, UE4SS 35 137 Б `bd6e2d9f…`, Source 441 214 Б `334331cd…`;
+  OFF-030 — упаковка/публичные URL HOST-PASS (HTTP 200/размер/SHA256),
+  локальные/D-копии + `.url`; test1/test2 сохранены. По логу Vortex test2
+  установился как `ue4sscombo` (`instructions=6`) и развернул ядро в GOG;
+  test3 заменяет его ради устранения лишнего конфликта; PDAR-021 остаётся
+  не CLOSED до проверки владельцем; баллы без изменений 79/100 (B7 1/5,
+  2 балла приостановлены). Отчёт:
+  `quality/results/2026-12-24-iteration-22-unique-combo-marker-test3.md`.
 - 2026-12-24 (итерация 21): **PDAR-021** — 3 GOG-теста владельца на
   prerelease `v1.2-alpha1-test-3aca70d` (UE4SS, Vortex) провалены из-за
   упаковки: Vortex выбрал `stalker2heartofchornobyl-scripts` и не развернул
