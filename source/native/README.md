@@ -210,6 +210,16 @@ target. После разрешения ядро проверяет layout GUObj
 
 ## Сборка и проверки
 
+**Vortex-упаковка:** для установки через Vortex оба runtime-ZIP должны
+содержать пустой combo-маркер `Stalker2/Binaries/Win64/VortexComboMarker.pak`
+и явные directory entries: тогда установщик Vortex выбирает
+`stalker2heartofchornobyl-ue4sscombo` (targetPath = корень игры) и сохраняет
+все файлы `Stalker2/...`. Без `.pak`-маркера Vortex выбирает
+`stalker2heartofchornobyl-scripts`, копирует только `Scripts` и теряет
+`PDANativeCore.dll` (PDAR-021). Упаковка выполняется
+`python tools/package_native_vortex.py --asi-stage ... --ue4ss-stage ... --out-dir ...`
+(маркер 0 байт, игрой не используется; runtime-файлы/хэши не меняются).
+
 ```bash
 bash source/native/tests/run_host_tests.sh   # 89 host-проверок
 bash source/native/build.sh            # выход: dist/native/{win64,stage-asi,stage-ue4ss}
@@ -252,15 +262,18 @@ Lua-мост `PDA_LuaShadowTest3/5`/`PDA_LuaShadowAbort`, импорт
   REPRO 1.1 не воспроизводились — остаточный риск). GOG hidden G-108a/b
   PASS, G-108c owner-approved early-stop soak PASS (4496,1 с от ready;
   полные 7200 с не выдержаны). Полная 16-матрица/производительность/Steam
-  ASI на `3aca70d` отдельно не измерялись (owner waiver). Подготовлена и
-  опубликована предрелизная тестовая сборка 1.2 Alpha 1 для Vortex —
-  GitHub prerelease `v1.2-alpha1-test-3aca70d` (test candidate, not final
-  release; ASI/UE4SS runtime ZIP, Source ZIP, SHA256SUMS, notices; все 5
-  публичных URL проверены без авторизации — HTTP 200, размер/SHA256
-  совпали; локальные копии/`.url` в Downloads и D storage). Прогресс
-  **81/100 (81%)**, стадия 3/7 (завершены 2/7), B7 3/5; стабильный
-  релиз/Nexus не выпускались; ожидается GOG-проверка владельца 10–15 минут
-  и вердикт. Доказательства — `quality/`.
+  ASI на `3aca70d` отдельно не измерялись (owner waiver). Первый тестовый
+  prerelease `v1.2-alpha1-test-3aca70d` заменён исправленным
+  `v1.2-alpha1-test2-3aca70d` (test candidate, not final release):
+  https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha1-test2-3aca70d
+  — в runtime ZIP добавлен пустой `Stalker2/Binaries/Win64/VortexComboMarker.pak`
+  для combo-установщика Vortex; PDAR-021 (первый ZIP устанавливался как
+  scripts и терял `PDANativeCore.dll`) исправлен в упаковке, требуется
+  подтверждение владельцем в GOG. Прогресс **79/100 (79%)**, стадия 3/7
+  (завершены 2/7), B7 1/5 (2 балла B7 за упаковку/prerelease приостановлены
+  до подтверждения исправленной установки); стабильный релиз/Nexus не
+  выпускались; ожидается повторная GOG-проверка владельца 10–15 минут и
+  вердикт. Доказательства — `quality/`.
 - **Сделано:** исходники, сборка в CI (clang/lld), 89 host-проверок,
   65 Lua-проверок (включая отказ на неканонических/traversal-путях
   bootstrap), верификация артефактов, обе редакции (ASI/UE4SS) с общим ядром;

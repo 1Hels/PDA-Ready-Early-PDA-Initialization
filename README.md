@@ -50,7 +50,7 @@
   `PDAShadowTest5` / `PDAShadowAbort` в UE4SS-редакции.
 - **Проверено на внутреннем кандидате (dev-SHA `3aca70d`; отдельные
   доказательства на `2bf5cd2`):**
-  - **Доступен тестовый prerelease для Vortex:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha1-test-3aca70d (test candidate, **не** финальный релиз; ассеты ASI/UE4SS ZIP, Source ZIP, `SHA256SUMS.txt`, `THIRD_PARTY_NOTICES.md`; публичные URL проверены без авторизации — HTTP 200, размеры/SHA256 совпали).
+  - **Доступен исправленный тестовый prerelease для Vortex:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha1-test2-3aca70d (test candidate, **не** финальный релиз). Он заменяет первый prerelease `v1.2-alpha1-test-3aca70d`: в нём UE4SS-ZIP не содержал combo-маркер и Vortex устанавливал только `Scripts`, не разворачивая `PDANativeCore.dll` (PDAR-021). В исправленных ZIP добавлен пустой `Stalker2/Binaries/Win64/VortexComboMarker.pak`, чтобы Vortex использовал combo-установщик и сохранял все файлы; runtime-бинарники те же (`3aca70d`).
   - GOG 2.1.0, скрытый рабочий стол (`2bf5cd2`): полная матрица **16/16**
     комбинаций (`ASI`/`UE4SS` × `AutoShadow=0/1` × `ShadowSeconds=3/5` ×
     `Diagnostics=0/1`), окружения восстановлены;
@@ -84,11 +84,13 @@
     101-модовый профиль не выполнены;
   - ограниченные waiver по остаточным P3 и решения владельца для внутреннего
     Alpha 1.2 не закрывают требования стабильного релиза;
-  - стабильный релиз и публикация в Nexus не выполнялись; опубликован только
-    тестовый GitHub prerelease `v1.2-alpha1-test-3aca70d` (test candidate,
-    not final release); прогресс 81/100 (81%), стадия 3/7, полностью
-    завершены 2/7, B7 3/5; ожидается GOG-проверка владельца 10–15 минут и
-    вердикт.
+  - стабильный релиз и публикация в Nexus не выполнялись; первый тестовый
+    GitHub prerelease `v1.2-alpha1-test-3aca70d` заменён исправленным
+    `v1.2-alpha1-test2-3aca70d` из-за упаковки Vortex (PDAR-021, test
+    candidate, not final release); прогресс 79/100 (79%), стадия 3/7,
+    полностью завершены 2/7, B7 1/5 (2 балла B7 за упаковку/prerelease
+    приостановлены до подтверждения исправленной установки владельцем);
+    ожидается повторная GOG-проверка владельца 10–15 минут и вердикт.
 - Подробные отчёты, SHA256 артефактов и статусы ворот — `quality/ACCEPTANCE.md`,
   `quality/TEST_MATRIX.md`, `quality/WORK_PROGRESS.md`, `quality/WORK_ITEMS.md`,
   `quality/DEFECT_REGISTER.md` и `quality/results/`.
@@ -220,7 +222,7 @@ first open, reducing cold PDA page-load lag.
   edition.
 - **Verified on the internal candidate (dev SHA `3aca70d`; separate evidence
   on `2bf5cd2`):**
-  - **Test-candidate prerelease for Vortex:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha1-test-3aca70d (test candidate, **not** a final release; assets: ASI/UE4SS runtime ZIPs, Source ZIP, `SHA256SUMS.txt`, `THIRD_PARTY_NOTICES.md`; public URLs verified unauthenticated — HTTP 200, sizes/SHA256 match).
+  - **Corrected test-candidate prerelease for Vortex:** https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha1-test2-3aca70d (test candidate, **not** a final release). It replaces the first prerelease `v1.2-alpha1-test-3aca70d`, whose UE4SS ZIP was misdetected by Vortex as a scripts-only mod and did not deploy `PDANativeCore.dll` (PDAR-021). The corrected ZIPs include an empty `Stalker2/Binaries/Win64/VortexComboMarker.pak` so Vortex uses its combo installer and preserves all files; runtime binaries are unchanged (`3aca70d`).
   - GOG 2.1.0 hidden desktop (`2bf5cd2`): full **16/16** configuration matrix
     (`ASI`/`UE4SS` × `AutoShadow=0/1` × `ShadowSeconds=3/5` ×
     `Diagnostics=0/1`), environment restored after every run;
@@ -253,10 +255,13 @@ first open, reducing cold PDA page-load lag.
     profile were not completed;
   - the limited P3 waivers and owner decisions for internal Alpha 1.2 do not
     satisfy stable-release requirements;
-  - no stable release or Nexus publication has been made; only the test-candidate
-    GitHub prerelease `v1.2-alpha1-test-3aca70d` is published (not a final
-    release); progress is 81/100 (81%), stage 3/7 (2/7 fully complete), B7 3/5;
-    the owner's 10–15 minute GOG test and verdict are awaited.
+  - no stable release or Nexus publication has been made; the first test
+    prerelease `v1.2-alpha1-test-3aca70d` was superseded by the corrected
+    `v1.2-alpha1-test2-3aca70d` due to Vortex packaging (PDAR-021, test
+    candidate, not a final release); progress is 79/100 (79%), stage 3/7
+    (2/7 fully complete), B7 1/5 (2 B7 packaging/prerelease points held
+    pending owner confirmation of the corrected install); the owner's
+    repeated 10–15 minute GOG test and verdict are awaited.
 - Detailed reports, artifact SHA256 and gate statuses: `quality/ACCEPTANCE.md`,
   `quality/TEST_MATRIX.md`, `quality/WORK_PROGRESS.md`, `quality/WORK_ITEMS.md`,
   `quality/DEFECT_REGISTER.md`, `quality/results/`.

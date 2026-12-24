@@ -45,17 +45,20 @@
 - Требование: актуальный UE4SS (UE4SS-редакция) или Ultimate ASI Loader x64
   (ASI-редакция); версия игры — поддерживаемая динамическим discovery.
 
-### Статус внутреннего кандидата (2026-12-24, итерация 20)
+### Статус внутреннего кандидата (2026-12-24, итерация 21)
 
 - **Не стабильный релиз:** 1.2 Alpha 1 — внутренний/тестовый кандидат;
-  стабильный релиз и публикация в Nexus не выполнялись. По поручению
-  владельца опубликован **тестовый GitHub prerelease**
-  `v1.2-alpha1-test-3aca70d` (test candidate, not final release):
-  https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha1-test-3aca70d
-  (ASI/UE4SS runtime ZIP, Source ZIP, SHA256SUMS, THIRD_PARTY_NOTICES; все
-  публичные URL проверены без авторизации HTTP 200/размер/SHA256). Прогресс
-  81/100 (81%), стадия 3/7, завершены 2/7; B7 3/5; ожидается GOG-проверка
-  владельца 10–15 минут и вердикт.
+  стабильный релиз и публикация в Nexus не выполнялись. Первый тестовый
+  prerelease `v1.2-alpha1-test-3aca70d` заменён исправленным
+  **`v1.2-alpha1-test2-3aca70d`** (test candidate, not final release):
+  https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha1-test2-3aca70d
+  — в UE4SS/ASI ZIP добавлен пустой `VortexComboMarker.pak` для корректного
+  combo-развёртывания Vortex (PDAR-021: в первом ZIP Vortex выбирал
+  scripts-установщик и не разворачивал `PDANativeCore.dll`). Прогресс
+  79/100 (79%), стадия 3/7, завершены 2/7; B7 1/5 (2 балла B7 за
+  упаковку/prerelease приостановлены до подтверждения исправленной установки
+  владельцем); ожидается повторная GOG-проверка владельца 10–15 минут и
+  вердикт.
 - **Проверено:** GOG 2.1.0 hidden-desktop — полная матрица 16/16 на `2bf5cd2`;
   полный локальный 13-модовый профиль: 2ч+ soak на `2bf5cd2` (7200,2 с) и
   owner-approved early-stop soak на `3aca70d` (4496,1 с от ready без
