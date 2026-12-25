@@ -1478,3 +1478,23 @@ B3 15/20, B4 10/20, B5 13/15, B7 1/5; остаётся повторная GOG-п
   условиями; целевые сценарии/Steam/soak/perf/видимый A/B NOT RUN/BLOCKED;
   баллы 81/100 без изменений. Отчёт:
   `quality/results/2026-12-25-iteration-26-alpha3-hidden-checks.md`.
+## Дополнение итерации 27 (2026-12-25): тестовый prerelease Alpha 3 test1 (`643ab12`), баллы без изменений (81/100)
+
+- Опубликован тестовый GitHub prerelease **`v1.2-alpha3-test1-643ab12`**
+  (test candidate, not final release; release id `497177399`, prerelease=true,
+  draft=false, annotated tag → `09337217cd3da1d4c246d7689d9f6f4924cc03eb`;
+  runtime `643ab12`; CI push `51761658761` success на `0933721`). Заменяет для
+  тестирования Alpha 2 test1 `cc53fc7`; старые релизы/копии не изменялись.
+- Ассеты (все 5 публичных URL проверены без авторизации: HTTP 200/размер/
+  SHA256): ASI ZIP 33 388 Б `335c80ed…`, UE4SS ZIP 36 226 Б `d731355c…`,
+  Source ZIP 567 839 Б `e4e59d9d…` (101 запись, notices), SHA256SUMS 399 Б
+  `015a3f9b…`, notices 1 687 Б `eb552c81…`; runtime-корень только `Stalker2/`,
+  пустой combo-маркер `PDAReadyComboMarker.pak` 0 Б, core 63 488 Б
+  `57eb3501…bec1ab` одинаков; локальные/D-копии 12 файлов + `.url`.
+- **Статусы дефектов и баллы не менялись:** PDAR-031/033 CLOSED;
+  PDAR-027/028/029/032 не CLOSED; PDAR-030 OPEN; PDAR-024/025 OPEN/BLOCKED;
+  PDAR-022/023/026 не CLOSED; **81/100 (81%)**, B7 3/5, стадия 3/7 (2/7).
+- Остаются: видимый тест владельца GOG/Steam и видимый A/B PDAR-030 (DeskDive
+  paused/host conflict), целевые игровые сценарии Alpha 3, Steam/внешние
+  ворота, soak/perf; stable/Nexus не одобрены. Отчёт:
+  `quality/results/2026-12-25-iteration-27-alpha3-test1-prerelease.md`.

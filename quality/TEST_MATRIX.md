@@ -52,6 +52,8 @@
 | OFF-038 | D04 Alpha 3 addendum (повторная read-only проверка N-01/N-02) и устранение N-03 | 2026-12-25; ревизор Qwen4 Max; runtime `643ab12`; инструментальный коммит `64b5c01`; fix N-03 `82a2027`; CI push `51684649073` success; dispatch `51684704207` success | **PASS WITH CONDITIONS (addendum); N-01/N-02 FIXED; N-03 зарегистрирован → PDAR-033 → FIXED-SOURCE docs** | Отчёты: `quality/results/2026-12-25-D04-ai-security-review-alpha3-643ab12.md` (PASS WITH CONDITIONS) и `...-addendum.md`; ревизор подтвердил N-01 (верификатор: пустой маркер PASS, без маркера PASS, непустой FAIL exit 1; CI порядок Build→Marker→Verify→Upload success) и N-02 (уточнение PDAR-027); новых P0/P1/P2 нет; N-03 (незакоммиченные статусы) исправлен коммитом/пушем `82a2027` (remote HEAD, worktree чист); **владелец принял D04 Alpha 3 + addendum 2026-12-25 для внутреннего тестирования с условиями, PDAR-031/033 CLOSED**. Runtime `643ab12` и его артефакты не изменялись; **владелец принял D04 Alpha 3 + addendum 2026-12-25 для внутреннего тестирования с условиями; PDAR-031/033 CLOSED**; PDAR-027/028/029/032, целевые игры Alpha 3, PDAR-030 и stable/Nexus остаются открытыми | Принятие отчёта/addendum владельцем выполнено; PDAR-027/028/029/032 не CLOSED до критериев/подтверждения; целевые игры/ворота stable/Nexus — NOT DONE |
 | OFF-037 | Независимая D04-дельта-ревизия Alpha 3 (`cc53fc7..643ab12`, read-only, Qwen4 Max) | 2026-12-25; отчёт `quality/results/2026-12-25-D04-ai-security-review-alpha3-643ab12.md`; runtime `643ab12`; docs `df314f2` | **PASS WITH CONDITIONS** (новых P0/P1/P2 нет; N-01/N-02 P3) | PDAR-027/028/029 подтверждены построчным анализом/PE-ZIP проверками 34/34/API; N-01 (верификатор не принимал combo-маркер в CI-стадиях) → PDAR-031; N-02 (трассируемость PDAR-027) → PDAR-032; независимость раскрыта (та же модель проверяла свои прежние находки); условия: принятие владельцем, целевые игры на `643ab12`, стабильный релиз/Nexus не одобрены | Принятие отчёта владельцем; исправление N-01/N-02; игры/ворота stable |
 
+| OFF-039 | Тестовый prerelease 1.2 Alpha 3 test1 (`643ab12`): Vortex ZIP ASI/UE4SS, Source ZIP, SHA256SUMS, notices; проверка публичных URL и локальных/D-копий | 2026-12-25; annotated tag `v1.2-alpha3-test1-643ab12` → `09337217cd3da1d4c246d7689d9f6f4924cc03eb` (CI push 51761658761 success); release id `497177399`, prerelease=true, draft=false; все 5 URL без авторизации HTTP 200/размер/SHA256 | **HOST-PASS (packaging/public URLs); GAME-видимый тест владельца ожидается** | ASI ZIP 33 388 Б `335c80edb1c2b4d30e542943bb46bbc9c1e4b8007bebcf0f498ef332f160db61`, UE4SS ZIP 36 226 Б `d731355cb2a4e05d412e30a2e4b519d15ef732f287c7b9ec93b481d07b0bfe29`, Source 567 839 Б `e4e59d9d405ecaae7d900e9a0721fa9637e9a4a788b58e282403701c46b1ebbc`, SHA256SUMS 399 Б `015a3f9b06610846d25de91987a7c900486abb6565a468efec61c46e2860bf7d`, notices 1 687 Б `eb552c810b43bb8c890cf626f8b4dcb1eeb397ad04a72f27db69cf02f0688a15`; asset ids `939850043` (ASI), `939850089` (UE4SS), `939850194` (Source), `939850331` (SHA256SUMS), `939850404` (Notices); runtime-корень только `Stalker2/`, уникальный пустой `PDAReadyComboMarker.pak` 0 Б, core 63 488 Б `57eb350171457a92a931c8214559f173c06c7b50f4db3416e7ce01e760bec1ab` одинаков в ASI/UE4SS, `PDAReadyASI.asi`/`PDABootstrap.dll`/`main.lua`/config; Source 101 запись, 0 запрещённых артефактов; старые test1/test2/test3/Alpha2 test1 не изменялись; локальные/D-копии 12 файлов + `.url`; релиз — test candidate, не stable/Nexus; PDAR-027/028/029/032, PDAR-030, PDAR-024/025 остаются условиями/открытыми; баллы 81/100 без изменений | Видимый игровой тест владельца GOG/Steam, целевые сценарии Alpha 3, остальные условия до stable; финальные ворота/Nexus не одобрены |
+
 ## 2. Снимок окружения (2026-12-22, read-only)
 
 | Компонент | Наблюдение |
@@ -213,6 +215,16 @@ Lua/AOB/`ACCESS_VIOLATION`, окружение восстановлено). Пр
 > воспроизведения.
 
 ## 4. Журнал обновлений матрицы
+
+- 2026-12-25: **OFF-039** — опубликован тестовый prerelease Alpha 3 test1
+  `v1.2-alpha3-test1-643ab12` (annotated tag → `0933721`, CI push 51761658761
+  success; release id 497177399, prerelease=true, draft=false, test candidate
+  not final release): ASI ZIP 33 388 Б `335c80ed…`, UE4SS ZIP 36 226 Б
+  `d731355c…`, Source 567 839 Б `e4e59d9d…`, SHA256SUMS 399 Б `015a3f9b…`,
+  notices 1 687 Б `eb552c81…`; все 5 публичных URL проверены без авторизации
+  (HTTP 200/размер/SHA256), runtime-корень `Stalker2/`, пустой combo-маркер,
+  core `57eb3501…`; локальные/D-копии 12 файлов + `.url`; старые релизы не
+  изменялись; PDAR-статусы и баллы 81/100 без изменений.
 
 - 2026-12-25: **G-206c/G-206d** — попытки целевого `PDA_SHADOW_SKIP real_open`
   на Alpha 3 (`643ab12`, hidden GOG ~100 модов, D1, P каждые 2 с с

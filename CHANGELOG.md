@@ -1,6 +1,6 @@
 # История изменений / Changelog
 
-## 1.2 Alpha 3 (dev, НЕ опубликован) — 2026-12-25
+## 1.2 Alpha 3 (тестовый prerelease `v1.2-alpha3-test1-643ab12`, НЕ финальный релиз; runtime `643ab12`) — 2026-12-25
 
 - **PDAR-027 (R-07 D04):** удалён `scan.pda_any_seen`; авто-пропуск в
   `SH_IDLE` выполняется только по реальному открытому КПК в `OpenViews`
@@ -25,8 +25,8 @@
   оба после извлечения: `Stalker2/`, пустой combo-маркер 0 Б, core 63 488 Б
   `57eb350171457a92a931c8214559f173c06c7b50f4db3416e7ce01e760bec1ab`.
   PDAR-027/028/029 — FIXED-SOURCE+HOST-PASS/CI, не CLOSED (нужна независимая
-  D04-дельта-ревизия/принятие и целевые игровые сценарии); новый prerelease
-  не публиковался. **PDAR-030** остаётся OPEN: hidden A/B 1.1 vs Alpha 2
+  D04-дельта-ревизия/принятие и целевые игровые сценарии); на момент dev-коммита
+  prerelease не публиковался (опубликован позднее, см. ниже). **PDAR-030** остаётся OPEN: hidden A/B 1.1 vs Alpha 2
   (G-204a/a2: 1.1 prewarm 25,1–27,0 с, shadow `SHADOW_DEFER_HUD_NOT_READY`)
   не показал преимущества 1.1; видимая попытка G-204v заблокирована DeskDive
   host conflict/paused (не продукт). **D04 Alpha 3** (`cc53fc7..643ab12`,
@@ -48,8 +48,15 @@
   prewarm 172 мс, shadow closed 3047 мс, 1 tick reject пережит, 0 ошибок) и
   **G-206b PASS UE4SS D0+20 с idle** (`cycle_done_idle` 113,5 с, D0,
   `PDA_DIAG`=0/`PDA_PERF`=0, `PDA_CONTEXT_LOST`=0, 0 ошибок); runtime/сейвы
-  восстановлены. Баллы: 81/100 без изменений; целевые сценарии/видимый A/B/
-  Steam/ASI/soak — NOT RUN.
+  восстановлены. **Тестовый prerelease `v1.2-alpha3-test1-643ab12`** (test
+  candidate, not final release; release id `497177399`, annotated tag →
+  `0933721`; CI push `51761658761` success): ASI ZIP 33 388 Б `335c80ed…`,
+  UE4SS ZIP 36 226 Б `d731355c…`, Source ZIP 567 839 Б `e4e59d9d…` (101
+  запись), SHA256SUMS 399 Б `015a3f9b…`, notices 1 687 Б `eb552c81…`; все 5
+  публичных URL без авторизации HTTP 200/размер/SHA256; локальные/D-копии
+  12 файлов + `.url`; старые релизы не изменялись. Баллы: 81/100 без
+  изменений; статусы дефектов не менялись; целевые сценарии/видимый A/B/
+  Steam/ASI/soak — NOT RUN; stable/Nexus не одобрены.
 
 ## 1.2 Alpha 2 (dev, НЕ опубликован как релиз) — 2026-12-24
 

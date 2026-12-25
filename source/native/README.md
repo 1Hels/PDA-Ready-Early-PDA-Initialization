@@ -151,10 +151,13 @@ target. После разрешения ядро проверяет layout GUObj
 - **Статус:** dev-коммит `643ab12` (`1.2 Alpha 3`), CI push `51683141653`
   success (108 host, 71 Lua, `NATIVE BUILD VERIFY: PASS`), dispatch
   `51683248984` success; stage-артефакты и combo-маркер проверены. PDAR-027/
-  028/029 — FIXED-SOURCE+HOST-PASS/CI, **не CLOSED** до независимой
-  D04-дельта-ревизии/принятия и целевых игровых сценариев; новый prerelease
-  не публиковался. Подробности —
-  `quality/results/2026-12-25-iteration-25-alpha3-dev-p3-fixes.md`.
+  028/029 — FIXED-SOURCE+HOST-PASS/CI, **не CLOSED** до принятия и целевых
+  игровых сценариев. **Опубликован тестовый prerelease
+  `v1.2-alpha3-test1-643ab12`** (test candidate, not final release; release id
+  `497177399`, tag → `0933721`, CI push `51761658761` success; все 5 публичных
+  URL проверены, локальные/D-копии созданы). Подробности —
+  `quality/results/2026-12-25-iteration-25-alpha3-dev-p3-fixes.md`,
+  `quality/results/2026-12-25-iteration-27-alpha3-test1-prerelease.md`.
 
 ### 1.2 Alpha 2: idle-скан, паритет `shadowSeenRealOpen`, темп worker (PDAR-022/023)
 
@@ -348,7 +351,12 @@ guard-рутины `__security_check_cookie` и прямых `call` к ней в
   **Владелец принял D04 Alpha 3 + addendum 2026-12-25** для внутреннего
   тестирования с условиями (раскрытое ограничение независимости принято);
   **PDAR-031/033 CLOSED**, PDAR-027/028/029/032 остаются не CLOSED до
-  критериев/игровых проверок; Alpha 3 не публиковался. **G-205b PASS** hidden-цикла Alpha 3 (`643ab12`, UE4SS, GOG ~100 модов, D1):
+  критериев/игровых проверок. **Опубликован тестовый prerelease
+  `v1.2-alpha3-test1-643ab12`** (test candidate, not final release; release id
+  `497177399`, annotated tag → `0933721`, CI push `51761658761` success; ASI/
+  UE4SS ZIP 33 388/36 226 Б, Source 567 839 Б, SHA256SUMS, notices; все 5
+  публичных URL проверены без авторизации, локальные/D-копии 12 файлов +
+  `.url`; старые релизы не изменялись). **G-205b PASS** hidden-цикла Alpha 3 (`643ab12`, UE4SS, GOG ~100 модов, D1):
   `cycle_done` 208,6 с, context stable 64 469 мс, prewarm 390 мс, shadow
   3 с `closed` (3734 мс), tick reject/conflict/timeout=0, 0 ошибок
   Lua/AOB/ACCESS/Crash; FMTX/FJ строили страницы в теневом окне; runtime/сейвы

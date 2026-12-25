@@ -31,7 +31,7 @@
 - **1.2 Alpha 1** — внутренний тестовый кандидат, **не публичный релиз**.
   Исходники нативного ядра и загрузчиков находятся в `source/native/`;
   отчёты и результаты проверок — в `quality/`.
-- **1.2 Alpha 3 (dev, не опубликован, 2026-12-25):** runtime
+- **1.2 Alpha 3 test1 (2026-12-25, тестовый prerelease `v1.2-alpha3-test1-643ab12`, НЕ финальный релиз):** runtime
   `643ab12b4a162cb4b02a0197a86400f172246dbe`; исправлены P3 D04 Alpha 2:
   **PDAR-027** (auto-skip только по реальному `OpenViews`, удалён
   `scan.pda_any_seen`), **PDAR-028** (раздельные per-thread кэши `OpenViews`,
@@ -41,9 +41,13 @@
   dispatch `51683248984` success (ASI stage ZIP 34 080 Б `ca6ad6ea…`, UE4SS
   36 297 Б `ebcda2c1…`; оба содержат `Stalker2/` и пустой combo-маркер;
   core 63 488 Б `57eb3501…`). PDAR-027/028/029 —
-  FIXED-SOURCE+HOST-PASS/CI, не CLOSED до независимой D04-дельта-ревизии/
-  принятия и целевых игровых сценариев. Это dev, **не опубликован**;
-  последний публичный тестовый кандидат — Alpha 2 test1 `cc53fc7`.
+  FIXED-SOURCE+HOST-PASS/CI, не CLOSED до принятия и целевых игровых
+  сценариев. **Тестовый prerelease:**
+  https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha3-test1-643ab12
+  (test candidate, not final release; release id `497177399`; ASI/UE4SS ZIP,
+  Source ZIP, SHA256SUMS, notices; все 5 публичных URL проверены, локальные/
+  D-копии созданы); заменяет для тестирования Alpha 2 test1 `cc53fc7`,
+  старые релизы не изменялись.
   **D04 Alpha 3** (`cc53fc7..643ab12`, Qwen4 Max): **PASS WITH CONDITIONS**,
   новых P0/P1/P2 нет; N-01/N-02 → PDAR-031/032 исправлены (`64b5c01`:
   верификатор принимает опциональный пустой combo-маркер, CI добавляет его
@@ -60,7 +64,7 @@
   Дополнительно Alpha 3 hidden: **G-206a PASS ASI** (`cycle_done` 109,6 с;
   prewarm 172 мс, shadow closed 3047 мс, 1 tick reject пережит, 0 ошибок),
   **G-206b PASS UE4SS D0+20s idle** (`cycle_done_idle` 113,5 с; D0, 0 ошибок,
-  `PDA_CONTEXT_LOST`=0); runtime/сейвы восстановлены; Alpha 3 не публиковался.
+  `PDA_CONTEXT_LOST`=0); runtime/сейвы восстановлены.
 - **1.2 Alpha 2 test1 (2026-12-24, тестовый prerelease, НЕ финальный релиз):**
   runtime `cc53fc7`; изменения — остановка непрерывного скана `GUObjectArray` в
   idle/`SH_CONFLICT` (PDAR-022), пропуск auto-shadow после реального открытия
@@ -80,7 +84,7 @@
   `PDA_SHADOW_SKIP real_open` prewindow, respawn/смена контроллера). Прогресс
   81/100 (81%), B7 3/5.
 
-### Dev-кандидат 1.2 Alpha 3 (не опубликован)
+### Кандидат 1.2 Alpha 3 (тестовый prerelease, не stable)
 
 - **Runtime:** `643ab12b4a162cb4b02a0197a86400f172246dbe` (маркер `1.2 Alpha 3`);
   **PDAR-027** — в `SH_IDLE` auto-skip только при реальном открытом КПК в
@@ -99,12 +103,14 @@
   оба после извлечения содержат только `Stalker2/` и пустой
   `PDAReadyComboMarker.pak` 0 Б; core 63 488 Б `57eb3501…` одинаков в ASI/
   UE4SS.
-- **Статус:** dev, не публиковался; PDAR-027/028/029 — FIXED-SOURCE+
-  HOST-PASS/CI, не CLOSED до независимой D04-дельта-ревизии/принятия и
-  целевых игровых сценариев. Открытые вопросы: PDAR-030 (видимый A/B 1.1 vs
-  Alpha 2 заблокирован DeskDive host conflict/paused; hidden A/B не показал
-  преимущества 1.1), PDAR-024/025, PDAR-022/023/026 (не CLOSED), Steam/
-  внешние ворота.
+- **Статус:** тестовый prerelease `v1.2-alpha3-test1-643ab12`
+  (test candidate, not final release; release id `497177399`; 2026-12-25;
+  ассеты и публичные URL проверены — см. `quality/TEST_MATRIX.md` OFF-039);
+  PDAR-027/028/029 — FIXED-SOURCE+HOST-PASS/CI, не CLOSED до принятия и
+  целевых игровых сценариев; PDAR-031/033 CLOSED; PDAR-032 не CLOSED.
+  Открытые вопросы: PDAR-030 (видимый A/B 1.1 vs Alpha 2 заблокирован
+  DeskDive host conflict/paused; hidden A/B не показал преимущества 1.1),
+  PDAR-024/025, PDAR-022/023/026 (не CLOSED), Steam/внешние ворота.
 
 ### Кандидат 1.2 Alpha 2 (тестовый prerelease, не stable)
 
@@ -315,7 +321,7 @@ first open, reducing cold PDA page-load lag.
 - **1.2 Alpha 1** is an internal test candidate, **not a public release**.
   Native core and loader sources are in `source/native/`; reports and test
   evidence are in `quality/`.
-- **1.2 Alpha 3 (dev, not published, 2026-12-25):** runtime
+- **1.2 Alpha 3 test1 (2026-12-25, test-candidate prerelease `v1.2-alpha3-test1-643ab12`, NOT final release):** runtime
   `643ab12b4a162cb4b02a0197a86400f172246dbe` (version marker `1.2 Alpha 3`);
   fixes P3 D04 Alpha 2: PDAR-027 (auto-skip only on real `OpenViews` via
   `worker_real_pda_open`, removed `scan.pda_any_seen`), PDAR-028 (per-thread
@@ -326,9 +332,12 @@ first open, reducing cold PDA page-load lag.
   native verify PASS); dispatch `51683248984` success (ASI stage ZIP 34,080 B
   `ca6ad6ea…`, UE4SS 36,297 B `ebcda2c1…`; both extract to `Stalker2/` with
   empty combo marker; core 63,488 B `57eb3501…`). PDAR-027/028/029 are
-  FIXED-SOURCE+HOST-PASS/CI, not CLOSED pending independent D04 delta review/
-  acceptance and targeted game scenarios. Dev candidate not published; last
-  public test candidate remains Alpha 2 test1 `cc53fc7`.
+  FIXED-SOURCE+HOST-PASS/CI, not CLOSED pending owner-accepted review and
+  targeted game scenarios. Test prerelease:
+  https://github.com/1Hels/PDA-Ready-Early-PDA-Initialization/releases/tag/v1.2-alpha3-test1-643ab12
+  (test candidate, not final release; release id `497177399`; ASI/UE4SS ZIP +
+  Source ZIP + SHA256SUMS + notices; all 5 public URLs verified; local/D
+  copies created); supersedes Alpha 2 test1 for testing, old releases unchanged.
 - **1.2 Alpha 2 test1 (2026-12-24, test-candidate prerelease, NOT final release):**
   runtime `cc53fc7`; stops continuous `GUObjectArray` scanning in idle/
   `SH_CONFLICT` (PDAR-022), cancels auto-shadow after a real PDA open and

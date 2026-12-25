@@ -851,3 +851,20 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
   условиями; целевые сценарии/Steam/soak/perf/видимый A/B NOT RUN/BLOCKED;
   баллы 81/100 без изменений. Отчёт:
   `quality/results/2026-12-25-iteration-26-alpha3-hidden-checks.md`.
+## Дополнение итерации 27 (2026-12-25): тестовый prerelease Alpha 3 test1 (`v1.2-alpha3-test1-643ab12`)
+
+- Опубликован тестовый GitHub prerelease (test candidate, not final release;
+  release id `497177399`, prerelease=true, draft=false; annotated tag →
+  `0933721`, runtime `643ab12`). Ассеты: ASI ZIP 33 388 Б `335c80ed…`, UE4SS
+  ZIP 36 226 Б `d731355c…`, Source ZIP 567 839 Б `e4e59d9d…`, SHA256SUMS
+  399 Б `015a3f9b…`, notices 1 687 Б `eb552c81…`; все 5 публичных URL без
+  авторизации HTTP 200/размер/SHA256; runtime-корень `Stalker2/`, пустой
+  combo-маркер, core `57eb3501…`; локальные/D-копии 12 файлов + `.url`.
+- CI: push `51761658761` success на `0933721`; runtime CI `51683141653`/
+  `51684649073`, dispatch `51683248984`/`51684704207` success.
+- **Баллы 81/100 (81%) без изменений**; B7 3/5; стадия 3/7 (2/7). Статусы
+  дефектов не менялись: PDAR-031/033 CLOSED; PDAR-027/028/029/032,
+  PDAR-030, PDAR-024/025 открыты/условия; PDAR-022/023/026 не CLOSED;
+  stable/Nexus не одобрены. Остаются видимый тест владельца/видимый A/B
+  PDAR-030, целевые сценарии Alpha 3, Steam/внешние ворота, soak/perf.
+  Отчёт: `quality/results/2026-12-25-iteration-27-alpha3-test1-prerelease.md`.

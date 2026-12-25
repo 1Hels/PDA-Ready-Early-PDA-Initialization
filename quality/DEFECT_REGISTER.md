@@ -864,6 +864,28 @@ D04-дельта-ревизия нового SHA и реальная игров�
 
 ## История изменений реестра
 
+- 2026-12-25 (итерация 27, публикация тестового кандидата): опубликован
+  GitHub prerelease **`v1.2-alpha3-test1-643ab12`** (annotated tag →
+  `09337217cd3da1d4c246d7689d9f6f4924cc03eb`; release id `497177399`,
+  prerelease=true, draft=false, test candidate not final release; CI push
+  51761658761 success на `0933721`): ASI ZIP 33 388 Б
+  `335c80edb1c2b4d30e542943bb46bbc9c1e4b8007bebcf0f498ef332f160db61`,
+  UE4SS ZIP 36 226 Б
+  `d731355cb2a4e05d412e30a2e4b519d15ef732f287c7b9ec93b481d07b0bfe29`,
+  Source ZIP 567 839 Б
+  `e4e59d9d405ecaae7d900e9a0721fa9637e9a4a788b58e282403701c46b1ebbc`,
+  SHA256SUMS 399 Б
+  `015a3f9b06610846d25de91987a7c900486abb6565a468efec61c46e2860bf7d`,
+  notices 1 687 Б `eb552c81…`; все 5 публичных URL без авторизации HTTP 200/
+  размер/SHA256 совпали; runtime-корень только `Stalker2/`, уникальный пустой
+  `PDAReadyComboMarker.pak` 0 Б, core 63 488 Б
+  `57eb3501…bec1ab` одинаков в ASI/UE4SS; Source ZIP 101 запись, 0
+  запрещённых артефактов; локальные/D-копии 12 файлов + `.url`; предыдущие
+  test1/test2/test3/Alpha2 test1 не изменялись. Публикация тестового
+  кандидата **не меняет статусы дефектов**: PDAR-027/028/029/032 не CLOSED,
+  PDAR-030 OPEN, PDAR-024/025 OPEN/BLOCKED, PDAR-022/023/026 не CLOSED;
+  stable/Nexus не одобрены; баллы 81/100 без изменений. Отчёт:
+  `quality/results/2026-12-25-iteration-27-alpha3-test1-prerelease.md`.
 - 2026-12-25 (итерация 26, prewindow attempts): G-206c (`…121330`) и
   G-206d (`…121528`) на Alpha 3 `643ab12` (hidden GOG ~100 модов, D1, P каждые
   2 с с `AUTO_QUEUED`) — **INVALID/harness timing miss**, не product FAIL:
