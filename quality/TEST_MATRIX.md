@@ -166,6 +166,9 @@
 
 | G-206b | GOG 2.1.0, UE4SS | UE4SS 3.0.1 Beta #0, hidden desktop, TurnQueue v2 (`OpenCode-PDA`), профиль владельца ~100 модов | dev Alpha 3 `643ab12` (CI stage artifact ZIP `ebcda2c1…`, core `57eb3501…`), `AutoShadow=1, ShadowSeconds=3, Diagnostics=0`, `-Cycle -WakeEnter -IdleAfterDoneSec 20`; workdir `pda_matrix_UE4SS_a1_s3_d0_20261225-120816` | Alpha 3 UE4SS D0: полный цикл + 20 с idle после `PDA_SHADOW_DONE` | **PASS (GAME-PASS D0-цикла и 20-с idle Alpha 3)** | `Phase=cycle_done_idle`, elapsed=113,5 с (ready 26 с; fromReady 87,5 с; keys=4; idle 20 с после DONE); `PDAReady.log` 40 строк: `PDA Native Core 1.2 Alpha 3`, `PDA_ADAPTER=UE4SS`, `SHADOW_CONFIG auto=true seconds=3 diagnostics=false`, `PDA_DISCOVERY_OK`, 3 `PDA_REFLECT_FUNCTION`, `PDA_CONTEXT_STABLE manager=37744:1615`, `AUTO_QUEUED stable=4`, `PDA_PREWARM_OK 385899:132755`, `SHADOW_BEGIN_3000MS`/`SHADOW_MODE_BACKGROUND`/`SHADOW_OPEN_MEMBER`/`PDA_SHADOW_ACTIVE`, 1 транзиентный `PDA_TICK_SLOT_REJECT` пережит, `SHADOW_RESTORED reason=closed`, `PDA_SHADOW_DONE`; затем 20 с idle: процесс жив, `PDA_CONTEXT_LOST`=0, `PDA_DIAG`=0 (D0), `PDA_PERF`=0 (D0); conflict/timeout=0; 0 ошибок Lua/AOB/ACCESS/Crash; 18 CSV (WS max 21 014,3 МБ, private max 14 886,8 МБ; hidden, не производительность); runtime Alpha2 test1/сейвы восстановлены (`GOGSavesRestored=true`, `PreExistingRestored=true`) | GAME-PASS D0-цикла/20 с idle Alpha 3; D0+смена мира/`PDA_CONTEXT_LOST` не проверялись; PDAR-027/028/029/032 не CLOSED; Alpha3 не публиковался |
 
+| G-206c | GOG 2.1.0, UE4SS | UE4SS 3.0.1 Beta #0, hidden desktop, TurnQueue v2 (`OpenCode-PDA`), ~100 модов | Alpha 3 `643ab12` (stage `ebcda2c1…`), `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`, `-OpenPdaOnPrewarm` (повторный P каждые 2 с с `AUTO_QUEUED`); workdir `pda_matrix_UE4SS_a1_s3_d1_20261225-121330` | попытка целевого `PDA_SHADOW_SKIP real_open` (PDAR-023) | **INVALID / harness timing miss (не продукт)** | `AUTO_QUEUED`/prewarm 63 156 мс → `SHADOW_BEGIN_3000MS` 63 219 мс (окно ~63 мс); P отправлен после `AUTO_QUEUED`, но обработан после `SHADOW_BEGIN`; `prewindow_missed` 87,9 с; `PDA_SHADOW_SKIP real_open`/`AUTO_SKIP` отсутствуют; conflict=0, 0 ошибок Lua/AOB/ACCESS/Crash; runtime/сейвы восстановлены (`GOGSavesRestored=true`, `PreExistingRestored=true`) | Ветка prewindow в hidden не упражнена из-за узкого окна; нужен видимый/ручной сценарий/waiver |
+| G-206d | GOG 2.1.0, UE4SS | UE4SS 3.0.1 Beta #0, hidden desktop, TurnQueue v2 (`OpenCode-PDA`), ~100 модов | Alpha 3 `643ab12`, `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`, `-OpenPdaOnPrewarm`; workdir `pda_matrix_UE4SS_a1_s3_d1_20261225-121528` | повторная попытка `PDA_SHADOW_SKIP real_open` | **INVALID / harness timing miss (не продукт)** | READY 24 с; `SENT_P_PDA_PREWINDOW` 89,5 с; `prewindow_missed` 90,9 с (`fromReady` 66,9 с); HUD готов к prewarm — окно снова слишком узкое; `PDA_SHADOW_SKIP` отсутствует, conflict/timeout=0, 0 ошибок; runtime/сейвы восстановлены (`GOGSavesRestored=true`, `PreExistingRestored=true`) | Повторные hidden-попытки не считать PASS/FAIL; ветка остаётся host/CI-покрытой; требуется видимый/ручной сценарий или waiver |
+
 ### 3.3 Матрица 16 комбинаций конфигурации на точном SHA `2bf5cd2` (GOG hidden)
 
 Статусы только для `2bf5cd2b0abbbd0d8ce8e51f9be71eb4ded95d1d`; каждая строка —
@@ -210,6 +213,16 @@ Lua/AOB/`ACCESS_VIOLATION`, окружение восстановлено). Пр
 > воспроизведения.
 
 ## 4. Журнал обновлений матрицы
+
+- 2026-12-25: **G-206c/G-206d** — попытки целевого `PDA_SHADOW_SKIP real_open`
+  на Alpha 3 (`643ab12`, hidden GOG ~100 модов, D1, P каждые 2 с с
+  `AUTO_QUEUED`): обе **INVALID/harness timing miss**, не product FAIL
+  (workdirs `…20261225-121330`, `…20261225-121528`). В G-206c prewarm
+  63 156 мс → `SHADOW_BEGIN_3000MS` 63 219 мс (окно ~63 мс), P обработан после
+  shadow begin; в G-206d `SENT_P_PDA_PREWINDOW` 89,5 с → `prewindow_missed`
+  90,9 с. `PDA_SHADOW_SKIP real_open`/`AUTO_SKIP` не появились; conflict/
+  timeout=0, 0 ошибок Lua/AOB/ACCESS/Crash; runtime/сейвы восстановлены.
+  Ветка остаётся host/CI-покрытой; нужен видимый/ручной сценарий/waiver.
 
 - 2026-12-25: **G-206b** — Alpha 3 UE4SS D0 hidden smoke (`643ab12`,
   ~100 модов, `Diagnostics=0`, workdir

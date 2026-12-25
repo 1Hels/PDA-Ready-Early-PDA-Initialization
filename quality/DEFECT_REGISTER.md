@@ -864,6 +864,14 @@ D04-дельта-ревизия нового SHA и реальная игров�
 
 ## История изменений реестра
 
+- 2026-12-25 (итерация 26, prewindow attempts): G-206c (`…121330`) и
+  G-206d (`…121528`) на Alpha 3 `643ab12` (hidden GOG ~100 модов, D1, P каждые
+  2 с с `AUTO_QUEUED`) — **INVALID/harness timing miss**, не product FAIL:
+  `PDA_SHADOW_SKIP real_open` не появился (окно prewarm→`SHADOW_BEGIN` ~63 мс;
+  P обработан после `SHADOW_BEGIN`), conflict/timeout=0, 0 ошибок
+  Lua/AOB/ACCESS/Crash; runtime/сейвы восстановлены. Ветка остаётся
+  host/CI-покрытой; нужен видимый/ручной сценарий/waiver. Статусы PDAR не
+  менялись; баллы 81/100 без изменений.
 - 2026-12-25 (итерация 26, Alpha 3 hidden-проверки): **G-206a** ASI hidden
   smoke (`643ab12`, artifact ZIP `ca6ad6ea…`, D1, workdir
   `pda_matrix_ASI_a1_s3_d1_20261225-120609`) — **PASS `cycle_done`** 109,6 с:

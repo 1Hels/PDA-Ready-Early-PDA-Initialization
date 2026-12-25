@@ -73,6 +73,13 @@ ShadowSeconds=3`, `-Cycle -WakeEnter`.
   `RuntimeClean=true`, `GameAlive=false`, `other_stalker_seen=false`; после
   каждого восстановлен runtime Alpha 2 test1 (`PDANativeCore.dll`
   `6aeaf91f…`). Записи: `quality/TEST_MATRIX.md` G-205a/b, G-206a/b.
+- **G-206c/G-206d (попытки `PDA_SHADOW_SKIP real_open`):** обе
+  **INVALID/harness timing miss** (не product FAIL): окно prewarm→
+  `SHADOW_BEGIN` в hidden ~63 мс (63 156→63 219 мс) в G-206c, P обработан после
+  `SHADOW_BEGIN`; G-206d `prewindow_missed` 90,9 с; `PDA_SHADOW_SKIP
+  real_open` не появился; conflict/timeout=0, 0 ошибок Lua/AOB/ACCESS/Crash;
+  runtime/сейвы восстановлены. Ветка остаётся host/CI-покрытой; нужен
+  видимый/ручной сценарий или waiver.
 
 ## 3. Ограничения и оставшиеся блокеры
 
