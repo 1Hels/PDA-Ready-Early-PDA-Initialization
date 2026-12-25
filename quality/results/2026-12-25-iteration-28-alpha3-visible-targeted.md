@@ -1,4 +1,4 @@
-# Итерация 28 — целевые и видимые сценарии Alpha 3 (`643ab12`): A/B 1.1/Alpha2/Alpha3, prewindow skip, D0 world/controller change, ASI/Steam, матрица 16/16
+# Итерация 28 — целевые и видимые сценарии Alpha 3 (`643ab12`): A/B 1.1/Alpha2/Alpha3, prewindow skip, D0 world/controller change, ASI/Steam, матрица 16/16, 2ч+ soak
 
 **Дата:** 2026-12-25
 **Стадия:** 3/7 (завершены 2/7)
@@ -266,13 +266,78 @@ soak/не оценка субъективных фризов вне цикла).
   Phase=error, 0 прогонов игры); исправлено на `$env:USERPROFILE`, все 16
   комбинаций затем выполнены. Не считать product FAIL.
 
-## 8. Оставшиеся проверки
+## 8. 2ч+ soak и производительность/память Alpha 3 (`643ab12`, GOG hidden)
 
-- 2ч+ soak и производительность/память (выполняется; результаты будут
-  добавлены).
-- Отдельный death-respawn сценарий PDAR-027 (смена контроллера после цикла
-  подтверждена через загрузку сохранения в том же manager — G-209b/c; чистый
-  death-respawn не выполнялся).
-- Steam UE4SS Alpha 3, длительный видимый тест/вердикт владельца по PDAR-030,
-  закрытие Issues/принятие владельцем.
+- **G-212a (workdir `pda_matrix_UE4SS_a1_s3_d1_20261225-160222`) — PASS
+  2ч+ soak Alpha 3 UE4SS.**
+  - Артефакт: `PDA-Ready-1.2-Alpha3-UE4SS-test1.zip`
+    `d731355cb2a4e05d412e30a2e4b519d15ef732f287c7b9ec93b481d07b0bfe29`;
+    GOG 2.1.0 hidden desktop, UE4SS 3.0.1 Beta #0, ~100-модовый профиль,
+    `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`, `DurationSec=7230`
+    (2 ч 00 мин 30 с после `PDA_READY`), TurnQueue v2, backup/restore.
+  - **Время/статус:** `READY` 30,1 с от запуска; `Phase=completed`,
+    `elapsed=7260,6 с` (2:01:00,6), `from_ready=7230,5 с` (2:00:30,5);
+    процесс жив в конце (`process_alive_at_end=true`), `keys_rounds=12`,
+    `other_stalker_seen=false`.
+  - **Цикл/стабильность:** `PDA Native Core 1.2 Alpha 3`, `PDA_ADAPTER=UE4SS`,
+    `SHADOW_CONFIG auto=true seconds=3 diagnostics=true`,
+    `PDA_DISCOVERY_OK`/3 `PDA_REFLECT_FUNCTION`, `PDA_CONTEXT_STABLE` (1),
+    `AUTO_QUEUED`, `PDA_PREWARM_OK` (1, `prewarm_defer=0`, `prewarm_reject=0`),
+    `SHADOW_BEGIN_3000MS`/`SHADOW_MODE_BACKGROUND`/`PDA_SHADOW_ACTIVE` (1),
+    `SHADOW_RESTORED reason=closed` (1), `PDA_SHADOW_DONE` (1);
+    `PDA_CONTEXT_LOST=0`, `PDA_TICK_SLOT_REJECT=0`, `PDA_SHADOW_TIMEOUT=0`,
+    `SHADOW_CONFLICT`/`PDA_CONFLICT_DISABLED=0`, `PDA_PREWARM_REJECT=0`.
+    `PDAReady.log` 1 484 строки / 133 823 Б; `UE4SS_new.log` 1 689 строк /
+    134 776 Б, 0 `Ref was not function`/`SNAPSHOT_ERROR`/ошибок `main.lua`/
+    `lua_pcall`/AOB/`ACCESS_VIOLATION`/`Fatal error`; `crash_dirs=0` (в
+    evidence перенесён только `CrashReportClient.ini`, не дамп/краш);
+    `PDA_DIAG state=` 1438, `PDA_DIAG_VIEW` 1, `PDA_DIAG_OPENVIEWS` 2.
+    FMTX/FJ heartbeat на протяжении soak: 156 of 169 cells live, PDA closed,
+    source game; 0 ошибок.
+  - **Память/потоки (CSV, 1363 сэмпла, ~5 с; steady-state от ready >=180 с:
+    n=1323):**
+    - private: first 13 406,6 → last 13 810,4 МБ; min 13 345,2 / max 14 078,3;
+      mean 13 598,0 МБ; по 30-мин корзинам mean: 0–30 мин 13 402,5;
+      30–60 13 513,8; 60–90 13 601,3; 90–120 13 850,2; 120–150 13 818,6 МБ —
+      выход на плато, признаков монотонной утечки нет. Пик за весь прогон
+      (включая старт) 15 189,8 МБ.
+    - WS: first 18 953,4 → last 12 040,2 МБ; min 11 599,8 / max 18 980,5;
+      mean 13 862,1 МБ; пик за весь прогон 20 979,2 МБ (загрузка мира), затем
+      снижение/стабилизация.
+    - threads: 190→193 (189–193); handles: 9 142→9 071 (9 053–9 161);
+      CPU процесса: delta 26 388,3 с за 7 260 с (≈3,63 среднего ядра на весь
+      процесс игры; не изолированный CPU мода).
+  - **Окружение:** `GOGSavesRestored=true`, `SaveCfgUnchanged=true`,
+    `S2AeRestored=true`, `ModsTxtRestored=true`, `UeLogRestored=true`,
+    `RuntimeClean=true`, `PreExistingRestored=true`, `Leftovers=[]`,
+    `CleanupErrors=[]`, `GameAlive=false`; GOG runtime восстановлен на
+    Alpha 2 test1 (`PDANativeCore.dll` 63 488 Б `6aeaf91f…`).
+  - **Ограничения:** soak шёл с `Diagnostics=1` (D1), поэтому не является
+    отдельным доказательством остановки idle-скана при D0 (для D0 есть
+    G-206b 20 с idle и G-209b/c смена мира/контроллера); FPS/кадровые
+    задержки не измерялись (нет инструментального FPS-зонда; PDAR-025
+    остаётся OPEN). Soak — hidden desktop, не видимый рабочий стол.
+
+## 9. Итог и оставшиеся проверки/условия
+
+- **Выполнено в итерации 28:** видимые A/B 1.1 / Alpha 2 / Alpha 3
+  (single-cycle), `PDA_SHADOW_SKIP real_open` prewindow, D0+смена
+  мира/контроллера после цикла (UE4SS+ASI), Steam 2.1.5 ASI visible,
+  матрица 16/16 (GOG hidden) и 2ч+ soak (GOG hidden) — все PASS; 0
+  ошибок/крашей/конфликтов в целевом объёме; окружения/сейвы восстановлены.
+- **Дефекты/статусы:** PDAR-022/023/027 — FIXED-SOURCE+HOST-PASS/CI+
+  GAME-PASS целевых сценариев, но **не CLOSED** до закрытия Issue/
+  решения владельца; PDAR-030 остаётся OPEN (single-cycle видимый A/B не
+  показал регрессии Alpha 3; нужен длительный видимый тест/вердикт);
+  PDAR-024/025 остаются OPEN (сторонние вкладки/FPS-наблюдение);
+  PDAR-001 OPEN/P1 (наблюдение crash baseline 1.1 на стартовом экране);
+  PDAR-028/029/032 не CLOSED до принятия владельцем; stable/Nexus не
+  одобрены.
+- **Не выполнено/блокеры:** отдельный death-respawn сценарий PDAR-027
+  (смена контроллера подтверждена через загрузку сохранения в том же
+  manager); Steam UE4SS Alpha 3; длительный видимый тест/вердикт владельца
+  по PDAR-030; FPS-метрики; явное одобрение stable/Nexus и закрытие
+  Issues владельцем. Новый runtime/артефакты не требовались: опубликован
+  test1 prerelease `v1.2-alpha3-test1-643ab12`, runtime `643ab12` не менялся.
+
 

@@ -365,7 +365,19 @@ guard-рутины `__security_check_cookie` и прямых `call` к ней в
   prewarm 172 мс, shadow closed 3047 мс, 1 tick reject пережит, 0 ошибок) и
   **G-206b PASS UE4SS D0+20 с idle** (`cycle_done_idle` 113,5 с, D0,
   `PDA_DIAG`=0/`PDA_PERF`=0, `PDA_CONTEXT_LOST`=0, 0 ошибок); runtime/сейвы
-  восстановлены. Целевые сценарии/Steam/ASI/soak/видимый A/B — NOT RUN.
+  восстановлены. **Итерация 28 (runtime `643ab12` не менялся):** видимые
+  A/B/КПК 1.1 / Alpha 2 / Alpha 3 UE4SS+ASI PASS (Alpha 3 0/1 tick reject,
+  shadow 3110/3000 мс; Alpha 2 14 reject/4359 мс; baseline 1.1 с wake PASS,
+  без wake — crash UE4SS на стартовом экране, наблюдение PDAR-001); G-208f
+  PASS `PDA_SHADOW_SKIP real_open` prewindow; G-209b/c PASS D0+смена
+  мира/контроллера (UE4SS+ASI, `PDA_CONTEXT_LOST`, новый контроллер в том же
+  manager, prewarm=2/shadow_done=2); G-210a Steam 2.1.5 ASI visible PASS;
+  G-211a–p матрица 16/16 PASS; G-212a 2ч+ soak PASS (7260,6 с, from_ready
+  7230,5 с, `PDA_SHADOW_DONE`=1, tick reject/conflict/timeout=0, 1438
+  `PDA_DIAG`, CSV 1363: private 13,4→13,8 ГБ плато, WS 19,0→12,0 ГБ,
+  окружение восстановлено). PDAR-022/023/027 — GAME-PASS целевых сценариев,
+  не CLOSED (Issue/решение владельца); PDAR-030, PDAR-024/025, PDAR-001
+  остаются OPEN; PDAR-028/029/032 не CLOSED; stable/Nexus не одобрены.
   Ранее в Alpha 2:
   исправлены в исходниках **PDAR-022** (остановка полного скана в
   idle/conflict), **PDAR-023** (auto-skip после реального открытия КПК,

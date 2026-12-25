@@ -55,8 +55,19 @@
   запись), SHA256SUMS 399 Б `015a3f9b…`, notices 1 687 Б `eb552c81…`; все 5
   публичных URL без авторизации HTTP 200/размер/SHA256; локальные/D-копии
   12 файлов + `.url`; старые релизы не изменялись. Баллы: 81/100 без
-  изменений; статусы дефектов не менялись; целевые сценарии/видимый A/B/
-  Steam/ASI/soak — NOT RUN; stable/Nexus не одобрены.
+  изменений. **Проверки итерации 28 (runtime не менялся):** видимые
+  A/B/КПК 1.1 / Alpha 2 test1 / Alpha 3 UE4SS+ASI — PASS (Alpha 3 0/1 tick
+  reject, 3110/3000 мс; Alpha 2 14 reject, 4359 мс; baseline 1.1 с wake PASS,
+  без wake — crash UE4SS на стартовом экране, наблюдение PDAR-001);
+  **G-208f** PASS `PDA_SHADOW_SKIP real_open` prewindow; **G-209b/c** PASS
+  D0+смена мира/контроллера после цикла (UE4SS+ASI, `PDA_CONTEXT_LOST`,
+  prewarm=2/shadow_done=2, 0 ошибок); **G-210a** Steam 2.1.5 ASI visible PASS;
+  **G-211a–p** матрица Alpha 3 16/16 PASS; **G-212a** 2ч+ soak PASS (7260,6 с,
+  from_ready 7230,5 с, 0 tick reject/конфликтов/timeout/ошибок, 1438
+  `PDA_DIAG`, CSV 1363, private 13,4→13,8 ГБ плато, WS 19,0→12,0 ГБ,
+  окружение/сейвы восстановлены). PDAR-022/023/027 — GAME-PASS целевых
+  сценариев, не CLOSED (Issue/решение владельца); PDAR-030, PDAR-024/025,
+  PDAR-001 остаются OPEN; stable/Nexus не одобрены.
 
 ## 1.2 Alpha 2 (dev, НЕ опубликован как релиз) — 2026-12-24
 

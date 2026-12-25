@@ -269,8 +269,23 @@ RuntimeClean/PreExistingRestored=true`, `Leftovers=[]`, `CleanupErrors=[]`,
 циклы завершены; не FAIL. Предыдущие попытки `G-205a/b`, `G-206a/b` (CI stage
 artifacts) сохранены. Отдельный Steam cycle G-210a PASS.
 
+### 3.5 2ч+ soak Alpha 3 (`643ab12`, GOG hidden)
+
+| ID | Окружение | Сборка/конфиг | Сценарий | Статус | Доказательство/результат |
+|---|---|---|---|---|---|
+| G-212a | GOG 2.1.0 hidden, UE4SS 3.0.1 Beta #0, ~100 модов, TurnQueue v2 | Alpha 3 test1 UE4SS `d731355c…` (`643ab12`), `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`, `WakeEnter`; workdir `pda_matrix_UE4SS_a1_s3_d1_20261225-160222` | 2ч+ soak: `DurationSec=7230` после `PDA_READY` (hidden) | **PASS (GAME-PASS 2ч+ soak; 1 цикл, 0 ошибок)** | `READY` 30,1 с; `Phase=completed`, `elapsed=7260,6 с` (2:01:00,6), `from_ready=7230,5 с`, процесс жив, `other_stalker_seen=false`; `PDA_READY`/`PDA_DISCOVERY_OK`/3 reflection/`PDA_CONTEXT_STABLE`/`AUTO_QUEUED`/`PDA_PREWARM_OK`/`SHADOW_BEGIN_3000MS`/`SHADOW_MODE_BACKGROUND`/`PDA_SHADOW_ACTIVE`/`SHADOW_RESTORED reason=closed`/`PDA_SHADOW_DONE`=1; `PDA_CONTEXT_LOST=0`, tick reject=0, timeout=0, conflict=0, prewarm_reject=0; `PDA_DIAG state=` 1438, `PDAReady.log` 1484 строки/133 823 Б; `UE4SS_new.log` 1689 строк/134 776 Б, 0 Lua/AOB/reflection/ACCESS/Crash; CSV 1363 сэмпла: steady-state (ready>=180 с, n=1323) private 13 406,6→13 810,4 МБ (min 13 345,2/max 14 078,3, mean 13 598,0; 30-мин mean 13 402,5→13 513,8→13 601,3→13 850,2→13 818,6 — плато), WS 18 953,4→12 040,2 МБ (min 11 599,8/max 18 980,5; пик всего 20 979,2), threads 190→193, handles 9142→9071; CPU delta 26 388,3 с/7260 с (весь процесс); окружение восстановлено (`GOGSavesRestored=true`, `PreExistingRestored=true`, `RuntimeClean=true`, `GameAlive=false`, `CleanupErrors=[]`), GOG runtime восстановлен на Alpha 2 test1 (`PDANativeCore.dll` `6aeaf91f…`). Ограничения: hidden, D1 (не отдельный D0-тест idle-скана), FPS не измерялся; отдельный death-respawn PDAR-027 не выполнялся |
+
 ## 4. Журнал обновлений матрицы
 
+- 2026-12-25 (итерация 28, soak Alpha 3): **G-212a PASS** — 2ч+ soak
+  (`pda_matrix_UE4SS_a1_s3_d1_20261225-160222`, GOG hidden ~100 модов,
+  `643ab12` test1 UE4SS, A1 S3 D1): `Phase=completed`, 7260,6 с (2:01:00,6),
+  from_ready 7230,5 с, `PDA_SHADOW_DONE`/closed=1, tick reject=0,
+  `PDA_CONTEXT_LOST`=0, conflict/timeout=0, 1438 `PDA_DIAG`, 0 ошибок
+  Lua/AOB/ACCESS/Crash, CSV 1363 (steady private 13 406,6→13 810,4 МБ,
+  max 14 078,3; WS 18 953,4→12 040,2 МБ; handles 9142→9071; плато без
+  утечки), окружение/сейвы восстановлены. Ограничения: hidden, D1, без FPS.
+  Баллы 81/100 без изменений.
 - 2026-12-25 (итерация 28, матрица Alpha 3): **G-211a–p — 16/16 PASS**
   (GOG hidden, ~100 модов, опубликованный Alpha 3 test1 artifact `643ab12`):
   8/8 `AutoShadow=1` полный цикл (ASI/UE4SS × S3/S5 × D0/D1; все

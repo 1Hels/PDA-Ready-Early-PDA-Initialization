@@ -889,3 +889,19 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
   Issue); PDAR-030, PDAR-024/025, PDAR-001 остаются OPEN/условиями;
   stable/Nexus не одобрены. 2ч+ soak Alpha 3 запущен, **NOT DONE**.
   Отчёт: `quality/results/2026-12-25-iteration-28-alpha3-visible-targeted.md`.
+## Дополнение итерации 28 (2026-12-25): 2ч+ soak Alpha 3 (`643ab12`) — PASS
+
+- **G-212a PASS:** `pda_matrix_UE4SS_a1_s3_d1_20261225-160222`, GOG 2.1.0
+  hidden ~100 модов, UE4SS 3.0.1, Alpha 3 test1 `643ab12`, A1 S3 D1,
+  `DurationSec=7230`: `Phase=completed`, elapsed 7260,6 с (2:01:00,6),
+  from_ready 7230,5 с, процесс жив; `PDA_SHADOW_DONE`/closed=1,
+  `PDA_CONTEXT_LOST`=0, tick reject=0, conflict/timeout=0, `PDA_DIAG`=1438,
+  0 ошибок Lua/AOB/reflection/ACCESS/Crash; CSV 1363 (steady private
+  13 406,6→13 810,4 МБ, max 14 078,3; WS 18 953,4→12 040,2 МБ; handles
+  9142→9071; плато без утечки); окружение/сейвы восстановлены; runtime
+  Alpha 2 test1 восстановлен.
+- **Баллы 81/100 (81%) без изменений**; B7 3/5; стадия 3/7 (2/7). Статусы
+  дефектов не менялись (PDAR-022/023/027 GAME-PASS целевых сценариев, не
+  CLOSED; PDAR-030/024/025/001 OPEN; PDAR-028/029/032 не CLOSED; stable/Nexus
+  не одобрены). Отчёт:
+  `quality/results/2026-12-25-iteration-28-alpha3-visible-targeted.md`.

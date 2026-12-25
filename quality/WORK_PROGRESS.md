@@ -1541,3 +1541,31 @@ B3 15/20, B4 10/20, B5 13/15, B7 1/5; остаётся повторная GOG-п
   до завершения/анализа; баллы не начисляются до результата.
 - **Баллы:** 81/100 (81%) без изменений; B7 3/5; стадия 3/7 (2/7); веса не
   менялись. Отчёт: `quality/results/2026-12-25-iteration-28-alpha3-visible-targeted.md`.
+## Дополнение итерации 28 (2026-12-25): завершён 2ч+ soak Alpha 3 (`643ab12`), G-212a PASS
+
+- **G-212a PASS** (`pda_matrix_UE4SS_a1_s3_d1_20261225-160222`): GOG 2.1.0
+  hidden, ~100 модов, UE4SS 3.0.1, Alpha 3 test1 artifact `643ab12`,
+  `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`, `DurationSec=7230`:
+  `Phase=completed`, elapsed **7260,6 с (2:01:00,6)**, from_ready
+  **7230,5 с**, процесс жив, `other_stalker_seen=false`; цикл
+  `PDA_READY→CONTEXT_STABLE→AUTO_QUEUED→PREWARM_OK→SHADOW_BEGIN_3000→
+  SHADOW_ACTIVE→SHADOW_RESTORED closed→SHADOW_DONE`=1; `PDA_CONTEXT_LOST`=0,
+  tick reject=0, conflict/timeout=0, prewarm_reject=0, `PDA_DIAG`=1438,
+  `PDAReady.log` 1484 строки/133 823 Б, `UE4SS_new.log` 1689 строк/134 776 Б,
+  0 ошибок Lua/AOB/reflection/ACCESS/Crash, `crash_dirs=0`.
+- **Память/потоки (CSV 1363; steady-state ready>=180 с, n=1323):** private
+  13 406,6→13 810,4 МБ (min 13 345,2/max 14 078,3/mean 13 598,0; 30-мин
+  mean 13 402,5→13 513,8→13 601,3→13 850,2→13 818,6 — плато, без
+  монотонной утечки), WS 18 953,4→12 040,2 МБ (min 11 599,8/max 18 980,5;
+  общий пик 20 979,2), threads 190→193, handles 9142→9071; CPU процесса
+  delta 26 388,3 с за 7260 с (≈3,63 ядра, весь процесс, не изолированный мод).
+- **Окружение:** все флаги восстановления true, `Leftovers=[]`,
+  `CleanupErrors=[]`, `GameAlive=false`; GOG runtime восстановлен на Alpha 2
+  test1 (`PDANativeCore.dll` `6aeaf91f…`). Ограничения: hidden, D1 (не
+  отдельный D0-тест idle-скана), FPS не измерялся; отдельный death-respawn
+  PDAR-027 не выполнялся.
+- **Баллы:** **81/100 (81%) без изменений**; B7 3/5; стадия 3/7 (2/7); веса
+  не менялись. Статусы: PDAR-022/023/027 — GAME-PASS целевых сценариев, но не
+  CLOSED (Issue/решение владельца); PDAR-030, PDAR-024/025, PDAR-001 OPEN;
+  PDAR-028/029/032 не CLOSED; stable/Nexus не одобрены. Отчёт:
+  `quality/results/2026-12-25-iteration-28-alpha3-visible-targeted.md`.

@@ -864,6 +864,20 @@ D04-дельта-ревизия нового SHA и реальная игров�
 
 ## История изменений реестра
 
+- 2026-12-25 (итерация 28, soak и производительность Alpha 3): **G-212a
+  PASS** — 2ч+ soak `pda_matrix_UE4SS_a1_s3_d1_20261225-160222` (GOG 2.1.0
+  hidden ~100 модов, UE4SS 3.0.1, Alpha 3 test1 `643ab12`, A1 S3 D1,
+  `DurationSec=7230`): `Phase=completed`, elapsed 7260,6 с (2:01:00,6),
+  from_ready 7230,5 с, процесс жив, `PDA_SHADOW_DONE`/closed=1,
+  `PDA_CONTEXT_LOST`=0, tick reject=0, conflict/timeout=0, `PDA_DIAG`=1438,
+  0 ошибок Lua/AOB/reflection/ACCESS/Crash/Crash-dirs; CSV 1363, steady-state
+  (ready>=180 с, n=1323) private 13 406,6→13 810,4 МБ (max 14 078,3),
+  WS 18 953,4→12 040,2 МБ, threads 190→193, handles 9142→9071, 30-мин
+  плато без монотонной утечки; окружение/сейвы восстановлены. Ограничения:
+  hidden, D1 (не отдельный D0-тест idle-скана), FPS не измерялся; закрытие
+  PDAR-022/023/027/028/029/032, PDAR-030/024/025/001 и stable/Nexus — без
+  изменений, баллы 81/100 без изменений. Отчёт:
+  `quality/results/2026-12-25-iteration-28-alpha3-visible-targeted.md`.
 - 2026-12-25 (итерация 28, видимые целевые сценарии Alpha 3): выполнены видимые GOG-прогоны (privately DeskDive/held-key, TurnQueue v2, runtime/сейвы восстановлены): **G-207b baseline 1.1** с wake — PASS видимого цикла/КПК (FMTX/FJ display reused); **G-207c Alpha 3 UE4SS** — PASS видимого цикла/КПК (0 tick reject, shadow_end 3110 мс); **G-207d Alpha 2 test1** — PASS цикла/КПК (14 транзиентных tick reject, shadow_end 4359 мс); **G-207e Alpha 3 ASI** — PASS (shadow_end 3000 мс, 1 tick reject); **G-208f Alpha 3 visible prewindow** — PASS `PDA_SHADOW_SKIP real_open` (реальный КПК открыт в prewindow, SHADOW_BEGIN/ACTIVE/DONE=0, 0 ошибок/конфликтов); G-208a–e — сохранённые harness-попытки (INVALID/ранний `AUTO_SKIP existing_pda`/штатный `foreground_input` abort, не product FAIL); **G-209b Alpha3 UE4SS D0+смена мира/контроллера** — PASS (`PDA_CONTEXT_LOST`, prewarm=2, shadow_done=2, 0 ошибок; контроллер 284828:82261→191204:219591 в том же manager=37716:1609); **G-209c ASI** — PASS того же сценария (контроллер 284828:82261→191433:219692, prewarm 390350:132693→70662:278027, 0 ошибок); **G-210a Steam 2.1.5 ASI visible** — PASS цикла (динамические RVA, shadow_end 3063 мс, EnvRestored=true); baseline 1.1 без wake (G-207a) — crash UE4SS ACCESS_VIOLATION на стартовом экране (наблюдение PDAR-001). Затронуты PDAR-022/023/027/028/030; статусы не CLOSED без решения владельца/Issue; баллы 81/100 без изменений. Отчёт: `quality/results/2026-12-25-iteration-28-alpha3-visible-targeted.md`.
 - 2026-12-25 (итерация 27, публикация тестового кандидата): опубликован
   GitHub prerelease **`v1.2-alpha3-test1-643ab12`** (annotated tag →

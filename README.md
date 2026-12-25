@@ -64,7 +64,24 @@
   Дополнительно Alpha 3 hidden: **G-206a PASS ASI** (`cycle_done` 109,6 с;
   prewarm 172 мс, shadow closed 3047 мс, 1 tick reject пережит, 0 ошибок),
   **G-206b PASS UE4SS D0+20s idle** (`cycle_done_idle` 113,5 с; D0, 0 ошибок,
-  `PDA_CONTEXT_LOST`=0); runtime/сейвы восстановлены.
+  `PDA_CONTEXT_LOST`=0); runtime/сейвы восстановлены. **Итерация 28 (2026-12-25,
+  runtime `643ab12` не менялся):** видимые GOG-сценарии — **G-207c Alpha 3
+  UE4SS** и **G-207e Alpha 3 ASI** PASS цикла/КПК (0/1 tick reject, shadow_end
+  3110/3000 мс, FMTX/FJ display reused), **G-207b baseline 1.1** с wake PASS
+  цикла/КПК, **G-207d Alpha 2 test1** PASS (14 транзиентных tick reject, 4359 мс);
+  G-207a baseline 1.1 без wake — crash `EXCEPTION_ACCESS_VIOLATION` в UE4SS на
+  стартовом экране (наблюдение PDAR-001, не Alpha 3); **G-208f** PASS
+  `PDA_SHADOW_SKIP real_open` prewindow; **G-209b/c** UE4SS+ASI D0 PASS
+  (`PDA_CONTEXT_LOST`, новый контроллер в том же manager, prewarm=2,
+  shadow_done=2, 0 ошибок); **G-210a Steam 2.1.5 ASI visible** PASS;
+  **G-211a–p матрица 16/16 PASS** (GOG hidden, 8 cycle + 8 no-write
+  AutoShadow=0); **G-212a 2ч+ soak PASS** (7260,6 с, from_ready 7230,5 с,
+  `PDA_SHADOW_DONE`=1, 0 tick reject/конфликтов/timeout/ошибок, CSV 1363:
+  private 13,4→13,8 ГБ плато без утечки, WS 19,0→12,0 ГБ). Баллы **81/100
+  (81%) без изменений**; PDAR-022/023/027 — GAME-PASS целевых сценариев, но
+  **не CLOSED** (Issue/решение владельца); PDAR-030, PDAR-024/025, PDAR-001
+  остаются OPEN; PDAR-028/029/032 не CLOSED; stable/Nexus не одобрены.
+  Отчёт: `quality/results/2026-12-25-iteration-28-alpha3-visible-targeted.md`.
 - **1.2 Alpha 2 test1 (2026-12-24, тестовый prerelease, НЕ финальный релиз):**
   runtime `cc53fc7`; изменения — остановка непрерывного скана `GUObjectArray` в
   idle/`SH_CONFLICT` (PDAR-022), пропуск auto-shadow после реального открытия
@@ -338,6 +355,22 @@ first open, reducing cold PDA page-load lag.
   (test candidate, not final release; release id `497177399`; ASI/UE4SS ZIP +
   Source ZIP + SHA256SUMS + notices; all 5 public URLs verified; local/D
   copies created); supersedes Alpha 2 test1 for testing, old releases unchanged.
+  **Iteration 28 (2026-12-25, runtime unchanged):** visible GOG A/B/PDA cycles
+  1.1 baseline (with wake) / Alpha 2 test1 / Alpha 3 UE4SS+ASI — PASS (Alpha 3
+  0/1 transient tick rejects, shadow_end 3110/3000 ms; Alpha 2 14 rejects,
+  4359 ms; baseline 1.1 without wake crashed with UE4SS `EXCEPTION_ACCESS_VIOLATION`
+  at the startup screen — PDAR-001 observation, not Alpha 3); G-208f PASS
+  `PDA_SHADOW_SKIP real_open` in prewindow; G-209b/c PASS D0+world/controller
+  change after cycle on UE4SS+ASI (`PDA_CONTEXT_LOST`, new controller in the
+  same manager, `prewarm_ok=2`, `shadow_done=2`, 0 errors); G-210a Steam 2.1.5
+  ASI visible PASS; **G-211a–p Alpha 3 configuration matrix 16/16 PASS**;
+  **G-212a 2h+ soak PASS** (7260.6 s total, `from_ready` 7230.5 s, `PDA_SHADOW_DONE=1`,
+  0 tick rejects/conflicts/timeouts/errors, 1438 `PDA_DIAG`, 1363 CSV samples:
+  private 13.4→13.8 GB plateau, WS 19.0→12.0 GB, handles 9142→9071, environment
+  restored). PDAR-022/023/027 are FIXED-SOURCE+HOST-PASS/CI+GAME-PASS for targeted
+  scenarios but **not CLOSED** pending owner/Issue decision; PDAR-030, PDAR-024/025,
+  PDAR-001 remain OPEN; PDAR-028/029/032 not CLOSED; stable/Nexus not approved.
+  Report: `quality/results/2026-12-25-iteration-28-alpha3-visible-targeted.md`.
 - **1.2 Alpha 2 test1 (2026-12-24, test-candidate prerelease, NOT final release):**
   runtime `cc53fc7`; stops continuous `GUObjectArray` scanning in idle/
   `SH_CONFLICT` (PDAR-022), cancels auto-shadow after a real PDA open and
