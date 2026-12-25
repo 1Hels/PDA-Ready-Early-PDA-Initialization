@@ -50,7 +50,9 @@
   до verify; push `51684649073` success, dispatch `51684704207` success);
   addendum подтвердил N-01/N-02 FIXED и выявил N-03 → **PDAR-033**
   (незакоммиченные статусы) — исправлен коммитом `82a2027`; runtime `643ab12`
-  не менялся; принятие владельцем/игровые сценарии остаются. **G-205b PASS**
+  не менялся; **владелец принял D04 Alpha 3 + addendum 2026-12-25 для
+  внутреннего тестирования с условиями; PDAR-031/033 CLOSED**; PDAR-027/028/
+  029/032, игровые сценарии и stable/Nexus остаются. **G-205b PASS**
   базового hidden-цикла Alpha 3 (UE4SS, GOG ~100 модов, D1, `cycle_done`
   208,6 с; 0 tick reject/conflict/timeout/ошибок Lua/AOB/ACCESS/Crash;
   runtime/сейвы восстановлены); G-205a — hidden HUD timeout (PARTIAL/BLOCKED,

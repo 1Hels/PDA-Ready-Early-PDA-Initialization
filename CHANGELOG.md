@@ -37,7 +37,9 @@
   N-03 → PDAR-033 (незакоммиченные статусы), исправлен `82a2027`; runtime
   `643ab12` не менялся. Отчёты:
   `quality/results/2026-12-25-D04-ai-security-review-alpha3-643ab12.md` и
-  `...-addendum.md`. **G-205b PASS** hidden-цикла Alpha 3 (`643ab12`, UE4SS,
+  `...-addendum.md`. **Владелец принял D04 Alpha 3 + addendum 2026-12-25**
+  для внутреннего тестирования с условиями; PDAR-031/033 CLOSED; PDAR-027/028/
+  029/032 остаются не CLOSED до критериев. **G-205b PASS** hidden-цикла Alpha 3 (`643ab12`, UE4SS,
   GOG ~100 модов, D1: `cycle_done` 208,6 с, context stable 64 469 мс,
   prewarm 390 мс, shadow 3 с closed 3734 мс, 0 tick reject/conflict/timeout/
   ошибок, FMTX/FJ строили страницы в теневом окне, runtime/сейвы
