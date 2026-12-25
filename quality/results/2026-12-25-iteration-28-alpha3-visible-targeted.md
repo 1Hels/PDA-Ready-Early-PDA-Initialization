@@ -1,4 +1,4 @@
-# Итерация 28 — видимые целевые сценарии Alpha 3 (`643ab12`): видимый цикл/PDA, prewindow `PDA_SHADOW_SKIP real_open`
+# Итерация 28 — целевые и видимые сценарии Alpha 3 (`643ab12`): A/B 1.1/Alpha2/Alpha3, prewindow skip, D0 world/controller change, ASI/Steam, матрица 16/16
 
 **Дата:** 2026-12-25
 **Стадия:** 3/7 (завершены 2/7)
@@ -55,9 +55,8 @@
     Мод дошёл до `START 1.1RC1`, `AUTO_QUEUED`, `PREWARM_CALL_REQUEST_END`,
     `SHADOW_REQUEST_START`, native `SHADOW_REQUEST_ACCEPTED` →
     `SHADOW_DEFER_HUD_NOT_READY`; на 161,2 с процесс завершился.
-    Crash-каталог `UECC-Windows-49DC61DF41BB126A8588FF96E00397E1_0000`:
-    `EXCEPTION_ACCESS_VIOLATION reading address 0x0000000000000018`,
-    callstack GameThread в модуле `UE4SS` (Offsets UE4SS+0xb9cd4d … +0xc7ca65 …).
+    Crash-отчёт: `EXCEPTION_ACCESS_VIOLATION` (чтение по низкому адресу),
+    callstack GameThread в модуле `UE4SS` (без публикации адресов/offsets).
     Lua/AOB/reflection ошибок в `UE4SS.log` нет; runtime/сейвы восстановлены.
   - Это наблюдение относится к известному PDAR-001 (baseline 1.1 не
     рекомендуется на многомодовом профиле) и/или условиям стартового экрана;
@@ -187,14 +186,13 @@ soak/не оценка субъективных фризов вне цикла).
 - **Отдельное наблюдение baseline 1.1 (G-207a, `pda_vis_baseline11_UE4SS_20261225-135532`):**
   при запуске без wake-ввода (игра оставалась на стартовом экране «Для
   продолжения нажмите любую кнопку» ~161 с) процесс завершился
-  `EXCEPTION_ACCESS_VIOLATION reading address 0x18`, callstack GameThread в
-  модуле `UE4SS` (`UE4SS+0xb9cd4d … +0xc7ca65 …`), crash-дамп
-  `UECC-Windows-49DC61DF41BB126A8588FF96E00397E1_0000`; Lua/AOB/reflection
-  ошибок в `UE4SS.log` нет; runtime/сейвы восстановлены. С wake-вводом
-  baseline 1.1 (G-207b) полный цикл и КПК прошли без ошибок. Наблюдение
-  сохранено как возможное проявление известного PDAR-001 (1.1 на
-  многомодовом профиле), не как Alpha 3 дефект; для PDAR-001/030 требуется
-  отдельная оценка/подтверждение.
+  `EXCEPTION_ACCESS_VIOLATION` (чтение по низкому адресу), callstack
+  GameThread в модуле `UE4SS` (без публикации адресов/offsets); crash-отчёт
+  сохранён в рабочей папке; Lua/AOB/reflection ошибок в `UE4SS.log` нет;
+  runtime/сейвы восстановлены. С wake-вводом baseline 1.1 (G-207b) полный
+  цикл и КПК прошли без ошибок. Наблюдение сохранено как возможное проявление
+  известного PDAR-001 (1.1 на многомодовом профиле), не как Alpha 3 дефект;
+  для PDAR-001/030 требуется отдельная оценка/подтверждение.
 
 - **Alpha 3 ASI visible (G-207e, `pda_vis_alpha3asi_ASI_20261225-152242`) —
   PASS:** `PDA_ADAPTER=ASI`, `PDA_CONFIG_FILE=PDAShadowConfig.txt`,
@@ -231,12 +229,47 @@ soak/не оценка субъективных фризов вне цикла).
     ограничение harness/наблюдения, не продукта.
 - **Steam UE4SS Alpha 3:** в этой сессии не запускался (см. раздел 7).
 
-## 7. Оставшиеся проверки
+## 7. Матрица 16 комбинаций конфигурации Alpha 3 (`643ab12`, GOG hidden) — PASS 16/16
 
-- Применимая матрица конфигураций Alpha 3 (batch выполняется; результаты
-  будут добавлены).
-- 2ч+ soak и производительность/память (планируется/выполняется; результаты
-  будут добавлены).
+- Точный опубликованный runtime: `PDA-Ready-1.2-Alpha3-UE4SS-test1.zip`
+  SHA256 `d731355cb2a4e05d412e30a2e4b519d15ef732f287c7b9ec93b481d07b0bfe29`
+  и `PDA-Ready-1.2-Alpha3-ASI-test1.zip`
+  SHA256 `335c80edb1c2b4d30e542943bb46bbc9c1e4b8007bebcf0f498ef332f160db61`;
+  GOG 2.1.0 hidden desktop, ~100-модовый профиль, TurnQueue v2, `WakeEnter`
+  (Space), каждый слот с backup/restore.
+- **8/8 `AutoShadow=1`** (ASI/UE4SS × ShadowSeconds 3/5 × Diagnostics 0/1,
+  workdirs `pda_matrix_{ASI,UE4SS}_a1_s{3,5}_d{0,1}_20261225-*`):
+  - все `cycle_done`, `prewarm_ok=1`, `PDA_SHADOW_ACTIVE`=1,
+    `SHADOW_RESTORED reason=closed`=1, `PDA_SHADOW_DONE`=1;
+    `SHADOW_BEGIN_3000MS` для S3 и `SHADOW_BEGIN_5000MS` для S5;
+  - `conflict=0`, `timeout=0`, `crash_dirs=0`, 0 ошибок Lua/AOB/
+    reflection/ACCESS/Crash; `tick_slot_reject` 0–2 (транзиентные,
+    пережиты; 1 `PDA_PREWARM_DEFER schedule_reject` в UE4SS S5 D0 пережит);
+  - `ready` (elapsed до `PDA_READY`) 89,5–100,6 с; `PDA_DIAG` 0 для D0 и
+    13–17 для D1; CSV 17–19 сэмплов; WS max 21 252,9–22 138,4 МБ, private
+    max 14 735,6–15 210,1 МБ;
+  - все окружения восстановлены (`GOGSavesRestored/SaveCfgUnchanged/
+    S2AeRestored/ModsTxtRestored/UeLogRestored/RuntimeClean/
+    PreExistingRestored=true`, `Leftovers=[]`, `CleanupErrors=[]`,
+    `GameAlive=false`).
+- **8/8 `AutoShadow=0`** (ASI/UE4SS × ShadowSeconds 3/5 × Diagnostics 0/1):
+  - все `Phase=completed` (duration 45 с после ready; 57,6–69,0 с),
+    `PDA_AUTO_DISABLED`, `auto_disabled=true`, `prewarm_ok=0`,
+    `shadow_begin_3000/5000=0`, `shadow_active=0`, `shadow_done=0`,
+    `conflict=0`, `timeout=0`, `crash_dirs=0`, 0 ошибок;
+  - `PDA_DIAG` 0 для D0 и 10 для D1; CSV 11–13 сэмплов; WS max
+    20 956,7–21 601,6 МБ, private max 10 245,6–10 877,2 МБ; окружения
+    восстановлены.
+- Детальная таблица 16 строк — `quality/TEST_MATRIX.md` §3.4 (G-211a–p).
+  Один ранний batch-запуск (`pda_matrix_UE4SS_a1_s5_d0_20261225-153730`)
+  завершился harness-ошибкой пути (кодировка кириллицы в batch-скрипте,
+  Phase=error, 0 прогонов игры); исправлено на `$env:USERPROFILE`, все 16
+  комбинаций затем выполнены. Не считать product FAIL.
+
+## 8. Оставшиеся проверки
+
+- 2ч+ soak и производительность/память (выполняется; результаты будут
+  добавлены).
 - Отдельный death-respawn сценарий PDAR-027 (смена контроллера после цикла
   подтверждена через загрузку сохранения в том же manager — G-209b/c; чистый
   death-respawn не выполнялся).

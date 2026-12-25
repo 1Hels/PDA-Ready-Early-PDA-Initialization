@@ -171,7 +171,7 @@
 | G-206c | GOG 2.1.0, UE4SS | UE4SS 3.0.1 Beta #0, hidden desktop, TurnQueue v2 (`OpenCode-PDA`), ~100 модов | Alpha 3 `643ab12` (stage `ebcda2c1…`), `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`, `-OpenPdaOnPrewarm` (повторный P каждые 2 с с `AUTO_QUEUED`); workdir `pda_matrix_UE4SS_a1_s3_d1_20261225-121330` | попытка целевого `PDA_SHADOW_SKIP real_open` (PDAR-023) | **INVALID / harness timing miss (не продукт)** | `AUTO_QUEUED`/prewarm 63 156 мс → `SHADOW_BEGIN_3000MS` 63 219 мс (окно ~63 мс); P отправлен после `AUTO_QUEUED`, но обработан после `SHADOW_BEGIN`; `prewindow_missed` 87,9 с; `PDA_SHADOW_SKIP real_open`/`AUTO_SKIP` отсутствуют; conflict=0, 0 ошибок Lua/AOB/ACCESS/Crash; runtime/сейвы восстановлены (`GOGSavesRestored=true`, `PreExistingRestored=true`) | Ветка prewindow в hidden не упражнена из-за узкого окна; нужен видимый/ручной сценарий/waiver |
 | G-206d | GOG 2.1.0, UE4SS | UE4SS 3.0.1 Beta #0, hidden desktop, TurnQueue v2 (`OpenCode-PDA`), ~100 модов | Alpha 3 `643ab12`, `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`, `-OpenPdaOnPrewarm`; workdir `pda_matrix_UE4SS_a1_s3_d1_20261225-121528` | повторная попытка `PDA_SHADOW_SKIP real_open` | **INVALID / harness timing miss (не продукт)** | READY 24 с; `SENT_P_PDA_PREWINDOW` 89,5 с; `prewindow_missed` 90,9 с (`fromReady` 66,9 с); HUD готов к prewarm — окно снова слишком узкое; `PDA_SHADOW_SKIP` отсутствует, conflict/timeout=0, 0 ошибок; runtime/сейвы восстановлены (`GOGSavesRestored=true`, `PreExistingRestored=true`) | Повторные hidden-попытки не считать PASS/FAIL; ветка остаётся host/CI-покрытой; требуется видимый/ручной сценарий или waiver |
 
-| G-207a | GOG 2.1.0, UE4SS, visible | UE4SS 3.0.1 Beta #0, ~100 модов, приватный DeskDive | baseline **1.1** (`ab5956d8…`), видимый запуск, без wake-ввода (игра оставалась на стартовом экране); workdir `pda_vis_baseline11_UE4SS_20261225-135532` | видимый запуск baseline 1.1 (первая попытка, harness без wake) | **FAIL/CRASH (baseline 1.1; не Alpha 3; ограничение harness — не входил в мир)** | `START 1.1 RC1`, `AUTO_QUEUED`, prewarm request, `SHADOW_REQUEST_START` → native `SHADOW_DEFER_HUD_NOT_READY`; на 161,2 с процесс завершился; crash `EXCEPTION_ACCESS_VIOLATION reading address 0x18`, callstack GameThread в `UE4SS` (offsets `+0xb9cd4d…+0xc7ca65…`), `CrashContext/Stalker2.log` без Lua/AOB ошибок; runtime/сейвы восстановлены (`PreExistingRestored=true`, `GOGSavesRestored=true`, `RuntimeClean=true`), 0 crash-ошибок Alpha3 | Наблюдение для PDAR-001/PDAR-030 (1.1 на многомодовом профиле); не Product FAIL Alpha 3; повтор с wake — G-207b |
+| G-207a | GOG 2.1.0, UE4SS, visible | UE4SS 3.0.1 Beta #0, ~100 модов, приватный DeskDive | baseline **1.1** (`ab5956d8…`), видимый запуск, без wake-ввода (игра оставалась на стартовом экране); workdir `pda_vis_baseline11_UE4SS_20261225-135532` | видимый запуск baseline 1.1 (первая попытка, harness без wake) | **FAIL/CRASH (baseline 1.1; не Alpha 3; ограничение harness — не входил в мир)** | `START 1.1 RC1`, `AUTO_QUEUED`, prewarm request, `SHADOW_REQUEST_START` → native `SHADOW_DEFER_HUD_NOT_READY`; на 161,2 с процесс завершился; crash-отчёт: `EXCEPTION_ACCESS_VIOLATION` (чтение по низкому адресу), callstack GameThread в модуле `UE4SS` (без адресов), `CrashContext/Stalker2.log` без Lua/AOB ошибок; runtime/сейвы восстановлены (`PreExistingRestored=true`, `GOGSavesRestored=true`, `RuntimeClean=true`), 0 crash-ошибок Alpha3 | Наблюдение для PDAR-001/PDAR-030 (1.1 на многомодовом профиле); не Product FAIL Alpha 3; повтор с wake — G-207b |
 | G-207b | GOG 2.1.0, UE4SS, visible | UE4SS 3.0.1 Beta #0, ~100 модов, приватный DeskDive/held-key/скриншоты | baseline **1.1** (`ab5956d8…`), видимый `-windowed -ResX=1280 -ResY=720`, wake Space, P open/close; workdir `pda_vis_baseline11b_UE4SS_20261225-150946` | видимый цикл baseline 1.1 + открытие/закрытие КПК (A/B) | **PASS (GAME-PASS видимого цикла и КПК 1.1)** | READY 72,16 с; prewarm request end 50,64 с от ready; native `SHADOW_REQUEST_ACCEPTED`→`SHADOW_DEFER_HUD_NOT_READY`→ (wake Space) `SHADOW_BEGIN_3000MS`/`SHADOW_MODE_FOREGROUND`/`SHADOW_OPEN_MEMBER`→`SHADOW_CLOSED_RESTORED` (57,69 с от ready; 3,0 с); P open/close скриншоты КПК/HUD; FMTX/FJ `display reused - no rebuild`; 26 CSV (WS max 21 690,8 МБ, private max 15 034,8 МБ); 0 Lua/AOB/ACCESS/Crash; runtime/сейвы восстановлены | Single-cycle A/B; длительный видимый тест/вердикт владельца по PDAR-030 остаётся |
 | G-207c | GOG 2.1.0, UE4SS, visible | UE4SS 3.0.1 Beta #0, ~100 модов, приватный DeskDive/held-key/скриншоты | Alpha 3 `643ab12` (`PDA-Ready-1.2-Alpha3-UE4SS-test1.zip` `d731355c…`), видимый, `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`; workdir `pda_vis_alpha3_UE4SS_20261225-141636` | видимый цикл Alpha 3 UE4SS + открытие/закрытие КПК (A/B) | **PASS (GAME-PASS видимого цикла и КПК Alpha 3 UE4SS)** | READY 29,23 с; `PDA_CONTEXT_STABLE` 58,77 с от ready; `AUTO_QUEUED` 88,008; prewarm `ms=156` 88,270; `SHADOW_BEGIN_3000MS` 88,409 (окно 139 мс); `PDA_SHADOW_ACTIVE` 88,549; `SHADOW_RESTORED reason=closed` ms=3110 91,605; `PDA_SHADOW_DONE`; 0 defer/tick reject/conflict/timeout/ошибок; P open/close скриншоты: КПК с вкладками (Фракции/Chronicle) и HUD; FMTX/FJ `PDA open: 8 tabs, 8 pages…`, `display reused - no rebuild`, `PDA closed`; 19 CSV (WS max 21 534,5 МБ, private max 15 138,5 МБ); runtime/сейвы восстановлены | Single-cycle A/B; PDAR-030 остаётся OPEN до длительного видимого теста/решения владельца |
 | G-207d | GOG 2.1.0, UE4SS, visible | UE4SS 3.0.1 Beta #0, ~100 модов, приватный DeskDive/held-key/скриншоты | Alpha 2 test1 `cc53fc7` (`PDA-Ready-1.2-Alpha2-UE4SS-test1.zip` `616f75ba…`), видимый, `AutoShadow=1, ShadowSeconds=3, Diagnostics=1`; workdir `pda_vis_alpha2_UE4SS_20261225-151634` | видимый цикл Alpha 2 test1 UE4SS + открытие/закрытие КПК (A/B) | **PASS (GAME-PASS видимого цикла и КПК Alpha 2; с транзиентными tick reject)** | READY 36,40 с; context stable 58,28 с от ready; prewarm `ms=125` 58,65 с; `SHADOW_BEGIN_3000MS` 58,78 с; `PDA_SHADOW_ACTIVE`; 14× `PDA_TICK_SLOT_REJECT` (транзиентные, пережиты); `SHADOW_RESTORED reason=closed` ms=4359 63,15 с; `PDA_SHADOW_DONE`; P open/close скриншоты КПК/HUD; FMTX/FJ `PDA open: 8 tabs…`, `display reused - no rebuild`; 20 CSV (WS max 21 777,0 МБ, private max 14 781,8 МБ); 0 conflict/timeout/ошибок Lua/AOB/ACCESS/Crash; runtime/сейвы восстановлены | PDAR-030 A/B: Alpha3 без tick reject/короче shadow_end (3 110 vs 4 359 мс); закрытие PDAR-030 требует длительного видимого теста/решения владельца |
@@ -230,8 +230,55 @@ Lua/AOB/`ACCESS_VIOLATION`, окружение восстановлено). Пр
 > используются как исходные данные для PDAR-001 до собственного
 > воспроизведения.
 
+### 3.4 Матрица 16 комбинаций конфигурации Alpha 3 (`643ab12`, опубликованный test1 artifact, GOG hidden)
+
+Точный runtime `643ab12` (`PDA-Ready-1.2-Alpha3-UE4SS-test1.zip` `d731355c…` /
+`PDA-Ready-1.2-Alpha3-ASI-test1.zip` `335c80ed…`), GOG 2.1.0 hidden,
+~100-модовый профиль, TurnQueue v2, `WakeEnter` (Space). Каждая строка —
+отдельный слот с восстановлением runtime/сейвов/логов
+(`GOGSavesRestored/SaveCfgUnchanged/S2AeRestored/ModsTxtRestored/UeLogRestored/
+RuntimeClean/PreExistingRestored=true`, `Leftovers=[]`, `CleanupErrors=[]`,
+`GameAlive=false`, 0 crash-каталогов). `AutoShadow=0` — no-write smoke
+(`Phase=completed`, `PDA_AUTO_DISABLED`, prewarm/shadow=0); `AutoShadow=1` —
+полный цикл `PDA_PREWARM_OK` → `SHADOW_BEGIN_{3,5}000MS` → `PDA_SHADOW_ACTIVE`
+→ `SHADOW_RESTORED reason=closed` → `PDA_SHADOW_DONE`.
+
+| ID / Edition | AutoShadow | ShadowSeconds | Diagnostics | Статус | Доказательство (workdir, ключевые поля) |
+|---|---:|---:|---:|---|---|
+| G-211a ASI | 1 | 3 | 1 | **PASS** | `pda_matrix_ASI_a1_s3_d1_20261225-154636`: `cycle_done` 90,2 с; prewarm=1; shadow 3 с closed/done=1; tick=1; diag=16; CSV 17; WS max 21 556,6 / private 14 898,3 МБ |
+| G-211b ASI | 0 | 3 | 0 | **PASS (no-write)** | `pda_matrix_ASI_a0_s3_d0_20261225-155418`: `completed` 58,4 с; `auto_disabled=true`; prewarm/shadow=0; tick=0; CSV 11; WS 21 004,2 / private 10 271,9 МБ |
+| G-211c ASI | 0 | 3 | 1 | **PASS (no-write)** | `pda_matrix_ASI_a0_s3_d1_20261225-155524`: `completed` 57,8 с; auto_disabled=true; diag=10; prewarm/shadow=0; CSV 11; WS 20 956,7 / private 10 245,6 МБ |
+| G-211d ASI | 0 | 5 | 0 | **PASS (no-write)** | `pda_matrix_ASI_a0_s5_d0_20261225-155942`: `completed` 57,9 с; auto_disabled=true; prewarm/shadow=0; CSV 11; WS 21 474,8 / private 10 872,2 МБ |
+| G-211e ASI | 0 | 5 | 1 | **PASS (no-write)** | `pda_matrix_ASI_a0_s5_d1_20261225-160047`: `completed` 57,6 с; auto_disabled=true; diag=10; prewarm/shadow=0; CSV 11; WS 21 354,0 / private 10 635,0 МБ |
+| G-211f ASI | 1 | 3 | 0 | **PASS** | `pda_matrix_ASI_a1_s3_d0_20261225-154455`: `cycle_done` 92,4 с; prewarm=1; shadow 3 с closed/done=1; tick=0; diag=0; CSV 18; WS 22 063,2 / private 15 112,2 МБ |
+| G-211g ASI | 1 | 5 | 0 | **PASS** | `pda_matrix_ASI_a1_s5_d0_20261225-154814`: `cycle_done` 93,9 с; prewarm=1; `SHADOW_BEGIN_5000MS` closed/done=1; tick=2; CSV 18; WS 22 138,4 / private 15 133,5 МБ |
+| G-211h ASI | 1 | 5 | 1 | **PASS** | `pda_matrix_ASI_a1_s5_d1_20261225-154956`: `cycle_done` 100,6 с; prewarm=1; shadow 5 с closed/done=1; tick=1; diag=17; CSV 19; WS 21 934,4 / private 15 210,1 МБ |
+| G-211i UE4SS | 0 | 3 | 0 | **PASS (no-write)** | `pda_matrix_UE4SS_a0_s3_d0_20261225-155145`: `completed` 69,0 с; auto_disabled=true; prewarm/shadow=0; CSV 13; WS 21 562,8 / private 10 865,6 МБ |
+| G-211j UE4SS | 0 | 3 | 1 | **PASS (no-write)** | `pda_matrix_UE4SS_a0_s3_d1_20261225-155302`: `completed` 67,8 с; auto_disabled=true; diag=10; prewarm/shadow=0; CSV 13; WS 21 499,7 / private 10 784,8 МБ |
+| G-211k UE4SS | 0 | 5 | 0 | **PASS (no-write)** | `pda_matrix_UE4SS_a0_s5_d0_20261225-155710`: `completed` 68,0 с; auto_disabled=true; prewarm/shadow=0; CSV 13; WS 21 601,6 / private 10 871,5 МБ |
+| G-211l UE4SS | 0 | 5 | 1 | **PASS (no-write)** | `pda_matrix_UE4SS_a0_s5_d1_20261225-155826`: `completed` 68,0 с; auto_disabled=true; diag=10; prewarm/shadow=0; CSV 13; WS 21 580,2 / private 10 877,2 МБ |
+| G-211m UE4SS | 1 | 3 | 0 | **PASS** | `pda_matrix_UE4SS_a1_s3_d0_20261225-154314`: `cycle_done` 92,7 с; prewarm=1; shadow 3 с closed/done=1; tick=1; diag=0; CSV 18; WS 21 679,4 / private 14 735,6 МБ |
+| G-211n UE4SS | 1 | 3 | 1 | **PASS** | `pda_matrix_UE4SS_a1_s3_d1_20261225-153341`: `cycle_done` 89,5 с (fromReady 64,4); prewarm=1; shadow 3 с closed/done=1; tick=0; diag=13; CSV 17; WS 21 647,7 / private 15 112,9 МБ |
+| G-211o UE4SS | 1 | 5 | 0 | **PASS** | `pda_matrix_UE4SS_a1_s5_d0_20261225-153946`: `cycle_done` 96,2 с; prewarm=1 (1 транзиентный `PDA_PREWARM_DEFER schedule_reject`); `SHADOW_BEGIN_5000MS` closed/done=1; tick=1; CSV 18; WS 21 480,4 / private 15 189,7 МБ |
+| G-211p UE4SS | 1 | 5 | 1 | **PASS** | `pda_matrix_UE4SS_a1_s5_d1_20261225-154131`: `cycle_done` 95,7 с; prewarm=1; shadow 5 с closed/done=1; tick=0; diag=14; CSV 18; WS 21 252,9 / private 15 143,9 МБ |
+
+**Итого Alpha 3 GOG hidden: 16/16 PASS** (8 no-write + 8 полный цикл;
+`conflict=0`, `timeout=0`, `crash_dirs=0`, 0 Lua/AOB/reflection/ACCESS/Crash
+во всех 16; runtime/сейвы восстановлены). Транзиентные `PDA_TICK_SLOT_REJECT`
+(1–2 в части прогонов) и 1 `PDA_PREWARM_DEFER schedule_reject` пережиты,
+циклы завершены; не FAIL. Предыдущие попытки `G-205a/b`, `G-206a/b` (CI stage
+artifacts) сохранены. Отдельный Steam cycle G-210a PASS.
+
 ## 4. Журнал обновлений матрицы
 
+- 2026-12-25 (итерация 28, матрица Alpha 3): **G-211a–p — 16/16 PASS**
+  (GOG hidden, ~100 модов, опубликованный Alpha 3 test1 artifact `643ab12`):
+  8/8 `AutoShadow=1` полный цикл (ASI/UE4SS × S3/S5 × D0/D1; все
+  `cycle_done`, prewarm=1, shadow 3/5 с closed/done, conflict/timeout=0,
+  0 ошибок) и 8/8 `AutoShadow=0` no-write (`completed`, `PDA_AUTO_DISABLED`,
+  prewarm/shadow=0, 0 ошибок); транзиентные tick reject 0–2 и 1
+  `PDA_PREWARM_DEFER schedule_reject` пережиты; runtime/сейвы восстановлены.
+  Баллы 81/100 без изменений.
 - 2026-12-25 (итерация 28, видимые целевые Alpha 3): добавлены G-207a–e
   (видимый цикл/КПК baseline 1.1 с crash-наблюдением без wake и PASS с wake;
   Alpha 2 test1 visible PASS с 14 transient tick reject/4,36 с shadow_end;

@@ -1498,3 +1498,46 @@ B3 15/20, B4 10/20, B5 13/15, B7 1/5; остаётся повторная GOG-п
   paused/host conflict), целевые игровые сценарии Alpha 3, Steam/внешние
   ворота, soak/perf; stable/Nexus не одобрены. Отчёт:
   `quality/results/2026-12-25-iteration-27-alpha3-test1-prerelease.md`.
+## Дополнение итерации 28 (2026-12-25): целевые видимые/скрытые проверки Alpha 3 (`643ab12`), матрица 16/16; soak выполняется
+
+- **Видимые целевые (GOG, приватный DeskDive/held-key, TurnQueue v2, восстановление runtime/сейвов):**
+  - **G-207c Alpha 3 UE4SS visible** — PASS цикла/КПК: READY 29,2 с,
+    context stable 58,8 с от ready, prewarm 156 мс, shadow begin 88,4 с,
+    `SHADOW_RESTORED reason=closed` ms=3110, `PDA_SHADOW_DONE`; 0 tick
+    reject/ошибок; FMTX/FJ `display reused - no rebuild`.
+  - **G-207d Alpha 2 test1 visible** — PASS цикла/КПК (14 транзиентных
+    `PDA_TICK_SLOT_REJECT`, shadow_end 4359 мс, 0 ошибок); **G-207b baseline
+    1.1 visible с wake** — PASS цикла/КПК (57,7 с от ready, shadow 3,0 с,
+    FMTX/FJ reuse); **G-207a baseline 1.1 без wake** — crash
+    `EXCEPTION_ACCESS_VIOLATION` в модуле UE4SS на стартовом экране
+    (наблюдение для PDAR-001, не Alpha 3); **G-207e Alpha 3 ASI visible** —
+    PASS цикла/КПК (shadow_end 3000 мс, 1 tick reject).
+  - **G-208f Alpha 3 UE4SS visible prewindow** — **PASS
+    `PDA_SHADOW_SKIP real_open`**: реальный КПК открыт во время prewarm,
+    `SHADOW_BEGIN/ACTIVE/DONE`=0, `auto_skip`=0, 0 ошибок/конфликтов/timeout;
+    G-208c/d — PASS `AUTO_SKIP existing_pda`; G-208a/b/e сохранены как
+    INVALID/harness-попытки (не product FAIL).
+  - **G-209b UE4SS D0 worldchange** — PASS: загрузка сохранения →
+    `PDA_CONTEXT_LOST`, новый контроллер в том же `manager=37716:1609`
+    (284828:82261→191204:219591), `prewarm_ok=2`, `shadow_done=2`, 13
+    транзиентных tick reject, 0 ошибок; **G-209c ASI D0 worldchange** — PASS
+    (контроллер 191433:219692, prewarm 70662:278027, 1 tick reject, 0 ошибок);
+    G-209a — INVALID (диалог подтверждения не был подтверждён harness).
+  - **G-210a Steam 2.1.5 ASI visible** — PASS видимого цикла (динамические RVA,
+    prewarm ms=203, shadow_end 3063 мс, 0 ошибок, `EnvRestored=true`,
+    `SavedOriginalUnchanged=true`); без приватного DeskDive (held-key wake).
+- **G-211a–p: матрица 16/16 PASS (GOG hidden ~100 модов, опубликованный
+  test1 artifact `643ab12`):** 8/8 `AutoShadow=1` полный цикл (ASI/UE4SS ×
+  S3/S5 × D0/D1; `cycle_done`, prewarm=1, shadow 3/5 закрыт/done, tick reject
+  0–2, 1 `PDA_PREWARM_DEFER schedule_reject` пережит, conflict/timeout/ошибки=0)
+  и 8/8 `AutoShadow=0` no-write (`completed`, `PDA_AUTO_DISABLED`,
+  prewarm/shadow=0, 0 ошибок); все окружения восстановлены.
+- **Статусы:** PDAR-022/023/027 — FIXED/HOST-PASS/CI + GAME-PASS целевых
+  сценариев, но **не CLOSED** до решения владельца/Issue; PDAR-030 остаётся
+  OPEN (single-cycle A/B не показал регрессии Alpha 3; нужен длительный
+  видимый тест/вердикт); PDAR-024/025/PDAR-001 OPEN; PDAR-022/023/026/027/028/
+  029/032 не CLOSED; stable/Nexus не одобрены.
+- **2ч+ soak Alpha 3 (G-212a, UE4SS A1 S3 D1 hidden):** запущен; **NOT DONE**
+  до завершения/анализа; баллы не начисляются до результата.
+- **Баллы:** 81/100 (81%) без изменений; B7 3/5; стадия 3/7 (2/7); веса не
+  менялись. Отчёт: `quality/results/2026-12-25-iteration-28-alpha3-visible-targeted.md`.

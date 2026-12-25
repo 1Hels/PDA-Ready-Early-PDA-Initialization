@@ -868,3 +868,24 @@ G-106c, полная матрица и финальный soak — BLOCKED до 
   stable/Nexus не одобрены. Остаются видимый тест владельца/видимый A/B
   PDAR-030, целевые сценарии Alpha 3, Steam/внешние ворота, soak/perf.
   Отчёт: `quality/results/2026-12-25-iteration-27-alpha3-test1-prerelease.md`.
+## Дополнение итерации 28 (2026-12-25): целевые сценарии и матрица Alpha 3 (`643ab12`)
+
+- Выполнены видимые GOG-сценарии (приватный DeskDive/held-key, TurnQueue v2,
+  восстановление): **G-207c Alpha 3 UE4SS** и **G-207e Alpha 3 ASI** — PASS
+  видимого цикла/КПК; **G-207b baseline 1.1** с wake — PASS цикла/КПК;
+  **G-207d Alpha 2 test1** — PASS (14 транзиентных tick reject, shadow_end
+  4359 мс против 0/3110 мс у Alpha 3); **G-207a baseline 1.1 без wake** —
+  crash `EXCEPTION_ACCESS_VIOLATION` в UE4SS на стартовом экране (наблюдение
+  PDAR-001, не Alpha 3); **G-208f Alpha 3 visible prewindow** — PASS
+  `PDA_SHADOW_SKIP real_open` (без shadow begin/active/done, 0 ошибок);
+  **G-209b/c UE4SS+ASI D0** — PASS `PDA_CONTEXT_LOST` → новый контроллер в
+  том же manager → `prewarm_ok=2`/`shadow_done=2`, 0 ошибок; **G-210a Steam
+  2.1.5 ASI visible** — PASS цикла.
+- **G-211a–p: матрица 16/16 PASS** (GOG hidden, опубликованный test1 artifact
+  `643ab12`): 8/8 AutoShadow=1 (+8 no-write AutoShadow=0); conflict/timeout/
+  crash=0; runtime/сейвы восстановлены.
+- **Баллы 81/100 (81%) без изменений**; B7 3/5; стадия 3/7 (2/7). PDAR-022/
+  023/027 — GAME-PASS целевых сценариев, но не CLOSED (решение владельца/
+  Issue); PDAR-030, PDAR-024/025, PDAR-001 остаются OPEN/условиями;
+  stable/Nexus не одобрены. 2ч+ soak Alpha 3 запущен, **NOT DONE**.
+  Отчёт: `quality/results/2026-12-25-iteration-28-alpha3-visible-targeted.md`.
