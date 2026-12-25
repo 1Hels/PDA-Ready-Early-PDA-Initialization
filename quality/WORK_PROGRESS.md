@@ -1569,3 +1569,22 @@ B3 15/20, B4 10/20, B5 13/15, B7 1/5; остаётся повторная GOG-п
   CLOSED (Issue/решение владельца); PDAR-030, PDAR-024/025, PDAR-001 OPEN;
   PDAR-028/029/032 не CLOSED; stable/Nexus не одобрены. Отчёт:
   `quality/results/2026-12-25-iteration-28-alpha3-visible-targeted.md`.
+## Обновление итерации 29 (2026-12-25): PDAR-022/023 CLOSED после проверки критериев
+
+- **PDAR-022 (Issue #5) — CLOSED:** критерии проверены по Alpha 3 `643ab12`:
+  исправление/CI green; D0 idle 20 с (G-202q, G-206b), D0+смена мира/
+  контроллера (G-209b/c), soak 7260,6 с (G-212a), матрица 16/16 (G-211a–p),
+  0 ошибок/конфликтов/timeout. Ограничение: `scan=0`/CPU worker в D0
+  отдельно не измерялись; остановка подтверждена кодом/host-тестами и
+  поведением без потерь контекста. Issue #5 закрыт с evidence-комментарием.
+- **PDAR-023 (Issue #6) — CLOSED:** GOG visible целевые ветки
+  `PDA_SHADOW_SKIP real_open` (G-208f) и `AUTO_SKIP existing_pda` (G-208c/d,
+  G-202p) PASS; Steam 2.1.5 ASI visible цикл G-210a PASS; 0 late shadow/
+  конфликтов/timeout/ошибок. Ограничение: Steam prewindow отдельно не
+  запускался (общее ядро). Issue #6 закрыт с evidence-комментарием.
+- **Баллы 81/100 (81%) без изменений**; B7 3/5; стадия 3/7 (2/7); веса не
+  менялись. Runtime `643ab12`, prerelease `v1.2-alpha3-test1-643ab12` без
+  изменений; PDAR-027/028/029/032 не CLOSED; PDAR-030/024/025/001 OPEN;
+  stable/Nexus не одобрены. Следующие проверки: death-respawn Alpha 3,
+  Steam UE4SS Alpha 3, FPS/visible A/B 1.1 vs Alpha 3, ревизия остальных
+  условий.
