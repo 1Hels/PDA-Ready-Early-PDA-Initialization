@@ -1,0 +1,245 @@
+# Итерация 28 — видимые целевые сценарии Alpha 3 (`643ab12`): видимый цикл/PDA, prewindow `PDA_SHADOW_SKIP real_open`
+
+**Дата:** 2026-12-25
+**Стадия:** 3/7 (завершены 2/7)
+**Взвешенный прогресс:** 81/100 (81%) без изменения баллов; веса не менялись; B7 3/5.
+**Рекомендуемый уровень размышлений:** высокий.
+
+## 1. Условия
+
+- GOG 2.1.0, ~100-модовый профиль владельца, UE4SS 3.0.1 Beta #0, runtime Alpha 3
+  `643ab12` (артефакт prerelease `PDA-Ready-1.2-Alpha3-UE4SS-test1.zip`,
+  SHA256 `d731355cb2a4e05d412e30a2e4b519d15ef732f287c7b9ec93b481d07b0bfe29`),
+  TurnQueue v2 (`OpenCode-PDA`), приватный `deskdive.exe mcp --headless`
+  (изолированный HOME; общий MCP/UI не затрагивались).
+- Бэкап/восстановление runtime-файлов, GOG-сейвов, `S2AE.cfg`, `mods.txt`,
+  логов; после каждого прогона: `GOGSavesRestored=true`,
+  `PreExistingRestored=true`, `RuntimeClean=true`, `GameAlive=false`.
+- Наблюдение/скриншоты — приватный DeskDive (`desktop_observe`); ввод —
+  удерживаемые клавиши (140 мс) после Win32-фокуса на окно своей игры:
+  одиночные DeskDive `key`-тапы игра не успевала опросить (Space на стартовом
+  экране сработал, но P/Escape в игровом мире — нет; удержание клавиши
+  сработало: PDA открылся; это ограничение harness, не продукта).
+- Стартовый экран GOG «Для продолжения нажмите любую кнопку» требует ввода:
+  без него мод инициализируется/прогревается в стартовом контексте, но
+  игровой мир не загружается. Harness шлёт Space (удержание 140 мс) после
+  `Startup auto-load native Continue press dispatched` (S2AE.log), повторяя
+  каждые 7 с до появления HUD (`PDA_DIAG_OPENVIEWS count>=1` / shadow).
+
+## 2. Видимый цикл Alpha 3 UE4SS + открытие/закрытие PDA
+
+- **G-207b (workdir `pda_vis_alpha3_UE4SS_20261225-141636`) — PASS видимого
+  цикла.**
+  - `READY` 29.23 с от запуска; `PDA_CONTEXT_STABLE` 88.005 с (ready+58.77);
+    `AUTO_QUEUED` 88.008; `PDA_PREWARM_OK` 88.270; `SHADOW_BEGIN_3000MS`
+    88.409 (окно 139 мс); `PDA_SHADOW_ACTIVE` 88.549; `SHADOW_RESTORED
+    reason=closed` 91.605 (ms=3110); `PDA_SHADOW_DONE` 91.607.
+  - Никаких `PDA_SHADOW_DEFER`, conflict/timeout, tick reject=0; 0 ошибок
+    Lua/AOB/ACCESS/Crash; 0 crash-каталогов.
+  - Через 8 с после цикла: `hud_after_cycle` (в игре HUD),
+    удерживаемый P → `pda_open` (PDA открыт: вкладки Карта, Журнал, Заметки,
+    Улучшения, Статистика, Рейтинг, Сообщения, Фракции, Chronicle; FMTX/FJ
+    вкладки на месте), P → `pda_closed` (HUD). В `UE4SS_new.log`:
+    `[FMTX native] PDA open: 8 tabs, 8 pages...`, `[FJ native] PDA open...`,
+    `[FMTX] display reused - no rebuild`, `[FJ native] state...`;
+    `[FMTX] PDA closed - display kept`; при реальном открытии FMTX/FJ не
+    пересобирали страницы повторно (следствие прогрева/теневого окна).
+  - Метрики: 19 CSV-сэмплов, WS max 21 534,5 МБ, private max 15 138,5 МБ
+    (видимый запуск, один прогон; не замена soak/профилированию).
+  - Runtime/сейвы восстановлены (`RuntimeClean=true`, `PreExistingRestored=true`).
+
+- **G-207a (workdir `pda_vis_baseline11_UE4SS_20261225-135532`) — FAIL/CRASH
+  baseline 1.1 (не Alpha 3; ограничение harness: не был отправлен wake).**
+  - Baseline 1.1 (`ab5956d8…`), видимый запуск на том же ~100-модовом
+    профиле; Space не отправлялся, игра оставалась на стартовом экране.
+    Мод дошёл до `START 1.1RC1`, `AUTO_QUEUED`, `PREWARM_CALL_REQUEST_END`,
+    `SHADOW_REQUEST_START`, native `SHADOW_REQUEST_ACCEPTED` →
+    `SHADOW_DEFER_HUD_NOT_READY`; на 161,2 с процесс завершился.
+    Crash-каталог `UECC-Windows-49DC61DF41BB126A8588FF96E00397E1_0000`:
+    `EXCEPTION_ACCESS_VIOLATION reading address 0x0000000000000018`,
+    callstack GameThread в модуле `UE4SS` (Offsets UE4SS+0xb9cd4d … +0xc7ca65 …).
+    Lua/AOB/reflection ошибок в `UE4SS.log` нет; runtime/сейвы восстановлены.
+  - Это наблюдение относится к известному PDAR-001 (baseline 1.1 не
+    рекомендуется на многомодовом профиле) и/или условиям стартового экрана;
+    для корректного A/B требуется повтор baseline 1.1 с wake и Alpha 2 test1
+    по той же методике (см. раздел 4).
+
+## 3. `PDA_SHADOW_SKIP real_open` в prewindow (PDAR-023) — PASS
+
+- **G-208f (workdir `pda_vis_alpha3prewin6_UE4SS_20261225-144316`) — PASS
+  целевой ветки `PDA_SHADOW_SKIP real_open`.**
+  - `READY` 28.302 с; wake Space ×4 до HUD; `PDA_CONTEXT_STABLE` 89.398 с
+    (ready+61.096); `AUTO_QUEUED` 89.444; в тот же момент отправлен
+    удерживаемый P (`CLIENT_SEND_P_AFTER_AUTO_QUEUED` 89.450).
+  - После P — 3 с лёгких относительных движений мыши (n=10, ±2 px,
+    `PREWINDOW_JIGGLE_DONE` 91.245), чтобы реальное открытие КПК успело
+    завершиться, пока auto-shadow откладывается по
+    `PDA_SHADOW_DEFER recent_or_invalid_input_stamp` (5 записей в
+    `PDAReady.log`). В `PDAReady.log`: `PDA_PREWARM_OK` 91.307,
+    **`PDA_SHADOW_SKIP real_open` 91.302**; `SHADOW_BEGIN_*`/`PDA_SHADOW_ACTIVE`/
+    `PDA_SHADOW_DONE` отсутствуют (0), `auto_skip_existing_pda=0`,
+    conflict/timeout=0, tick reject=0, 0 ошибок Lua/AOB/ACCESS/Crash.
+  - Визуально: `prewindow_result.jpg` — открытый КПК (Карта/вкладки, включая
+    Фракции/Chronicle); FMTX/FJ зафиксировали реальное открытие
+    (`[FMTX native] PDA open: 8 tabs...`, `[FJ native] PDA open...`,
+    `[FJ native] state...`), FMTX построил 196 ячеек после открытия
+    (`cells: 196 built` build #1) и закрытие (`PDA closed - display kept`);
+    `PDA_DIAG_OPENVIEWS`/`PDA_DIAG_VIEW` не успели попасть в лог до остановки
+    (D1-диагностика пишет раз в 5 с) — целевой маркер ядра и скриншот есть.
+  - Runtime/сейвы восстановлены; отчёт/логи в workdir.
+- **Предыдущие попытки (сохранены, не product FAIL):**
+  - G-208a `…142453`: P отправлен на `AUTO_QUEUED`, но без удержания
+    «свежего ввода»: `PDA_SHADOW_DEFER recent_or_invalid_input_stamp` →
+    `SHADOW_BEGIN` через 0,25 с; КПК реально открылся уже в теневом окне
+    (`FMTX PDA open` 26.727), что дало `SHADOW_RESTORED reason=foreground_input`;
+    `PDA_SHADOW_SKIP`=0, 0 ошибок. Это штатная fail-safe реакция на ввод.
+  - G-208b `…142802`: триггер по неверному маркеру не сработал, P не
+    отправлялся; `controller_timeout` 6 мин; 0 ошибок. INVALID harness.
+  - G-208c `…143445`: P отправлен слишком рано (за 3,24 с до stable):
+    КПК уже в `OpenViews` к `SH_AUTO` → **`AUTO_SKIP existing_pda`**
+    (ветка PDAR-023 подтверждена на Alpha 3 визуально; prewarm=0, 0 ошибок).
+  - G-208d `…143651`: P за 2,34 с до stable → снова
+    **`AUTO_SKIP existing_pda`**; 0 ошибок. INVALID для целевой ветки
+    `PDA_SHADOW_SKIP real_open`, но валидный PASS ветки `AUTO_SKIP existing_pda`.
+  - G-208e `…143855`: HUD-маркер появился одновременно с `PDA_CONTEXT_STABLE`,
+    P не отправлялся; `prewindow_timeout` 160 с; prewarm/shadow PASS без
+    ошибок, целевая ветка не упражнялась. INVALID harness.
+
+## 4. D0 + смена мира/контроллера после цикла (`PDA_CONTEXT_LOST` → новый цикл)
+
+- **G-209a (workdir `pda_vis_alpha3d0wc_UE4SS_20261225-144908`, D0) —
+  INVALID harness (не продукт):** первый цикл до `PDA_SHADOW_DONE` PASS
+  (prewarm 88.112 с, shadow 88.240→91.542, 0 ошибок, tick=0), затем пауза →
+  «Загрузить» → F; появился диалог подтверждения «Несохранённый прогресс
+  будет утерян. F Принять», который harness не подтвердил; `PDA_CONTEXT_LOST`
+  не наблюдался, второй цикл не начат; timeout 120 с, окружение восстановлено.
+  Исправлено в harness (повторное F + авто-Space на повторном стартовом
+  экране), повтор — G-209b.
+
+- **G-209b (workdir `pda_vis_alpha3d0wc2_UE4SS_20261225-145344`, UE4SS, D0,
+  `AutoShadow=1, ShadowSeconds=3, Diagnostics=0`) — PASS D0+смена
+  мира/контроллера после цикла.**
+  - Первый цикл: `PDA_CONTEXT_STABLE manager=37716:1609 controller=284828:82261
+    pawn=315587:92470`, `AUTO_QUEUED`, `PDA_PREWARM_OK 386761:129823`,
+    `SHADOW_BEGIN_3000MS`/`PDA_SHADOW_ACTIVE`/`SHADOW_RESTORED reason=closed`/
+    `PDA_SHADOW_DONE` (elapsed 90.235 с; 0 ошибок, tick=0).
+  - После 8 с: пауза (`Escape`) → «Загрузить» → F → диалог подтверждения →
+    F (`WC_LOAD_TRIGGERED` 107.074 с). Через 1.83 с — **`PDA_CONTEXT_LOST`**
+    (108.901 с). Далее новый контекст: `PDA_CONTEXT_STABLE manager=37716:1609
+    controller=191204:219591 pawn=163027:229373 engine=37475:1538` (менеджер
+    тот же, контроллер/пешка новые), `AUTO_QUEUED`, `PDA_PREWARM_OK
+    72571:276915`, `PDA_SHADOW_DEFER hud_not_ready` (загрузочный экран),
+    13× `PDA_TICK_SLOT_REJECT` (транзиентные, пережиты), затем после
+    авто-Space harness (`WC_WAKE_SPACE`) — `SHADOW_BEGIN_3000MS`/
+    `SHADOW_MODE_FOREGROUND`/`PDA_SHADOW_ACTIVE`/`SHADOW_RESTORED
+    reason=closed`/`PDA_SHADOW_DONE` (второй цикл, 225.089 с).
+  - Итог: `context_lost=1`, `prewarm_ok=2`, `shadow_begin_3000=2`,
+    `shadow_done=2`, tick reject=13, conflict/timeout=0, 0 ошибок
+    Lua/AOB/ACCESS/Crash, crash=0; `GOGSavesRestored=true`,
+    `PreExistingRestored=true`, `RuntimeClean=true`, `GameAlive=false`.
+  - **Значение для PDAR-027:** после цикла новый контроллер в том же
+    `manager=37716:1609` получил новый prewarm (`PDA_PREWARM_OK
+    72571:276915`) и новый shadow-цикл, а не `AUTO_SKIP existing_pda` по
+    старому прогретому виду. Это прямое игровое подтверждение устранения
+    R-07 (`scan.pda_any_seen`) для смены контроллера после цикла (через
+    загрузку сохранения; отдельный death-respawn сценарий не выполнялся —
+    см. раздел 7).
+
+- **G-209c (workdir `pda_vis_alpha3asiwc_ASI_20261225-152802`, ASI, D0,
+  `AutoShadow=1, ShadowSeconds=3, Diagnostics=0`) — PASS ASI D0+смена
+  мира/контроллера после цикла.**
+  - `PDA_ADAPTER=ASI`, `PDA_CONFIG_FILE=PDAShadowConfig.txt`; первый цикл
+    `manager=37716:1609 controller=284828:82261 pawn=315155:92451` →
+    prewarm/target `390350:132693`, shadow closed/done; пауза/загрузка/F/F;
+    **`PDA_CONTEXT_LOST`** (113.369 с); второй контекст `manager=37716:1609
+    controller=191433:219692 pawn=163232:229472`, `PDA_PREWARM_OK
+    70662:278027`; `PDA_SHADOW_DEFER hud_not_ready` + `recent_or_invalid_input_stamp`
+    после `WC_WAKE_SPACE` → `SHADOW_BEGIN_3000MS`/`PDA_SHADOW_ACTIVE`/
+    `SHADOW_RESTORED reason=closed`/`PDA_SHADOW_DONE`.
+  - Итог: `context_lost=1`, `prewarm_ok=2`, `shadow_done=2`, tick reject=1,
+    conflict/timeout=0, 0 ошибок Lua/AOB/ACCESS/Crash, crash=0;
+    runtime/сейвы восстановлены (`RuntimeClean=true`, `PreExistingRestored=true`).
+
+## 5. Видимый A/B PDAR-030: 1.1 baseline vs Alpha 2 test1 vs Alpha 3 test1
+
+Одинаковая методика: GOG 2.1.0, ~100-модовый профиль, видимый запуск
+`-windowed -ResX=1280 -ResY=720`, приватный DeskDive (наблюдение/скриншоты),
+удерживаемые клавиши после Win32-фокуса, Space-пробуждение стартового экрана,
+ожидание полного auto-цикла, затем P (открыть КПК) → наблюдение → P (закрыть)
+→ наблюдение. По одному прогону на сборку (single-cycle A/B; не длительный
+soak/не оценка субъективных фризов вне цикла).
+
+| Сборка | Готовность от запуска | Context stable / prewarm от ready | Shadow | Завершение/наблюдение | Ошибки/краши |
+|---|---:|---:|---|---|---|
+| **1.1 baseline** `pda_vis_baseline11b_UE4SS_20261225-150946` | 72.16 с (READY `START 1.1RC1`) | prewarm request end 50.64 с; native accept 50.65 с | defer HUD → begin 54.67 с; closed 57.69 с (3.0 с) | `SHADOW_CLOSED_RESTORED`; P open/close (скриншоты КПК/ HUD); FMTX/FJ `display reused - no rebuild`; 26 CSV, WS max 21 690.8 МБ, private max 15 034.8 МБ | 0 Lua/AOB/ACCESS/crash; tick reject не применим/не считался |
+| **Alpha 2 test1** (`cc53fc7`) `pda_vis_alpha2_UE4SS_20261225-151634` | 36.40 с | 58.28 с / prewarm 58.65 с (ms=125) | begin 58.78 с; closed 63.15 с (`shadow_end ms=4359`) | `PDA_SHADOW_DONE`; P open/close (скриншоты КПК/HUD); FMTX `display reused - no rebuild`, FJ state/emblems; 20 CSV, WS max 21 777.0 МБ, private max 14 781.8 МБ | 14× `PDA_TICK_SLOT_REJECT` (транзиентные), 0 conflict/timeout/ошибок/Lua/AOB/ACCESS/Crash |
+| **Alpha 3 test1** (`643ab12`) `pda_vis_alpha3_UE4SS_20261225-141636` | 29.23 с | 58.77 с / prewarm 59.04 с (ms=156) | begin 59.18 с (окно 139 мс); closed 62.37 с (`shadow_end ms=3110`) | `PDA_SHADOW_DONE`; P open/close (скриншоты КПК с вкладками Фракции/Chronicle/HUD); FMTX/FJ `display reused - no rebuild`; 19 CSV, WS max 21 534.5 МБ, private max 15 138.5 МБ | 0 tick reject, 0 conflict/timeout/ошибок/Lua/AOB/ACCESS/Crash |
+
+- **Вывод по PDAR-030 (ограниченный):** в одинаковом видимом цикле Alpha 3
+  не показала регрессии относительно 1.1/Alpha 2: цикл завершён, КПК
+  открылся/закрылся, реальное открытие не вызвало пересборку FMTX/FJ
+  (`display reused`), ошибок/крашей нет; Alpha 3: 0 транзиентных
+  `PDA_TICK_SLOT_REJECT` и `shadow_end` 3.11 с против 14 reject и 4.36 с у
+  Alpha 2 test1 (транзиентные reject'ы Alpha 2 пережиты, не FAIL).
+  Субъективные фризы/«вкладки не прогреты» из сообщения владельца в одном
+  видимом цикле не воспроизведены; для закрытия PDAR-030 нужен длительный
+  видимый тест/вердикт владельца (single-cycle A/B недостаточен).
+- **Отдельное наблюдение baseline 1.1 (G-207a, `pda_vis_baseline11_UE4SS_20261225-135532`):**
+  при запуске без wake-ввода (игра оставалась на стартовом экране «Для
+  продолжения нажмите любую кнопку» ~161 с) процесс завершился
+  `EXCEPTION_ACCESS_VIOLATION reading address 0x18`, callstack GameThread в
+  модуле `UE4SS` (`UE4SS+0xb9cd4d … +0xc7ca65 …`), crash-дамп
+  `UECC-Windows-49DC61DF41BB126A8588FF96E00397E1_0000`; Lua/AOB/reflection
+  ошибок в `UE4SS.log` нет; runtime/сейвы восстановлены. С wake-вводом
+  baseline 1.1 (G-207b) полный цикл и КПК прошли без ошибок. Наблюдение
+  сохранено как возможное проявление известного PDAR-001 (1.1 на
+  многомодовом профиле), не как Alpha 3 дефект; для PDAR-001/030 требуется
+  отдельная оценка/подтверждение.
+
+- **Alpha 3 ASI visible (G-207e, `pda_vis_alpha3asi_ASI_20261225-152242`) —
+  PASS:** `PDA_ADAPTER=ASI`, `PDA_CONFIG_FILE=PDAShadowConfig.txt`,
+  `READY` 13.4 с; context stable 77.14 с от ready; prewarm 156 мс; shadow
+  begin 77.59 с, `SHADOW_RESTORED reason=closed` ms=3000, `PDA_SHADOW_DONE`;
+  1 транзиентный `PDA_TICK_SLOT_REJECT`; 0 ошибок/AOB/ACCESS/Crash; P
+  open/close (скриншоты КПК/HUD), FMTX `display reused - no rebuild`;
+  20 CSV, WS max 22 059.3 МБ, private max 15 124.3 МБ; runtime/сейвы
+  восстановлены.
+
+## 6. Steam 2.1.5 + ASI Alpha 3 (G-210a)
+
+- **G-210a (workdir `pda_steam_visible2_ASI_a1_s3_d1_20261225-153118`) —
+  PASS видимого цикла Steam 2.1.5 ASI (test candidate runtime `643ab12`).**
+  - Запуск через Steam `-applaunch 1643320 -UserDir=<temp userdir> -windowed
+    -ResX=1280 -ResY=720`; зарегистрированы Steam-лончер, `Stalker2.exe`
+    (wrapper), `Stalker2-Win64-Shipping.exe` (child); `UserDirArgumentForwarded=true`;
+    `SavedOriginalUnchanged=true`, `RuntimeClean=true`, `EnvRestored=true`,
+    `CleanupErrors=[]`.
+  - `PDAReady.log`: `PDA Native Core 1.2 Alpha 3`, `PDA_ADAPTER=ASI`,
+    `PDA_DISCOVERY_OK` (динамические Steam-2.1.5 RVA: TICK `0x6A7BCA`,
+    FNAME `0x204D520`, PROCESS `0x212C7B8`, GMALLOC `0x9FBE700`, VIEWFN
+    `0x2FC619A`, FNAME_CTOR `0x204C670`, `PDA_REFLECTION_NAMES_OK`, 3
+    `PDA_REFLECT_FUNCTION`), `PDA_CONTEXT_STABLE manager=37764:1616
+    controller=284864:82257 pawn=315865:92566`, `AUTO_QUEUED`,
+    `PDA_PREWARM_OK 377799:131036` (`prewarm ms=203`),
+    `PDA_SHADOW_DEFER hud_not_ready` (затем после wake Space),
+    `SHADOW_BEGIN_3000MS`/`SHADOW_MODE_FOREGROUND`/`PDA_SHADOW_ACTIVE`/
+    `SHADOW_RESTORED reason=closed` (`shadow_end ms=3063`)/`PDA_SHADOW_DONE`.
+  - 0 Lua/AOB/ACCESS/Crash; `PDA_TICK_SLOT_REJECT count=0`; `S2AE_new.log`
+    сообщает `initialized with errors` для Steam 2.1.5, но auto-load отработал;
+    ввод Space выполнен Win32 held-key (не приватный DeskDive; этот прогон
+    `-SkipDeskDive`, скриншоты не снимались; видимый рабочий стол). Это
+    ограничение harness/наблюдения, не продукта.
+- **Steam UE4SS Alpha 3:** в этой сессии не запускался (см. раздел 7).
+
+## 7. Оставшиеся проверки
+
+- Применимая матрица конфигураций Alpha 3 (batch выполняется; результаты
+  будут добавлены).
+- 2ч+ soak и производительность/память (планируется/выполняется; результаты
+  будут добавлены).
+- Отдельный death-respawn сценарий PDAR-027 (смена контроллера после цикла
+  подтверждена через загрузку сохранения в том же manager — G-209b/c; чистый
+  death-respawn не выполнялся).
+- Steam UE4SS Alpha 3, длительный видимый тест/вердикт владельца по PDAR-030,
+  закрытие Issues/принятие владельцем.
+

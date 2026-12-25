@@ -566,7 +566,7 @@ D04-дельта-ревизия нового SHA и реальная игров�
 | Поле | Значение |
 |---|---|
 | **ID** | PDAR-022 |
-| **Статус** | **FIXED-SOURCE + HOST-PASS/CI + GAME-PASS D0-цикла/20с idle** (`30c0a61`/`cc53fc7`, CI 51607913163/51611611562, 108 host; G-202o D1 базовый цикл PASS; **G-202q** `cc53fc7` GOG hidden ~100 модов, `Diagnostics=0`: `cycle_done_idle`, 107,6 с, 20 с idle после `PDA_SHADOW_DONE`, 0 `PDA_CONTEXT_LOST`/ошибок/конфликтов/timeout, окружение/test3 восстановлены); **не CLOSED** — ожидает D04-ревизии/принятия владельцем (изолированный CPU worker/`scan=0` в D0 логе не измерялись) |
+| **Статус** | **FIXED-SOURCE + HOST-PASS/CI + GAME-PASS D0-цикла/20 с idle и D0+смены мира/контроллера** (`30c0a61`/`cc53fc7`, CI 51607913163/51611611562, 108 host; G-202o D1-цикл; G-202q D0+20 с idle; G-206b Alpha3 D0+20 с idle; **G-209b/c Alpha3 `643ab12` visible UE4SS+ASI: загрузка сохранения → `PDA_CONTEXT_LOST`, новый контроллер в том же `manager`, `prewarm_ok=2`/`shadow_done=2`, 0 ошибок/конфликтов/timeout, runtime/сейвы восстановлены**); **не CLOSED** — ожидает принятия владельцем/закрытия Issue #5 и остаточных условий.
 | **Приоритет** | P2 (фоновая производительность/нагрузка worker; возможный вклад в просадку FPS/лаги не доказан — см. PDAR-025) |
 | **Дата регистрации** | 2026-12-24 |
 | **Источник** | Анализ логов GOG-сессии владельца на test3 (`3aca70d`), только чтение; сообщения владельца о просадке FPS/лагах |
@@ -590,7 +590,7 @@ D04-дельта-ревизия нового SHA и реальная игров�
 | Поле | Значение |
 |---|---|
 | **ID** | PDAR-023 |
-| **Статус** | **FIXED-SOURCE + HOST-PASS/CI + GAME-PASS ветки `AUTO_SKIP existing_pda`** (`30c0a61`/`cc53fc7`, CI 51607913163/51611611562; G-202o базовый цикл PASS; **G-202p** `cc53fc7` GOG hidden ~100 модов: реальный КПК открыт при HUD до prewarm → `AUTO_SKIP existing_pda`, prewarm/shadow не запускались, 0 ошибок/конфликтов, окружение/test3 восстановлены); ветка `PDA_SHADOW_SKIP real_open` в prewindow отдельным игровым сценарием не упражнялась; **не CLOSED** — ожидает D04-ревизии/принятия владельцем |
+| **Статус** | **FIXED-SOURCE + HOST-PASS/CI + GAME-PASS веток `AUTO_SKIP existing_pda` и `PDA_SHADOW_SKIP real_open`** (`30c0a61`/`cc53fc7` + Alpha 3 `643ab12`, CI 51607913163/51611611562/51683141653; G-202p `AUTO_SKIP`; G-208c/d Alpha3 visible `AUTO_SKIP existing_pda`; **G-208f Alpha3 `643ab12` visible prewindow: реальный КПК открыт во время prewarm → `PDA_SHADOW_SKIP real_open`, `SHADOW_BEGIN`/`ACTIVE`/`DONE`=0, 0 ошибок/конфликтов/timeout, runtime/сейвы восстановлены**); **не CLOSED** — ожидает закрытия Issue #6/решения владельца; Steam-целевой prewindow не выполнялся.
 | **Приоритет** | P2 (лишний late-shadow/hitch и терминальное отключение auto на сессию; память/сохранения не повреждаются) |
 | **Дата регистрации** | 2026-12-24 |
 | **Источник** | Анализ логов GOG-сессий владельца на test3 (`3aca70d`), только чтение; сообщение владельца о задержке вкладок после перезагрузки |
@@ -702,7 +702,7 @@ D04-дельта-ревизия нового SHA и реальная игров�
 | Поле | Значение |
 |---|---|
 | **ID** | PDAR-027 (R-07 отчёта D04 `2026-12-24-D04-ai-security-review-alpha2-cc53fc7.md`) |
-| **Статус** | **FIXED-SOURCE + HOST-PASS/CI (dev 1.2 Alpha 3, `643ab12b4a162cb4b02a0197a86400f172246dbe`; CI push 51683141653 success, 108 host/71 Lua/native verify PASS; dispatch 51683248984 success; stage-артефакты с combo-маркером); ожидает независимой D04-дельта-ревизии/принятия и игрового сценария respawn/смена контроллера после цикла — не CLOSED** |
+| **Статус** | **FIXED-SOURCE + HOST-PASS/CI + GAME-PASS сценария смены контроллера после цикла (загрузка сохранения; G-209b/c)** (dev 1.2 Alpha 3, `643ab12b4a162cb4b02a0197a86400f172246dbe`; CI push 51683141653 success, 108 host/71 Lua/native verify PASS; dispatch 51683248984 success; **G-209b/c UE4SS+ASI visible D0: после цикла загрузка сохранения → новый контроллер в том же `manager=37716:1609` → новый prewarm (`prewarm_ok=2`, targets `72571:276915` / `70662:278027`) и shadow-цикл завершён, 0 ошибок/конфликтов/timeout; death-respawn отдельно не выполнялся**); **не CLOSED** до решения владельца/Issue-критериев.
 | **Приоритет** | P3 |
 | **Дата регистрации** | 2026-12-24 |
 | **Источник** | Независимая D04-дельта-ревизия Alpha 2 (`3aca70d..cc53fc7`), ревизор Qwen4 Max (`opencode-go/qwen4-max`), read-only; отчёт `quality/results/2026-12-24-D04-ai-security-review-alpha2-cc53fc7.md` |
@@ -760,7 +760,7 @@ D04-дельта-ревизия нового SHA и реальная игров�
 | Поле | Значение |
 |---|---|
 | **ID** | PDAR-030 |
-| **Статус** | **OPEN / REPORTED** (сообщение владельца; изолированное сравнение 1.1 vs 1.2 не выполнено; связь с конкретными причинами не установлена) |
+| **Статус** | **OPEN / REPORTED; видимый single-cycle A/B 1.1 vs Alpha 2 test1 vs Alpha 3 test1 выполнен (G-207b/c/d/e)** — Alpha 2 и Alpha 3 завершили видимый цикл и открытие/закрытие КПК без ошибок/крашей; Alpha 2: 14 транзиентных `PDA_TICK_SLOT_REJECT`, `shadow_end=4359` мс; Alpha 3: 0 reject, `shadow_end=3110` мс, FMTX/FJ `display reused - no rebuild`; baseline 1.1 с wake завершил цикл без ошибок (57,7 с от ready), без wake — crash `EXCEPTION_ACCESS_VIOLATION` в модуле `UE4SS` на стартовом экране (наблюдение для PDAR-001, не Alpha3); воспроизводимой регрессии Alpha 3 в одном видимом цикле нет; **закрытие требует длительного видимого теста/решения владельца**
 | **Приоритет** | P2 (воспринимаемая стабильность/отзывчивость интерфейса относительно 1.1; падений/порчи данных в видимом тесте не было) |
 | **Дата регистрации** | 2026-12-24 |
 | **Источник** | Сообщение владельца в чате после видимого GOG-теста Alpha 2 test1 (`cc53fc7`): «забудь про мост, занимаемся нашим модом, это я напутал просто, я имел ввиду что наша 1.1 была как будто стабильнее чем 1.2.1»; ранее в той же сессии: «были фризы во время открытия ПДА + вкладки не появились заранее» |
@@ -864,6 +864,7 @@ D04-дельта-ревизия нового SHA и реальная игров�
 
 ## История изменений реестра
 
+- 2026-12-25 (итерация 28, видимые целевые сценарии Alpha 3): выполнены видимые GOG-прогоны (privately DeskDive/held-key, TurnQueue v2, runtime/сейвы восстановлены): **G-207b baseline 1.1** с wake — PASS видимого цикла/КПК (FMTX/FJ display reused); **G-207c Alpha 3 UE4SS** — PASS видимого цикла/КПК (0 tick reject, shadow_end 3110 мс); **G-207d Alpha 2 test1** — PASS цикла/КПК (14 транзиентных tick reject, shadow_end 4359 мс); **G-207e Alpha 3 ASI** — PASS (shadow_end 3000 мс, 1 tick reject); **G-208f Alpha 3 visible prewindow** — PASS `PDA_SHADOW_SKIP real_open` (реальный КПК открыт в prewindow, SHADOW_BEGIN/ACTIVE/DONE=0, 0 ошибок/конфликтов); G-208a–e — сохранённые harness-попытки (INVALID/ранний `AUTO_SKIP existing_pda`/штатный `foreground_input` abort, не product FAIL); **G-209b Alpha3 UE4SS D0+смена мира/контроллера** — PASS (`PDA_CONTEXT_LOST`, prewarm=2, shadow_done=2, 0 ошибок; контроллер 284828:82261→191204:219591 в том же manager=37716:1609); **G-209c ASI** — PASS того же сценария (контроллер 284828:82261→191433:219692, prewarm 390350:132693→70662:278027, 0 ошибок); **G-210a Steam 2.1.5 ASI visible** — PASS цикла (динамические RVA, shadow_end 3063 мс, EnvRestored=true); baseline 1.1 без wake (G-207a) — crash UE4SS ACCESS_VIOLATION на стартовом экране (наблюдение PDAR-001). Затронуты PDAR-022/023/027/028/030; статусы не CLOSED без решения владельца/Issue; баллы 81/100 без изменений. Отчёт: `quality/results/2026-12-25-iteration-28-alpha3-visible-targeted.md`.
 - 2026-12-25 (итерация 27, публикация тестового кандидата): опубликован
   GitHub prerelease **`v1.2-alpha3-test1-643ab12`** (annotated tag →
   `09337217cd3da1d4c246d7689d9f6f4924cc03eb`; release id `497177399`,
