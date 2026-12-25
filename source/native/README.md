@@ -353,7 +353,11 @@ guard-рутины `__security_check_cookie` и прямых `call` к ней в
   3 с `closed` (3734 мс), tick reject/conflict/timeout=0, 0 ошибок
   Lua/AOB/ACCESS/Crash; FMTX/FJ строили страницы в теневом окне; runtime/сейвы
   восстановлены. G-205a — hidden HUD not ready (`SHADOW_TIMEOUT`, PARTIAL, не
-  product FAIL). Целевые сценарии/Steam/ASI/soak/видимый A/B — NOT RUN.
+  product FAIL). Дополнительно **G-206a PASS ASI** (`cycle_done` 109,6 с,
+  prewarm 172 мс, shadow closed 3047 мс, 1 tick reject пережит, 0 ошибок) и
+  **G-206b PASS UE4SS D0+20 с idle** (`cycle_done_idle` 113,5 с, D0,
+  `PDA_DIAG`=0/`PDA_PERF`=0, `PDA_CONTEXT_LOST`=0, 0 ошибок); runtime/сейвы
+  восстановлены. Целевые сценарии/Steam/ASI/soak/видимый A/B — NOT RUN.
   Ранее в Alpha 2:
   исправлены в исходниках **PDAR-022** (остановка полного скана в
   idle/conflict), **PDAR-023** (auto-skip после реального открытия КПК,

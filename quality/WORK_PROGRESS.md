@@ -1466,3 +1466,15 @@ B3 15/20, B4 10/20, B5 13/15, B7 1/5; остаётся повторная GOG-п
 - **Баллы:** 81/100 (81%) без изменений; B7 3/5; стадия 3/7 (2/7).
   Продолжение — доступные проверки Alpha 3 (включая базовый hidden ASI smoke и
   D0-idle), затем целевые сценарии/ворота.
+## Дополнение итерации 26 (2026-12-25): Alpha 3 ASI/D0 hidden PASS
+- **G-206a PASS** ASI hidden `cycle_done` (109,6 с; `PDA Native Core 1.2 Alpha 3`,
+  `PDA_ADAPTER=ASI`, prewarm 172 мс, shadow closed 3047 мс, 1 транзиентный tick
+  reject пережит, 0 конфликтов/timeout/ошибок Lua/AOB/ACCESS/Crash; runtime/
+  сейвы восстановлены).
+- **G-206b PASS** UE4SS D0 + 20 с idle `cycle_done_idle` (113,5 с; D0 config,
+  `PDA_DIAG`=0/`PDA_PERF`=0, shadow closed/done, 1 транзиентный tick reject,
+  `PDA_CONTEXT_LOST`=0 за idle, 0 ошибок; runtime/сейвы восстановлены).
+- Alpha 3 не публиковался; PDAR-027/028/029/032, PDAR-030, PDAR-024/025 остаются
+  условиями; целевые сценарии/Steam/soak/perf/видимый A/B NOT RUN/BLOCKED;
+  баллы 81/100 без изменений. Отчёт:
+  `quality/results/2026-12-25-iteration-26-alpha3-hidden-checks.md`.

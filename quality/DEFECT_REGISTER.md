@@ -864,6 +864,22 @@ D04-дельта-ревизия нового SHA и реальная игров�
 
 ## История изменений реестра
 
+- 2026-12-25 (итерация 26, Alpha 3 hidden-проверки): **G-206a** ASI hidden
+  smoke (`643ab12`, artifact ZIP `ca6ad6ea…`, D1, workdir
+  `pda_matrix_ASI_a1_s3_d1_20261225-120609`) — **PASS `cycle_done`** 109,6 с:
+  `PDA Native Core 1.2 Alpha 3`, `PDA_ADAPTER=ASI`, context stable 77 594 мс,
+  prewarm 172 мс, shadow closed 3047 мс, 1 транзиентный tick reject,
+  conflict/timeout=0, 0 ошибок Lua/AOB/ACCESS/Crash; runtime/сейвы
+  восстановлены. **G-206b** UE4SS D0 + 20 с idle (`643ab12`, artifact ZIP
+  `ebcda2c1…`, workdir `pda_matrix_UE4SS_a1_s3_d0_20261225-120816`) —
+  **PASS `cycle_done_idle`** 113,5 с: `PDA Native Core 1.2 Alpha 3`, D0
+  config, context stable/prewarm/shadow closed/done, 1 транзиентный tick
+  reject, conflict/timeout=0, `PDA_DIAG`=0/`PDA_PERF`=0, `PDA_CONTEXT_LOST`=0
+  за 20 с idle, 0 ошибок; runtime/сейвы восстановлены. Целевые сценарии
+  Alpha 3 (respawn/смена контроллера, D0+смена мира, prewindow skip, Steam),
+  soak/perf и видимый A/B PDAR-030 — NOT RUN/BLOCKED; PDAR-027/028/029/032 не
+  CLOSED; Alpha 3 не публиковался; баллы 81/100 без изменений. Отчёт:
+  `quality/results/2026-12-25-iteration-26-alpha3-hidden-checks.md`.
 - 2026-12-25 (решение владельца): приняты D04 Alpha 3 (`cc53fc7..643ab12`)
   и addendum (`643ab12..64b5c01`) для внутреннего тестирования с условиями;
   раскрытое ограничение независимости принято. **PDAR-031 CLOSED**,

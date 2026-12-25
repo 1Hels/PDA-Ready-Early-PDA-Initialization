@@ -57,6 +57,10 @@
   208,6 с; 0 tick reject/conflict/timeout/ошибок Lua/AOB/ACCESS/Crash;
   runtime/сейвы восстановлены); G-205a — hidden HUD timeout (PARTIAL/BLOCKED,
   не product FAIL); целевые сценарии/видимый A/B/Steam остаются.
+  Дополнительно Alpha 3 hidden: **G-206a PASS ASI** (`cycle_done` 109,6 с;
+  prewarm 172 мс, shadow closed 3047 мс, 1 tick reject пережит, 0 ошибок),
+  **G-206b PASS UE4SS D0+20s idle** (`cycle_done_idle` 113,5 с; D0, 0 ошибок,
+  `PDA_CONTEXT_LOST`=0); runtime/сейвы восстановлены; Alpha 3 не публиковался.
 - **1.2 Alpha 2 test1 (2026-12-24, тестовый prerelease, НЕ финальный релиз):**
   runtime `cc53fc7`; изменения — остановка непрерывного скана `GUObjectArray` в
   idle/`SH_CONFLICT` (PDAR-022), пропуск auto-shadow после реального открытия

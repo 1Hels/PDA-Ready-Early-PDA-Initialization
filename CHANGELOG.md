@@ -44,7 +44,11 @@
   prewarm 390 мс, shadow 3 с closed 3734 мс, 0 tick reject/conflict/timeout/
   ошибок, FMTX/FJ строили страницы в теневом окне, runtime/сейвы
   восстановлены); G-205a — hidden HUD not ready (`SHADOW_TIMEOUT`, PARTIAL, не
-  product FAIL). Баллы: 81/100 без изменений; целевые сценарии/видимый A/B/
+  product FAIL). Дополнительно **G-206a PASS ASI** (`cycle_done` 109,6 с,
+  prewarm 172 мс, shadow closed 3047 мс, 1 tick reject пережит, 0 ошибок) и
+  **G-206b PASS UE4SS D0+20 с idle** (`cycle_done_idle` 113,5 с, D0,
+  `PDA_DIAG`=0/`PDA_PERF`=0, `PDA_CONTEXT_LOST`=0, 0 ошибок); runtime/сейвы
+  восстановлены. Баллы: 81/100 без изменений; целевые сценарии/видимый A/B/
   Steam/ASI/soak — NOT RUN.
 
 ## 1.2 Alpha 2 (dev, НЕ опубликован как релиз) — 2026-12-24
